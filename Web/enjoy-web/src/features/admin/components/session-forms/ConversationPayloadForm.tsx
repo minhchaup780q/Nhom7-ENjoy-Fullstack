@@ -1,30 +1,17 @@
 import React from 'react';
 import { PlusIcon, TrashIcon, InformationCircleIcon } from '@heroicons/react/24/outline';
-
-interface ChatMessage {
-  type: 'question' | 'answer' | 'distractor';
-  text: string;
-  audio_url?: string;
-  is_correct?: boolean;
-}
-
-interface ConversationItem {
-  order: number;
-  question: ChatMessage;
-  answer: ChatMessage;
-  distractor: ChatMessage;
-}
+import type { ConversationItem, SessionPayload } from '../../../learning/types';
 
 interface ConversationPayloadFormProps {
-  payload: any;
-  onChange: (newPayload: any) => void;
+  payload: SessionPayload;
+  onChange: (newPayload: SessionPayload) => void;
 }
 
 export const ConversationPayloadForm: React.FC<ConversationPayloadFormProps> = ({
   payload,
   onChange,
 }) => {
-  const items: ConversationItem[] = payload?.items || [];
+  const items = (payload?.items as ConversationItem[] | undefined) || [];
 
   const updateItems = (newItems: ConversationItem[]) => {
     onChange({
@@ -38,7 +25,7 @@ export const ConversationPayloadForm: React.FC<ConversationPayloadFormProps> = (
       order: items.length + 1,
       question: { type: 'question', text: '', audio_url: '' },
       answer: { type: 'answer', text: '', audio_url: '', is_correct: true },
-      distractor: { type: 'distractor', text: '', audio_url: '', is_correct: false },
+      distractors: [{ type: 'distractor', text: '', audio_url: '', is_correct: false }],
     };
     updateItems([...items, newItem]);
   };
@@ -49,7 +36,7 @@ export const ConversationPayloadForm: React.FC<ConversationPayloadFormProps> = (
 
   const handleMessageChange = (
     itemIndex: number,
-    target: 'question' | 'answer' | 'distractor',
+    target: 'question' | 'answer',
     field: 'text' | 'audio_url',
     value: string
   ) => {
@@ -64,12 +51,50 @@ export const ConversationPayloadForm: React.FC<ConversationPayloadFormProps> = (
     updateItems(updated);
   };
 
+  const handleAddDistractor = (itemIndex: number) => {
+    const updated = [...items];
+    updated[itemIndex] = {
+      ...updated[itemIndex],
+      distractors: [
+        ...updated[itemIndex].distractors,
+        { type: 'distractor', text: '', audio_url: '', is_correct: false },
+      ],
+    };
+    updateItems(updated);
+  };
+
+  const handleRemoveDistractor = (itemIndex: number, distractorIndex: number) => {
+    const updated = [...items];
+    if (updated[itemIndex].distractors.length <= 1) return;
+    updated[itemIndex] = {
+      ...updated[itemIndex],
+      distractors: updated[itemIndex].distractors.filter((_, index) => index !== distractorIndex),
+    };
+    updateItems(updated);
+  };
+
+  const handleDistractorChange = (
+    itemIndex: number,
+    distractorIndex: number,
+    field: 'text' | 'audio_url',
+    value: string
+  ) => {
+    const updated = [...items];
+    updated[itemIndex] = {
+      ...updated[itemIndex],
+      distractors: updated[itemIndex].distractors.map((distractor, index) =>
+        index === distractorIndex ? { ...distractor, [field]: value } : distractor
+      ),
+    };
+    updateItems(updated);
+  };
+
   return (
     <div className="space-y-4">
       <div className="p-3 bg-purple-50 border border-purple-200 rounded-xl flex items-start gap-2.5 text-xs text-purple-800">
         <InformationCircleIcon className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
         <div>
-          <span className="font-semibold">Cấu trúc Hội thoại:</span> Mỗi lượt đối thoại gồm câu thoại của Nhân vật 1 (Question), câu trả lời chính xác (Answer) và câu trả lời gây nhiễu (Distractor) để học sinh chọn đáp án chuẩn phản hồi.
+          <span className="font-semibold">Cấu trúc Hội thoại:</span> Mỗi lượt đối thoại gồm câu thoại của Nhân vật 1 (Question), câu trả lời chính xác (Answer) và một hoặc nhiều câu trả lời gây nhiễu (Distractors) để học sinh chọn đáp án chuẩn phản hồi.
         </div>
       </div>
 
@@ -147,23 +172,52 @@ export const ConversationPayloadForm: React.FC<ConversationPayloadFormProps> = (
                 />
               </div>
 
-              {/* 3. Câu gây nhiễu */}
-              <div className="p-2.5 bg-rose-50/40 border border-rose-200 rounded-lg space-y-1.5">
-                <span className="text-[11px] font-bold text-rose-800">3. Câu phản hồi gây nhiễu (Distractor):</span>
-                <input
-                  type="text"
-                  value={item.distractor?.text || ''}
-                  onChange={(e) => handleMessageChange(index, 'distractor', 'text', e.target.value)}
-                  placeholder="VD: I have two apples."
-                  className="w-full text-xs px-2.5 py-1.5 border border-rose-300 rounded-md outline-none text-rose-900 bg-white"
-                />
-                <input
-                  type="text"
-                  value={item.distractor?.audio_url || ''}
-                  onChange={(e) => handleMessageChange(index, 'distractor', 'audio_url', e.target.value)}
-                  placeholder="URL audio (tùy chọn)..."
-                  className="w-full text-[11px] px-2.5 py-1 border border-rose-200 rounded-md outline-none font-mono bg-white"
-                />
+              {/* 3. Các câu gây nhiễu */}
+              <div className="p-2.5 bg-rose-50/40 border border-rose-200 rounded-lg space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-rose-800">3. Câu phản hồi gây nhiễu (Distractors):</span>
+                  <button
+                    type="button"
+                    onClick={() => handleAddDistractor(index)}
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-rose-700 hover:text-rose-900"
+                  >
+                    <PlusIcon className="w-3.5 h-3.5" />
+                    Thêm
+                  </button>
+                </div>
+                {item.distractors.map((distractor, distractorIndex) => (
+                  <div key={distractorIndex} className="space-y-1.5 rounded-md border border-rose-100 bg-white p-2">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-semibold text-rose-700">
+                        Đáp án nhiễu #{distractorIndex + 1}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveDistractor(index, distractorIndex)}
+                        aria-label={`Xóa đáp án nhiễu ${distractorIndex + 1}`}
+                        disabled={item.distractors.length <= 1}
+                        title={item.distractors.length <= 1 ? 'Cần ít nhất một đáp án nhiễu' : undefined}
+                        className="text-slate-400 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <TrashIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                    <input
+                      type="text"
+                      value={distractor.text || ''}
+                      onChange={(e) => handleDistractorChange(index, distractorIndex, 'text', e.target.value)}
+                      placeholder="VD: I have two apples."
+                      className="w-full text-xs px-2.5 py-1.5 border border-rose-300 rounded-md outline-none text-rose-900"
+                    />
+                    <input
+                      type="text"
+                      value={distractor.audio_url || ''}
+                      onChange={(e) => handleDistractorChange(index, distractorIndex, 'audio_url', e.target.value)}
+                      placeholder="URL audio (tùy chọn)..."
+                      className="w-full text-[11px] px-2.5 py-1 border border-rose-200 rounded-md outline-none font-mono"
+                    />
+                  </div>
+                ))}
               </div>
             </div>
           ))}

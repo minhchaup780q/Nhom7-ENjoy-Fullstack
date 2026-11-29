@@ -30,6 +30,19 @@ import { useAuthStore } from '../../auth/store/useAuthStore';
 import { TargetSelectionScreen } from '../../placement-test/components/TargetSelectionScreen';
 import type { UserExamTarget } from '../services/learningApi';
 
+const SESSION_TYPE_LABELS: Record<SessionType, string> = {
+  [SessionType.FLASHCARD]: 'Flashcard',
+  [SessionType.MATCH_WORD]: 'Match word',
+  [SessionType.SPEAKING]: 'Speaking',
+  [SessionType.RE_ORDER]: 'Re-order',
+  [SessionType.DRAG_DROP]: 'Drag & Drop',
+  [SessionType.GRAMMAR]: 'Grammar',
+  [SessionType.FILL_IN_BLANK]: 'Fill in blank',
+  [SessionType.RE_ORDER_SENTENCE]: 'Re-order sentence',
+  [SessionType.SPEAKING_SENTENCE]: 'Speaking sentence',
+  [SessionType.CONVERSATION]: 'Conversation',
+};
+
 export const LearningMap: React.FC = () => {
   const navigate = useNavigate();
   const { levelId, topicId, sessionId } = useParams();
@@ -1178,7 +1191,7 @@ export const LearningMap: React.FC = () => {
                               <span className="material-symbols-outlined text-[24px]">play_circle</span>
                             </div>
                             <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
-                              {session.title}
+                              {SESSION_TYPE_LABELS[session.sessionType]}
                             </h4>
                             <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
                               Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}

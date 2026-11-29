@@ -264,34 +264,28 @@ VALUES
  JSON_OBJECT(
   'title', 'Grammar: Where is it?',
   'blocks', JSON_ARRAY(
-    JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH',  'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
-    JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH',  'text', 'Look at the yellow crayon! Can you find it?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Look+at+the+yellow+crayon!+Can+you+find+it?&type=2'),
-    JSON_OBJECT('order', 3,  'type', 'IMAGE',        'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/grammar_placeholder.webp'),
-    JSON_OBJECT('order', 4,  'type', 'EXPLANATION',  'text', '"next to", "on", "in" and "under" tell us where it is.'),
-    JSON_OBJECT('order', 5,  'type', 'TEXT_SPEECH',  'text', 'We can say:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+can+say:&type=2'),
-    JSON_OBJECT('order', 6,  'type', 'EXPLANATION',  'text', 'The crayon is next to the rubber. = It is next to the rubber. = It''s next to the rubber.'),
-    JSON_OBJECT('order', 7,  'type', 'EXPLANATION',  'text', 'The crayon isn''t on the rubber. = It isn''t on the rubber. = It is not on the rubber.'),
-    JSON_OBJECT('order', 8,  'type', 'TEXT_SPEECH',  'text', 'If you have 2 or more crayons, use "they" and "are".', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=If+you+have+2+or+more+crayons,+use+"they"+and+"are".&type=2'),
-    JSON_OBJECT('order', 9,  'type', 'EXPLANATION',  'text', 'The crayons are next to the rubber. = They are next to the rubber. = They''re next to the rubber.'),
-    JSON_OBJECT('order', 10, 'type', 'EXPLANATION',  'text', 'The crayons aren''t on the rubber. = They aren''t on the rubber. = They are not on the rubber.'),
-    JSON_OBJECT('order', 11, 'type', 'TEXT_SPEECH',  'text', 'Quick check! Choose the correct words.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Choose+the+correct+words.&type=2'),
-    JSON_OBJECT('order', 12, 'type', 'QUESTION',     'text', 'The crayon [] next to the rubber.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+crayon+is+next+to+the+rubber.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','is', 'is_correct',TRUE), JSON_OBJECT('id','opt_2','text','are', 'is_correct',FALSE))),
-    JSON_OBJECT('order', 13, 'type', 'QUESTION',     'text', 'The crayons [] on the rubber.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+crayons+aren''t+on+the+rubber.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','aren''t', 'is_correct',TRUE), JSON_OBJECT('id','opt_2','text','isn''t', 'is_correct',FALSE))),
-    JSON_OBJECT('order', 14, 'type', 'TEXT_SPEECH',  'text', 'Next, we use "where" to ask about the place.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Next,+we+use+"where"+to+ask+about+the+place.&type=2'),
-    JSON_OBJECT('order', 15, 'type', 'IMAGE',        'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/grammar_placeholder.webp'),
-    JSON_OBJECT('order', 16, 'type', 'EXPLANATION',  'text', 'Where is the crayon? It''s next to the rubber.'),
-    JSON_OBJECT('order', 17, 'type', 'EXPLANATION',  'text', 'Where are the crayons? They''re next to the rubber.'),
-    JSON_OBJECT('order', 18, 'type', 'TEXT_SPEECH',  'text', 'Quick check! Choose the correct words.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Choose+the+correct+words.&type=2'),
-    JSON_OBJECT('order', 19, 'type', 'QUESTION',     'text', '[] is the crayon?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+the+crayon?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Where', 'is_correct',TRUE), JSON_OBJECT('id','opt_2','text','What', 'is_correct',FALSE))),
-    JSON_OBJECT('order', 20, 'type', 'IMAGE',        'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/grammar_placeholder.webp'),
-    JSON_OBJECT('order', 21, 'type', 'EXPLANATION',  'text', 'Is the crayon next to the rubber? Yes, it is. / Is the crayon on the rubber? No, it isn''t.'),
-    JSON_OBJECT('order', 22, 'type', 'EXPLANATION',  'text', 'Are the crayons next to the rubber? Yes, they are. / Are the crayons on the rubber? No, they aren''t.'),
-    JSON_OBJECT('order', 23, 'type', 'TEXT_SPEECH',  'text', 'You ask Yes/No questions to be sure where the crayon is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=You+ask+Yes/No+questions+to+be+sure+where+the+crayon+is.&type=2'),
-    JSON_OBJECT('order', 24, 'type', 'TEXT_SPEECH',  'text', 'Quick check! Look and choose.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose.&type=2'),
-    JSON_OBJECT('order', 25, 'type', 'IMAGE',        'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/grammar_placeholder.webp'),
-    JSON_OBJECT('order', 26, 'type', 'QUESTION',     'text', 'Is the crayon on the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+crayon+on+the+rubber?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','No, it isn''t.', 'is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Yes, it is.', 'is_correct',FALSE))),
-    JSON_OBJECT('order', 27, 'type', 'IMAGE',        'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/grammar_placeholder.webp'),
-    JSON_OBJECT('order', 28, 'type', 'QUESTION',     'text', 'Are the crayons next to the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+the+crayons+next+to+the+rubber?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Yes, they are.', 'is_correct',TRUE), JSON_OBJECT('id','opt_2','text','No, they aren''t.', 'is_correct',FALSE)))
+    JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
+    JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'Look at the yellow crayon! Can you find it?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Look+at+the+yellow+crayon!+Can+you+find+it?&type=2'),
+    JSON_OBJECT('order', 3,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_1.webp'),
+    JSON_OBJECT('order', 4,  'type', 'EXPLANATION', 'text', '"next to", "on", "in" and "under" tell us where it is.'),
+    JSON_OBJECT('order', 5,  'type', 'TEXT_SPEECH', 'text', 'We can say:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+can+say:&type=2'),
+    JSON_OBJECT('order', 6,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_2.webp'),
+    JSON_OBJECT('order', 7,  'type', 'TEXT_SPEECH', 'text', 'If you have 2 or more crayons, use "they" and "are".', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=If+you+have+2+or+more+crayons,+use+they+and+are.&type=2'),
+    JSON_OBJECT('order', 8,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_3.webp'),
+    JSON_OBJECT('order', 9,  'type', 'TEXT_SPEECH', 'text', 'Quick check! Choose the correct words.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Choose+the+correct+words.&type=2'),
+    JSON_OBJECT('order', 10, 'type', 'QUESTION',    'text', 'The crayon [] next to the rubber.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+crayon+is+next+to+the+rubber.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','is','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','are','is_correct',FALSE))),
+    JSON_OBJECT('order', 11, 'type', 'QUESTION',    'text', 'The crayons [] on the rubber.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+crayons+aren''t+on+the+rubber.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','aren''t','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','isn''t','is_correct',FALSE))),
+    JSON_OBJECT('order', 12, 'type', 'TEXT_SPEECH', 'text', 'Next, we use "where" to ask about the place.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Next,+we+use+where+to+ask+about+the+place.&type=2'),
+    JSON_OBJECT('order', 13, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_4.webp'),
+    JSON_OBJECT('order', 14, 'type', 'TEXT_SPEECH', 'text', 'Quick check! Choose the correct words.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Choose+the+correct+words.&type=2'),
+    JSON_OBJECT('order', 15, 'type', 'QUESTION',    'text', '[] is the crayon?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+the+crayon?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Where','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','What','is_correct',FALSE))),
+    JSON_OBJECT('order', 16, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_5.webp'),
+    JSON_OBJECT('order', 17, 'type', 'EXPLANATION', 'text', 'You ask Yes/No questions to be sure where the crayon is.'),
+    JSON_OBJECT('order', 18, 'type', 'TEXT_SPEECH', 'text', 'Quick check! Look and choose.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose.&type=2'),
+    JSON_OBJECT('order', 19, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_6.webp'),
+    JSON_OBJECT('order', 20, 'type', 'QUESTION',    'text', 'Is the crayon on the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+crayon+on+the+rubber?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','No, it isn''t.','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Yes, it is.','is_correct',FALSE))),
+    JSON_OBJECT('order', 21, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/grammar_7.webp'),
+    JSON_OBJECT('order', 22, 'type', 'QUESTION',    'text', 'Are the crayons next to the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+the+crayons+next+to+the+rubber?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Yes, they are.','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','No, they aren''t.','is_correct',FALSE)))
   )
 ),
  'Grammar: Where is it?', @part_classroom);
@@ -536,45 +530,59 @@ VALUES
   'items', JSON_ARRAY(
     JSON_OBJECT(
       'order', 1,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Where''s the teacher?',               'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+the+teacher%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'I don''t know. She isn''t in the classroom', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+don%27t+know.+She+isn%27t+in+the+classroom&type=2', 'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'This is your teacher.',               'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+your+teacher.&type=2',                          'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Where''s the teacher?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+the+teacher%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'I don''t know. She isn''t in the classroom', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+don%27t+know.+She+isn%27t+in+the+classroom&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'This is your teacher.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+your+teacher.&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 2,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Is the crayon in the pencil case?',   'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+crayon+in+the+pencil+case%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'No, it isn''t. It''s on the desk.',    'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+it+isn%27t.+It%27s+on+the+desk.&type=2',         'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'It''s a pencil case.',                'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+a+pencil+case.&type=2',                          'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is the crayon in the pencil case?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+crayon+in+the+pencil+case%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'No, it isn''t. It''s on the desk.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+it+isn%27t.+It%27s+on+the+desk.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'It''s a pencil case.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+a+pencil+case.&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 3,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Where''s the rubber?',                'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+the+rubber%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'It''s under the book.',               'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+under+the+book.&type=2',                         'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'This is my book.',                    'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+book.&type=2',                               'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Where''s the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+the+rubber%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s under the book.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+under+the+book.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'This is my book.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+book.&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 4,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Is the book on the chair?',           'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+book+on+the+chair%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'No, it isn''t. It''s next to the bag.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+it+isn%27t.+It%27s+next+to+the+bag.&type=2', 'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'Yes, it''s a chair.',                 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it%27s+a+chair.&type=2',                          'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is the book on the chair?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+book+on+the+chair%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'No, it isn''t. It''s next to the bag.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+it+isn%27t.+It%27s+next+to+the+bag.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, it''s a chair.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it%27s+a+chair.&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 5,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Where''s your pencil case?',          'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+your+pencil+case%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'It''s in my bag.',                    'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+in+my+bag.&type=2',                               'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'Is it in my pencil case?',            'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+it+in+my+pencil+case%3F&type=2',                     'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Where''s your pencil case?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+your+pencil+case%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s in my bag.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+in+my+bag.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Is it in my pencil case?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+it+in+my+pencil+case%3F&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 6,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Is the desk next to the chair?',      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+desk+next+to+the+chair%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'Yes, it is.',                         'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it+is.&type=2',                                  'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'Yes, it''s a desk.',                  'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it%27s+a+desk.&type=2',                           'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is the desk next to the chair?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+desk+next+to+the+chair%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, it is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it+is.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, it''s a desk.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it%27s+a+desk.&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 7,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Where''s your blue pen?',             'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+your+blue+pen%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'It''s on the chair.',                 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+on+the+chair.&type=2',                           'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'This is my pen.',                     'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+pen.&type=2',                                'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Where''s your blue pen?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where%27s+your+blue+pen%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s on the chair.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+on+the+chair.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'This is my pen.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+pen.&type=2', 'is_correct', FALSE)
+      )
     )
   )
 ),
