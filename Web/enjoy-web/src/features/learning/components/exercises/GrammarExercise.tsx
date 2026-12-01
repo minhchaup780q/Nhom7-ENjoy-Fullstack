@@ -55,7 +55,6 @@ export const GrammarExercise: React.FC<GrammarExerciseProps> = ({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const raw = payload as any;
   const blocks: GrammarBlock[] = Array.isArray(raw?.blocks) ? raw.blocks : [];
-  const title: string = raw?.title ?? '';
 
   // Số block đang hiển thị (bắt đầu từ 1)
   const [visibleCount, setVisibleCount] = useState(1);
@@ -237,8 +236,6 @@ export const GrammarExercise: React.FC<GrammarExerciseProps> = ({
 
   return (
     <div className="grammar-exercise">
-      {title && <h3 className="grammar-title">{title}</h3>}
-
       <div className="grammar-blocks-container">
         {visibleBlocks.map((block, index) => renderBlock(block, index))}
 

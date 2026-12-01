@@ -510,35 +510,45 @@ VALUES
   'items', JSON_ARRAY(
     JSON_OBJECT(
       'order', 1,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Hi',    'audio_url', 'https://dict.youdao.com/dictvoice?audio=Hi&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'Hello!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Hello%21&type=2',            'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'One apple!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=One+apple%21&type=2',        'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Hi', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Hi&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Hello!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Hello%21&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'One apple!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=One+apple%21&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 2,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'Hi, what''s your name?',               'audio_url', 'https://dict.youdao.com/dictvoice?audio=Hi%2C+what%27s+your+name%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'My name is Casi',                      'audio_url', 'https://dict.youdao.com/dictvoice?audio=My+name+is+Casi&type=2',      'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'What is my name?',                     'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+my+name%3F&type=2',   'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'Hi, what''s your name?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Hi%2C+what%27s+your+name%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'My name is Casi', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=My+name+is+Casi&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'What is my name?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+my+name%3F&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 3,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'I''m John. What''s is your name?',     'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+John.+What%27s+is+your+name%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'I''m Summer',                          'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+Summer&type=2',        'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'Yes, I am',                            'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+I+am&type=2',          'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'I''m John. What''s is your name?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+John.+What%27s+is+your+name%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'I''m Summer', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+Summer&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, I am', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+I+am&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 4,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'How old are you, Mymy?',               'audio_url', 'https://dict.youdao.com/dictvoice?audio=How+old+are+you%2C+Mymy%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'I''m nine years old',                  'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+nine+years+old&type=2',  'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'Thank you.',                           'audio_url', 'https://dict.youdao.com/dictvoice?audio=Thank+you.&type=2',           'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'How old are you, Mymy?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=How+old+are+you%2C+Mymy%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'I''m nine years old', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+nine+years+old&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Thank you.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Thank+you.&type=2', 'is_correct', FALSE)
+      )
     ),
     JSON_OBJECT(
       'order', 5,
-      'question',   JSON_OBJECT('type', 'question',   'text', 'I''m ten years old. How old are you?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+ten+years+old.+How+old+are+you%3F&type=2'),
-      'answer',     JSON_OBJECT('type', 'answer',     'text', 'I''m ten!',                            'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+ten%21&type=2',         'is_correct', TRUE),
-      'distractor', JSON_OBJECT('type', 'distractor', 'text', 'No, I''m fine',                        'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+I%27m+fine&type=2',      'is_correct', FALSE)
+      'question', JSON_OBJECT('type', 'question', 'text', 'I''m ten years old. How old are you?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+ten+years+old.+How+old+are+you%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'I''m ten!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+ten%21&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'No, I''m fine', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+I%27m+fine&type=2', 'is_correct', FALSE)
+      )
     )
-  )
+)
 ),
  'Conversation: Numbers 1-10', @part_number_1_10);
 

@@ -2,7 +2,7 @@ import React, { useState, useMemo, useCallback } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/solid';
 import { BASE_URL } from '../../../services/apiClient';
 import { mistakeApi, type MistakeItem, type MistakeCreatePayload } from '../../learning/services/mistakeApi';
-import type { Vocabulary, SessionPayload } from '../../learning/types';
+import type { ConversationMessage, Vocabulary, SessionPayload } from '../../learning/types';
 import { FlashcardExercise } from '../../learning/components/exercises/FlashcardExercise';
 import { MatchWordExercise } from '../../learning/components/exercises/MatchWordExercise';
 import { SpeakingExercise } from '../../learning/components/exercises/SpeakingExercise';
@@ -35,6 +35,13 @@ const getAssetUrl = (path?: string | null): string => {
 interface PracticeRound {
   roundType: number;
   items: MistakeItem[];
+}
+
+interface ConversationMistakeDetails {
+  question?: Partial<ConversationMessage>;
+  answer?: Partial<ConversationMessage>;
+  distractors?: ConversationMessage[];
+  distractor?: ConversationMessage;
 }
 
 export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
@@ -152,23 +159,34 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
           if (raw && (raw.items || raw.blocks || raw.coordinates)) {
             const resolved: SessionPayload = { ...raw };
             if (Array.isArray(resolved.items)) {
-              resolved.items = resolved.items.map((it: any) => ({
-                ...it,
-                image_url: it.image_url ? getAssetUrl(it.image_url) : it.image_url,
-                audio_url: it.audio_url ? getAssetUrl(it.audio_url) : it.audio_url,
-                question: it.question ? {
-                  ...it.question,
-                  audio_url: it.question.audio_url ? getAssetUrl(it.question.audio_url) : it.question.audio_url,
-                } : it.question,
-                answer: it.answer && typeof it.answer === 'object' ? {
-                  ...it.answer,
-                  audio_url: it.answer.audio_url ? getAssetUrl(it.answer.audio_url) : it.answer.audio_url,
-                } : it.answer,
-                distractor: it.distractor && typeof it.distractor === 'object' ? {
-                  ...it.distractor,
-                  audio_url: it.distractor.audio_url ? getAssetUrl(it.distractor.audio_url) : it.distractor.audio_url,
-                } : it.distractor,
-              }));
+              resolved.items = resolved.items.map((item) => {
+                const resolvedItem = {
+                  ...item,
+                  ...('image_url' in item && item.image_url
+                    ? { image_url: getAssetUrl(item.image_url) }
+                    : {}),
+                  ...('audio_url' in item && item.audio_url
+                    ? { audio_url: getAssetUrl(item.audio_url) }
+                    : {}),
+                };
+                if (!('question' in item)) return resolvedItem;
+
+                return {
+                  ...resolvedItem,
+                  question: {
+                    ...item.question,
+                    audio_url: getAssetUrl(item.question.audio_url),
+                  },
+                  answer: {
+                    ...item.answer,
+                    audio_url: getAssetUrl(item.answer.audio_url),
+                  },
+                  distractors: item.distractors.map((distractor) => ({
+                    ...distractor,
+                    audio_url: getAssetUrl(distractor.audio_url),
+                  })),
+                };
+              });
             }
             return resolved;
           }
@@ -205,7 +223,7 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
             const otherWords = mistakes
               .filter((other) => other.id !== m.id)
               .map((other) => other.contentText || other.keyword)
-              .filter(Boolean);
+              .filter((word): word is string => Boolean(word));
             distractors = Array.from(new Set(otherWords)).slice(0, 3);
           }
 
@@ -297,31 +315,32 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
     if (currentRound.roundType === 10) {
       return {
         items: items.map((m, idx) => {
-          let questionObj = {
+          let questionObj: ConversationMessage = {
             type: 'question' as const,
             text: m.contentText || 'How are you today?',
             audio_url: m.audioUrl ? getAssetUrl(m.audioUrl) : '',
           };
-          let answerObj = {
+          let answerObj: ConversationMessage = {
             type: 'answer' as const,
             text: m.contentText || m.keyword || 'I am fine, thank you.',
             audio_url: m.audioUrl ? getAssetUrl(m.audioUrl) : '',
             is_correct: true,
           };
-          let distractorObj = {
+          let distractorOptions: ConversationMessage[] = [{
             type: 'distractor' as const,
             text: 'No, thank you.',
             audio_url: '',
             is_correct: false,
-          };
+          }];
 
           if (m.phonemeErrorType) {
             try {
-              const parsed = JSON.parse(m.phonemeErrorType);
+              const parsed = JSON.parse(m.phonemeErrorType) as ConversationMistakeDetails;
               if (parsed.question) {
                 questionObj = {
                   ...questionObj,
                   ...parsed.question,
+                  type: 'question',
                   audio_url: getAssetUrl(parsed.question.audio_url || ''),
                 };
               }
@@ -329,15 +348,23 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
                 answerObj = {
                   ...answerObj,
                   ...parsed.answer,
+                  type: 'answer',
                   audio_url: getAssetUrl(parsed.answer.audio_url || ''),
                 };
               }
-              if (parsed.distractor) {
-                distractorObj = {
-                  ...distractorObj,
+              if (Array.isArray(parsed.distractors)) {
+                distractorOptions = parsed.distractors.map((distractor) => ({
+                  ...distractor,
+                  type: 'distractor',
+                  audio_url: getAssetUrl(distractor.audio_url || ''),
+                }));
+              } else if (parsed.distractor) {
+                distractorOptions = [{
+                  ...distractorOptions[0],
                   ...parsed.distractor,
+                  type: 'distractor',
                   audio_url: getAssetUrl(parsed.distractor.audio_url || ''),
-                };
+                }];
               }
             } catch {}
           }
@@ -346,7 +373,7 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
             order: idx + 1,
             question: questionObj,
             answer: answerObj,
-            distractor: distractorObj,
+            distractors: distractorOptions,
           };
         }),
       };
@@ -361,7 +388,7 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
           const otherWords = mistakes
             .filter((other) => other.id !== m.id)
             .map((other) => other.contentText || other.keyword)
-            .filter(Boolean);
+            .filter((word): word is string => Boolean(word));
           const optionsList = [wordText, ...otherWords.slice(0, 3)];
           return {
             order: idx + 1,
