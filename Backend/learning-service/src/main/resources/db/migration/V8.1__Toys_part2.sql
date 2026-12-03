@@ -228,6 +228,286 @@ VALUES
  'Re-order toys vocabulary', 'RE_ORDER', 4, NULL,
  'Re-order: Toys', @part_toys_2);
 
+
 -- ============================================================
--- KHÔNG reset AUTO_INCREMENT
+-- SESSION 6: GRAMMAR  (order_index = 6)
 -- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'GRAMMAR', 6,
+ JSON_OBJECT(
+  'title', 'Grammar: Want (Yes/No & Wh-Questions)',
+  'blocks', JSON_ARRAY(
+    JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn to ask about wants (Yes/No question)!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+to+ask+about+wants+Yes+No+question!&type=2'),
+    JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "Does he/she want ... ?" to ask if a third person wants something. Not me. Not you.'),
+    JSON_OBJECT('order', 3,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part2_1.webp'),
+    JSON_OBJECT('order', 4,  'type', 'EXPLANATION', 'text', 'In this picture, Jim wants to know if Ben wants a robot / a helicopter. He asks Kim. So Ben is the third person in the conversation.'),
+    JSON_OBJECT('order', 5,  'type', 'TEXT_SPEECH', 'text', 'Quick check! Choose the correct answers to fill in the blanks:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Choose+the+correct+answers+to+fill+in+the+blanks:&type=2'),
+    JSON_OBJECT('order', 6,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part2_2.webp'),
+    JSON_OBJECT('order', 7,  'type', 'QUESTION',    'text', '[] he want a robot? - Yes, he does.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+want+a+robot?+-+Yes,+he+does.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Does','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Do','is_correct',FALSE))),
+    JSON_OBJECT('order', 8,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part2_3.webp'),
+    JSON_OBJECT('order', 9,  'type', 'QUESTION',    'text', 'Does she [] a radio? - No, she doesn''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+she+want+a+radio?+-+No,+she+doesn%27t.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','want','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','wants','is_correct',FALSE))),
+    JSON_OBJECT('order', 10, 'type', 'TEXT_SPEECH', 'text', 'Next, let''s learn how to ask about wants using "What" questions!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Next,+let''s+learn+how+to+ask+about+wants+using+What+questions!&type=2'),
+    JSON_OBJECT('order', 11, 'type', 'EXPLANATION', 'text', 'We use "What does he/she want?" to ask about the thing a third person wants. Not me. Not you.'),
+    JSON_OBJECT('order', 12, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part2_4.webp'),
+    JSON_OBJECT('order', 13, 'type', 'EXPLANATION', 'text', 'In this picture, Jim wants to know the toy Ben wants. He asks Kim. Ben is the third person in the conversation.'),
+    JSON_OBJECT('order', 14, 'type', 'TEXT_SPEECH', 'text', 'Quick check! Choose the correct answers to fill in the blanks:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Choose+the+correct+answers+to+fill+in+the+blanks:&type=2'),
+    JSON_OBJECT('order', 15, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part2_5.webp'),
+    JSON_OBJECT('order', 16, 'type', 'QUESTION',    'text', 'What [] he want? - He wants a helicopter.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+he+want?+-+He+wants+a+helicopter.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','does','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','can','is_correct',FALSE))),
+    JSON_OBJECT('order', 17, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part2_6.webp'),
+    JSON_OBJECT('order', 18, 'type', 'QUESTION',    'text', 'What does she want? - She [] a teddy.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+she+want?+-+She+wants+a+teddy.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','wants','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','does','is_correct',FALSE)))
+  )
+),
+ 'Grammar: Want (Yes/No & Wh-Questions)', @part_toys_2);
+
+-- ============================================================
+-- SESSION 7: FILL_IN_BLANK  (order_index = 7)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'FILL_IN_BLANK', 7,
+ JSON_OBJECT(
+  'title', 'Fill in Blank: Want',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', '[] he want a ship? - No, he doesn''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+want+a+ship%3F+-+No%2C+he+doesn%27t.&type=2',
+      'answer', 'Does',
+      'distractors', JSON_ARRAY('Do')
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'Does he [] a computer? - No, he doesn''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+want+a+computer%3F+-+No%2C+he+doesn%27t.&type=2',
+      'answer', 'want',
+      'distractors', JSON_ARRAY('would')
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Does he want a keyboard? - Yes, he [].',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+want+a+keyboard%3F+-+Yes%2C+he+does.&type=2',
+      'answer', 'does',
+      'distractors', JSON_ARRAY('want')
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Does she want a balloon? - No, she [].',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+she+want+a+balloon%3F+-+No%2C+she+doesn%27t.&type=2',
+      'answer', 'doesn''t',
+      'distractors', JSON_ARRAY('does')
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', '[] does he want? - He wants a mouse.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+he+want%3F+-+He+wants+a+mouse.&type=2',
+      'answer', 'What',
+      'distractors', JSON_ARRAY('Who')
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'What does she []? - She wants a doll.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+she+want%3F+-+She+wants+a+doll.&type=2',
+      'answer', 'want',
+      'distractors', JSON_ARRAY('do')
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', '[] Jim want a ship? - No, he doesn''t. He wants a new plane.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Jim+want+a+ship%3F+-+No%2C+he+doesn%27t.+He+wants+a+new+plane.&type=2',
+      'answer', 'Does',
+      'distractors', JSON_ARRAY('What')
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'Does Lucy [] a doll? - Yes, she does. She wants a nice doll.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part2_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Lucy+want+a+doll%3F+-+Yes%2C+she+does.+She+wants+a+nice+doll.&type=2',
+      'answer', 'want',
+      'distractors', JSON_ARRAY('what')
+    )
+  )
+),
+ 'Fill in Blank: Want', @part_toys_2);
+
+-- ============================================================
+-- SESSION 8: RE_ORDER_SENTENCE  (order_index = 8)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'RE_ORDER_SENTENCE', 8,
+ JSON_OBJECT(
+  'title', 'Re-order Sentence: want (Challenge 2)',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'He wants a computer.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+wants+a+computer.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'What does Lucy want?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+Lucy+want%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'He wants a mouse and a keyboard.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+wants+a+mouse+and+a+keyboard.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Does she want a big house?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+she+want+a+big+house%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'Does Ben want a plane?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Ben+want+a+plane%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'She wants a beautiful teddy.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+wants+a+beautiful+teddy.&type=2'
+    )
+  )
+),
+ 'Re-order Sentence: want (Challenge 2)', @part_toys_2);
+
+-- ============================================================
+-- SESSION 9: SPEAKING_SENTENCE  (order_index = 9)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'SPEAKING_SENTENCE', 9,
+ JSON_OBJECT(
+  'title', 'Speaking Sentence: Toys',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'Does Kim want a balloon? No, she doesn''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part2_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Kim+want+a+balloon%3F+No%2C+she+doesn%27t.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'Does Kim want a teddy? Yes, she does.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part2_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Kim+want+a+teddy%3F+Yes%2C+she+does.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Does Ben want a robot? No, he doesn''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part2_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Ben+want+a+robot%3F+No%2C+he+doesn%27t.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Does Ben want a helicopter? Yes, he does.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part2_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Ben+want+a+helicopter%3F+Yes%2C+he+does.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'What does Kim want? She wants a teddy.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part2_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+Kim+want%3F+She+wants+a+teddy.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'What does Ben want? He wants a new helicopter.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part2_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+Ben+want%3F+He+wants+a+new+helicopter.&type=2'
+    )
+  )
+),
+ 'Speaking Sentence: Toys', @part_toys_2);
+
+-- ============================================================
+-- SESSION 10: CONVERSATION  (order_index = 10)
+--   Mỗi item có 1 distractor (array 1 phần tử)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'CONVERSATION', 10,
+ JSON_OBJECT(
+  'title', 'Conversation: Want',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'question', JSON_OBJECT('type', 'question', 'text', 'What does he want?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+he+want%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'He wants a mouse.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+wants+a+mouse.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'No, he doesn''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+he+doesn%27t.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Does he want a computer?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+want+a+computer%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, he does.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+he+does.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'It''s his computer.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+his+computer.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'question', JSON_OBJECT('type', 'question', 'text', 'She wants a beautiful teddy.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+wants+a+beautiful+teddy.&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'What does she want?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+she+want%3F&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Does she want a plane?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+she+want+a+plane%3F&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'question', JSON_OBJECT('type', 'question', 'text', 'No, she doesn''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+she+doesn%27t.&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Does Jenny want a board game?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Jenny+want+a+board+game%3F&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'What does Jenny want?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+Jenny+want%3F&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'question', JSON_OBJECT('type', 'question', 'text', 'What does Jim want?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+Jim+want%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'He wants a balloon.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+wants+a+balloon.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, he does.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+he+does.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Does Henry want a box?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Henry+want+a+box%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, he does.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+he+does.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'It''s Henry''s box.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Henry%27s+box.&type=2', 'is_correct', FALSE)
+      )
+    )
+  )
+),
+ 'Conversation: Want', @part_toys_2);

@@ -228,6 +228,343 @@ VALUES
 ),
  'Drag Drop: Toys', @part_toys_1);
 
+USE `enjoy_learning_db`;
+
+
 -- ============================================================
--- KHÔNG reset AUTO_INCREMENT
+-- SESSION 6: GRAMMAR  (order_index = 6)
 -- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'GRAMMAR', 6,
+ JSON_OBJECT(
+  'title', 'Grammar: Possessives',
+  'blocks', JSON_ARRAY(
+    JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
+    JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_1.webp'),
+    JSON_OBJECT('order', 3,  'type', 'EXPLANATION', 'text', 'Mr Cat has an orange ball. -> He says: "I like my orange ball."'),
+    JSON_OBJECT('order', 4,  'type', 'EXPLANATION', 'text', 'We use "my/your/our/their/his/her" for things belong to "I/you/we/they/he/she"'),
+    JSON_OBJECT('order', 5,  'type', 'TEXT_SPEECH', 'text', 'Quick check! Look and choose the correct answer:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose+the+correct+answer:&type=2'),
+    JSON_OBJECT('order', 6,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_2.webp'),
+    JSON_OBJECT('order', 7,  'type', 'QUESTION',    'text', '[] robot is yellow.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=His+robot+is+yellow.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','His','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Your','is_correct',FALSE))),
+    JSON_OBJECT('order', 8,  'type', 'TEXT_SPEECH', 'text', 'Next, how to use ''s!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Next,+how+to+use+''s!&type=2'),
+    JSON_OBJECT('order', 9,  'type', 'EXPLANATION', 'text', 'We use name''s + noun to show who owns something.'),
+    JSON_OBJECT('order', 10, 'type', 'EXPLANATION', 'text', 'If there are two people, we use ''s behind the name of the second person.'),
+    JSON_OBJECT('order', 11, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_3.webp'),
+    JSON_OBJECT('order', 12, 'type', 'EXPLANATION', 'text', 'Mrs Cat has a red kite. -> We say "It''s Mrs Cat''s kite". Cato and Cati have a house -> We say "It''s Cato and Cati''s house."'),
+    JSON_OBJECT('order', 13, 'type', 'TEXT_SPEECH', 'text', 'Quick check! Look and choose the correct answer:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose+the+correct+answer:&type=2'),
+    JSON_OBJECT('order', 14, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_4.webp'),
+    JSON_OBJECT('order', 15, 'type', 'QUESTION',    'text', 'It''s [] ball. His ball is nice.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It''s+Mr+Cat''s+ball.+His+ball+is+nice.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Mr Cat''s','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Mrs Cat''s','is_correct',FALSE))),
+    JSON_OBJECT('order', 16, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_5.webp'),
+    JSON_OBJECT('order', 17, 'type', 'QUESTION',    'text', '[] house is yellow.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Cato+and+Cati''s+house+is+yellow.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Cato and Cati''s','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Cato''s and Cati''s','is_correct',FALSE))),
+    JSON_OBJECT('order', 18, 'type', 'TEXT_SPEECH', 'text', 'So, how to ask about possession?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=So,+how+to+ask+about+possession?&type=2'),
+    JSON_OBJECT('order', 19, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_6.webp'),
+    JSON_OBJECT('order', 20, 'type', 'EXPLANATION', 'text', 'We use "Whose" to ask who has something.'),
+    JSON_OBJECT('order', 21, 'type', 'EXPLANATION', 'text', 'We see a yellow house and we don''t know who has it. -> We say "Whose house is this?" -> "It''s Cato and Cati''s house."'),
+    JSON_OBJECT('order', 22, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_7.webp'),
+    JSON_OBJECT('order', 23, 'type', 'QUESTION',    'text', '[] doll is this? - It''s Cati''s doll.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+doll+is+this?+-+It''s+Cati''s+doll.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Whose','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Who','is_correct',FALSE)))
+  )
+),
+ 'Grammar: Possessives', @part_toys_1);
+
+-- ============================================================
+-- SESSION 7: FILL_IN_BLANK  (order_index = 7)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'FILL_IN_BLANK', 7,
+ JSON_OBJECT(
+  'title', 'Fill in Blank: Possessives',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'I like [] ball.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+like+my+ball.&type=2',
+      'answer', 'my',
+      'distractors', JSON_ARRAY('your', 'his')
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', '[] ball is this? - It''s Mr Cat''s ball.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+ball+is+this%3F+-+It%27s+Mr+Cat%27s+ball.&type=2',
+      'answer', 'Whose',
+      'distractors', JSON_ARRAY('Who', 'What')
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Whose kite [] this? - It''s Mrs Cat''s kite.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+kite+is+this%3F+-+It%27s+Mrs+Cat%27s+kite.&type=2',
+      'answer', 'is',
+      'distractors', JSON_ARRAY('am', 'are')
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', '[] kite is red.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Her+kite+is+red.&type=2',
+      'answer', 'Her',
+      'distractors', JSON_ARRAY('His', 'Their')
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'It''s [] robot.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+his+robot.&type=2',
+      'answer', 'his',
+      'distractors', JSON_ARRAY('her', 'our')
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'It''s [] doll.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Cati%27s+doll.&type=2',
+      'answer', 'Cati''s',
+      'distractors', JSON_ARRAY('Cato''s', 'Mrs Cat''s')
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', 'It''s [] house.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Cato+and+Cati%27s+house.&type=2',
+      'answer', 'Cato and Cati''s',
+      'distractors', JSON_ARRAY('Toy Monster''s', 'Mrs Cat''s')
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'They like [] toys.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+like+their+toys.&type=2',
+      'answer', 'their',
+      'distractors', JSON_ARRAY('his', 'her')
+    ),
+    JSON_OBJECT(
+      'order', 9,
+      'sentence', '[] toys are yellow.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_9.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Cato+and+Cati%27s+toys+are+yellow.&type=2',
+      'answer', 'Cato and Cati''s',
+      'distractors', JSON_ARRAY('Mrs Cat''s', 'Toy Monster''s')
+    )
+  )
+),
+ 'Fill in Blank: Possessives', @part_toys_1);
+
+-- ============================================================
+-- SESSION 8: RE_ORDER_SENTENCE  (order_index = 8)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'RE_ORDER_SENTENCE', 8,
+ JSON_OBJECT(
+  'title', 'Re-order Sentence: Toys & Possessives',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'I like my ball.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+like+my+ball.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'Whose ball is this? - It''s Mr Cat''s ball.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+ball+is+this%3F+-+It%27s+Mr+Cat%27s+ball.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Whose kite is this? - It''s Mrs Cat''s kite.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+kite+is+this%3F+-+It%27s+Mrs+Cat%27s+kite.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Her kite is red.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Her+kite+is+red.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'It''s his robot.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+his+robot.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'It''s Cati''s doll.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Cati%27s+doll.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', 'It''s Cato and Cati''s house.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Cato+and+Cati%27s+house.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'They like their toys.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+like+their+toys.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 9,
+      'sentence', 'Cato and Cati''s toys are yellow',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part1_9.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Cato+and+Cati%27s+toys+are+yellow&type=2'
+    )
+  )
+),
+ 'Re-order Sentence: Toys & Possessives', @part_toys_1);
+
+-- ============================================================
+-- SESSION 9: SPEAKING_SENTENCE  (order_index = 9)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'SPEAKING_SENTENCE', 9,
+ JSON_OBJECT(
+  'title', 'Speaking Sentence: Toys',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'Whose bike is this?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+bike+is+this%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'It''s Andy''s bike.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Andy%27s+bike.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Whose doll is this?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+doll+is+this%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'It''s Sue''s doll.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Sue%27s+doll.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'It''s Dino and Andy''s ball.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Dino+and+Andy%27s+ball.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'My favourite toy is my plane.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=My+favourite+toy+is+my+plane.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', 'His favourite toy is his robot.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=His+favourite+toy+is+his+robot.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'Cassie''s favourite toy is her doll.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Cassie%27s+favourite+toy+is+her+doll.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 9,
+      'sentence', 'Our favourite toy is our ball.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_9.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Our+favourite+toy+is+our+ball.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 10,
+      'sentence', 'Their favourite toy is their bike.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/speaking_part1_10.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Their+favourite+toy+is+their+bike.&type=2'
+    )
+  )
+),
+ 'Speaking Sentence: Toys', @part_toys_1);
+
+-- ============================================================
+-- SESSION 10: CONVERSATION  (order_index = 10)
+--   Mỗi item có 1 distractor (array 1 phần tử)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'CONVERSATION', 10,
+ JSON_OBJECT(
+  'title', 'Conversation: Possessives',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Whose plane is this?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+plane+is+this%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s my plane.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+my+plane.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'It''s my kite.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+my+kite.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Whose bike is this?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+bike+is+this%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s Mr Cat''s bike.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Mr+Cat%27s+bike.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Mr Cat''s bike is small.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Mr+Cat%27s+bike+is+small.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Whose robot is this?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+robot+is+this%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s our robot.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+our+robot.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Your robot is big.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Your+robot+is+big.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Whose doll is this?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+doll+is+this%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s Cati''s doll.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Cati%27s+doll.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Their doll is red.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Their+doll+is+red.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Whose toy is this?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+toy+is+this%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s Cato''s toy.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+Cato%27s+toy.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Cato''s toy is his favorite toy.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Cato%27s+toy+is+his+favorite+toy.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Whose ball is this?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+ball+is+this%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'It''s my ball.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+my+ball.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Blue is my favorite color.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Blue+is+my+favorite+color.&type=2', 'is_correct', FALSE)
+      )
+    )
+  )
+),
+ 'Conversation: Possessives', @part_toys_1);
