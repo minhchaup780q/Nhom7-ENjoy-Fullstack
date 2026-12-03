@@ -244,5 +244,288 @@ VALUES
  'Re-order: Things in the house', @part_things_house);
 
 -- ============================================================
--- KHÔNG reset AUTO_INCREMENT
+-- SESSION 6: GRAMMAR  (order_index = 6)
 -- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'GRAMMAR', 6,
+ JSON_OBJECT(
+  'title', 'Grammar: There is / There are + Prepositions',
+  'blocks', JSON_ARRAY(
+    JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
+    JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'We use "There is/There are" to say what we see, and we add a Preposition to say where it is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+There+is+There+are+to+say+what+we+see,+and+we+add+a+Preposition+to+say+where+it+is.&type=2'),
+    JSON_OBJECT('order', 3,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_1.webp'),
+    JSON_OBJECT('order', 4,  'type', 'EXPLANATION', 'text', 'For singular nouns'),
+    JSON_OBJECT('order', 5,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_2.webp'),
+    JSON_OBJECT('order', 6,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_3.webp'),
+    JSON_OBJECT('order', 7,  'type', 'EXPLANATION', 'text', 'For plural nouns'),
+    JSON_OBJECT('order', 8,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_4.webp'),
+    JSON_OBJECT('order', 9,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_5.webp'),
+    JSON_OBJECT('order', 10, 'type', 'TEXT_SPEECH', 'text', 'Note this!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Note+this!&type=2'),
+    JSON_OBJECT('order', 11, 'type', 'EXPLANATION', 'text', 'When we use two places in one sentence: The smaller/closer location comes first, the bigger/further location comes second.'),
+    JSON_OBJECT('order', 12, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_6.webp'),
+    JSON_OBJECT('order', 13, 'type', 'EXPLANATION', 'text', 'table = smaller location, living room = bigger location'),
+    JSON_OBJECT('order', 14, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_7.webp'),
+    JSON_OBJECT('order', 15, 'type', 'EXPLANATION', 'text', 'wall = closer location, sofa = further location'),
+    JSON_OBJECT('order', 16, 'type', 'TEXT_SPEECH', 'text', 'Quick check! Look and choose the correct answer:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose+the+correct+answer:&type=2'),
+    JSON_OBJECT('order', 17, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_8.webp'),
+    JSON_OBJECT('order', 18, 'type', 'QUESTION',    'text', 'There [] a lamp [] the sofa and the armchair.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+lamp+between+the+sofa+and+the+armchair.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','is - between','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','are - between','is_correct',FALSE))),
+    JSON_OBJECT('order', 19, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_9.webp'),
+    JSON_OBJECT('order', 20, 'type', 'QUESTION',    'text', 'There [] two paintings [] the bed.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+are+two+paintings+in+front+of+the+bed.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','are - in front of','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','aren''t - in front of','is_correct',FALSE))),
+    JSON_OBJECT('order', 21, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/grammar_10.webp'),
+    JSON_OBJECT('order', 22, 'type', 'QUESTION',    'text', '[] there a chair [] the desk? - Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+chair+behind+the+desk?+-+Yes,+there+is.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Is - behind','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Isn''t - behind','is_correct',FALSE)))
+  )
+),
+ 'Grammar: There is / There are + Prepositions', @part_things_house);
+
+-- ============================================================
+-- SESSION 7: FILL_IN_BLANK  (order_index = 7)
+--   ⚠️ Items 7, 8 có `answer` là mảng (2 blanks)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'FILL_IN_BLANK', 7,
+ JSON_OBJECT(
+  'title', 'Fill in Blank: Prepositions of Place',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'There is a lamp [] the painting.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+lamp+in+front+of+the+painting.&type=2',
+      'answer', 'in front of',
+      'distractors', JSON_ARRAY('behind')
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'There is a phone [] the clock and the radio.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+phone+between+the+clock+and+the+radio.&type=2',
+      'answer', 'between',
+      'distractors', JSON_ARRAY('behind')
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'There isn''t a painting [] the bed.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+isn%27t+a+painting+in+front+of+the+bed.&type=2',
+      'answer', 'in front of',
+      'distractors', JSON_ARRAY('behind')
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Is there a rug [] the sofa? - Yes, there is.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+rug+in+front+of+the+sofa%3F+-+Yes%2C+there+is.&type=2',
+      'answer', 'in front of',
+      'distractors', JSON_ARRAY('on')
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'There''s a clock [] the bed and the armchair.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+clock+between+the+bed+and+the+armchair.&type=2',
+      'answer', 'between',
+      'distractors', JSON_ARRAY('in')
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'There is a mirror on the wall [] the sofa.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+mirror+on+the+wall+behind+the+sofa.&type=2',
+      'answer', 'behind',
+      'distractors', JSON_ARRAY('between')
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', '[] a lamp [] the chair? - Yes, there is.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+lamp+behind+the+chair%3F+-+Yes%2C+there+is.&type=2',
+      'answer', JSON_ARRAY('Is there', 'behind'),
+      'distractors', JSON_ARRAY('Are there')
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'Are there any chairs [] the table [] the dining room? - No, there aren''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+chairs+on+the+table+in+the+dining+room%3F+-+No%2C+there+aren%27t.&type=2',
+      'answer', JSON_ARRAY('on', 'in'),
+      'distractors', JSON_ARRAY('between')
+    )
+  )
+),
+ 'Fill in Blank: Prepositions of Place', @part_things_house);
+
+-- ============================================================
+-- SESSION 8: RE_ORDER_SENTENCE  (order_index = 8)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'RE_ORDER_SENTENCE', 8,
+ JSON_OBJECT(
+  'title', 'Re-order Sentence: there is/are (review) (Challenge 2)',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'There''s a clock on the wall behind the desk.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+clock+on+the+wall+behind+the+desk.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'There''s a lamp between the bed and the armchair.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+lamp+between+the+bed+and+the+armchair.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Is there a mirror behind the sofa?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+mirror+behind+the+sofa%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'There''s a teddy bear in front of the armchair.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+teddy+bear+in+front+of+the+armchair.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'There''s a painting on the wall next to the bath.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+painting+on+the+wall+next+to+the+bath.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'Are there any tables between the sofa and the bed?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+tables+between+the+sofa+and+the+bed%3F&type=2'
+    )
+  )
+),
+ 'Re-order Sentence: there is/are (review) (Challenge 2)', @part_things_house);
+
+-- ============================================================
+-- SESSION 9: SPEAKING_SENTENCE  (order_index = 9)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'SPEAKING_SENTENCE', 9,
+ JSON_OBJECT(
+  'title', 'Speaking Sentence: Things in the House',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'There''s a lamp between the sofa and the chair.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/speaking_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+lamp+between+the+sofa+and+the+chair.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'There''s a clock on the wall behind the sofa.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/speaking_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+clock+on+the+wall+behind+the+sofa.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Are there any paintings in the bedroom?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/speaking_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+paintings+in+the+bedroom%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'There are two paintings in front of the bed.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/speaking_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+are+two+paintings+in+front+of+the+bed.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'There''s a rug on the floor next to the door.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/speaking_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There%27s+a+rug+on+the+floor+next+to+the+door.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'Is there a bath in the bedroom?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/speaking_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+bath+in+the+bedroom%3F&type=2'
+    )
+  )
+),
+ 'Speaking Sentence: Things in the House', @part_things_house);
+
+-- ============================================================
+-- SESSION 10: CONVERSATION  (order_index = 10)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'CONVERSATION', 10,
+ JSON_OBJECT(
+  'title', 'Conversation: Things in the House',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is there a clock on the wall behind the sofa?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+clock+on+the+wall+behind+the+sofa%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+there+is.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, there are.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+there+are.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+there+is.&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Is there a lamp between the armchair and the bed?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+lamp+between+the+armchair+and+the+bed%3F&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Are there any lamps between the armchair and the bed?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+lamps+between+the+armchair+and+the+bed%3F&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Are there any paintings in the hall?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+paintings+in+the+hall%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'No, there aren''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+there+aren%27t.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'No, there isn''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+there+isn%27t.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is there a rug in front of the bath?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+rug+in+front+of+the+bath%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+there+is.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, there are.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+there+are.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'question', JSON_OBJECT('type', 'question', 'text', 'No, there aren''t. There are two armchairs.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+there+aren%27t.+There+are+two+armchairs.&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Are there any sofas in the living room?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+sofas+in+the+living+room%3F&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Is there a sofa in the living room?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+sofa+in+the+living+room%3F&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+there+is.&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Is there a radio in the kitchen?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+radio+in+the+kitchen%3F&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Are there any radios in the kitchen?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+radios+in+the+kitchen%3F&type=2', 'is_correct', FALSE)
+      )
+    )
+  )
+),
+ 'Conversation: Things in the House', @part_things_house);

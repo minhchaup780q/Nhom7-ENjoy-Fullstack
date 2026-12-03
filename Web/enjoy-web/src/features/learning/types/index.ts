@@ -104,7 +104,7 @@ export interface FillInBlankItem {
   sentence: string;
   image_url: string;
   audio_url: string;
-  answer: string;
+  answer: string | string[];
   distractors: string[];
 }
 

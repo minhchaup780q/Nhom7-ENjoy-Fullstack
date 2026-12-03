@@ -265,5 +265,362 @@ VALUES
  'Drag Drop: Clothes', @part_clothes);
 
 -- ============================================================
--- KHÔNG reset AUTO_INCREMENT
+-- SESSION 6: GRAMMAR  (order_index = 6)
 -- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'GRAMMAR', 6,
+ JSON_OBJECT(
+  'title', 'Grammar: Present Continuous & Clothes',
+  'blocks', JSON_ARRAY(
+    JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
+    JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "be + wearing" to talk about the clothes someone is wearing now.'),
+    JSON_OBJECT('order', 3,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_1.webp'),
+    JSON_OBJECT('order', 4,  'type', 'TEXT_SPEECH', 'text', 'Quick check! Look and choose the correct answer:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose+the+correct+answer:&type=2'),
+    JSON_OBJECT('order', 5,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_2.webp'),
+    JSON_OBJECT('order', 6,  'type', 'QUESTION',    'text', 'What [] you wearing? - I''m wearing a blue jacket.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+are+you+wearing?+-+I%27m+wearing+a+blue+jacket.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','are','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','is','is_correct',FALSE))),
+    JSON_OBJECT('order', 7,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_3.webp'),
+    JSON_OBJECT('order', 8,  'type', 'QUESTION',    'text', 'What [] he wearing? - He''s wearing shorts!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+he+wearing?+-+He%27s+wearing+shorts!&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','is','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','are','is_correct',FALSE))),
+    JSON_OBJECT('order', 9,  'type', 'TEXT_SPEECH', 'text', 'Next, Yes / No Questions!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Next,+Yes+No+Questions!&type=2'),
+    JSON_OBJECT('order', 10, 'type', 'EXPLANATION', 'text', 'We use "Am / Is / Are + subject + wearing...?" to ask about someone''s clothes.'),
+    JSON_OBJECT('order', 11, 'type', 'EXPLANATION', 'text', 'For the second person - "you"'),
+    JSON_OBJECT('order', 12, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_4.webp'),
+    JSON_OBJECT('order', 13, 'type', 'EXPLANATION', 'text', 'For the singular third person - "he/she"'),
+    JSON_OBJECT('order', 14, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_5.webp'),
+    JSON_OBJECT('order', 15, 'type', 'EXPLANATION', 'text', 'For the plural third person - "they"'),
+    JSON_OBJECT('order', 16, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_6.webp'),
+    JSON_OBJECT('order', 17, 'type', 'TEXT_SPEECH', 'text', 'Quick check! Look and choose the correct answer:', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Quick+check!+Look+and+choose+the+correct+answer:&type=2'),
+    JSON_OBJECT('order', 18, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_7.webp'),
+    JSON_OBJECT('order', 19, 'type', 'QUESTION',    'text', 'Are you [] a dress? - Yes, I am.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+you+wearing+a+dress?+-+Yes,+I+am.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','wearing','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','wear','is_correct',FALSE))),
+    JSON_OBJECT('order', 20, 'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/grammar_8.webp'),
+    JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', 'Are they wearing boots? - No, they [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+wearing+boots?+-+No,+they+aren%27t.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','aren''t','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','are','is_correct',FALSE)))
+  )
+),
+ 'Grammar: Present Continuous & Clothes', @part_clothes);
+
+-- ============================================================
+-- SESSION 7: FILL_IN_BLANK  (order_index = 7)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'FILL_IN_BLANK', 7,
+ JSON_OBJECT(
+  'title', 'Fill in Blank: Present Continuous & Clothes',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'I [] wearing jeans.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+am+wearing+jeans.&type=2',
+      'answer', 'am',
+      'distractors', JSON_ARRAY('is', 'are')
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'I''m [] a blue jacket and black shoes.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+wearing+a+blue+jacket+and+black+shoes.&type=2',
+      'answer', 'wearing',
+      'distractors', JSON_ARRAY('wears', 'wore')
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'He [] wearing a red cap.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+is+wearing+a+red+cap.&type=2',
+      'answer', 'is',
+      'distractors', JSON_ARRAY('are', 'am')
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', '[] you wearing a dress? - Yes, I am.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+you+wearing+a+dress%3F+-+Yes%2C+I+am.&type=2',
+      'answer', 'Are',
+      'distractors', JSON_ARRAY('Is', 'Do')
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'She''s [] a dress.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+wearing+a+dress.&type=2',
+      'answer', 'wearing',
+      'distractors', JSON_ARRAY('wear', 'wears')
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', '[] they wearing shoes? - No, they aren''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+wearing+shoes%3F+-+No%2C+they+aren%27t.&type=2',
+      'answer', 'Are',
+      'distractors', JSON_ARRAY('Is', 'Do')
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', '[] he wearing shorts? - Yes, he is.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+he+wearing+shorts%3F+-+Yes%2C+he+is.&type=2',
+      'answer', 'Is',
+      'distractors', JSON_ARRAY('Are', 'Do')
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', '[] Summer wearing a dress? - Yes, she [].',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+Summer+wearing+a+dress%3F+-+Yes%2C+she+is.&type=2',
+      'answer', JSON_ARRAY('Is', 'is'),
+      'distractors', JSON_ARRAY('Are', 'are')
+    ),
+    JSON_OBJECT(
+      'order', 9,
+      'sentence', 'What [] you wearing? - I''m wearing a hat.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_9.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+are+you+wearing%3F+-+I%27m+wearing+a+hat.&type=2',
+      'answer', 'are',
+      'distractors', JSON_ARRAY('is', 'am')
+    ),
+    JSON_OBJECT(
+      'order', 10,
+      'sentence', 'What [] he wearing? - He''s wearing a shirt.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/fill_in_blank_10.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+he+wearing%3F+-+He%27s+wearing+a+shirt.&type=2',
+      'answer', 'is',
+      'distractors', JSON_ARRAY('are', 'am')
+    )
+  )
+),
+ 'Fill in Blank: Present Continuous & Clothes', @part_clothes);
+
+-- ============================================================
+-- SESSION 8: RE_ORDER_SENTENCE  (order_index = 8)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'RE_ORDER_SENTENCE', 8,
+ JSON_OBJECT(
+  'title', 'Re-order Sentence: Present Continuous & Clothes',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'I am wearing jeans.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+am+wearing+jeans.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'I''m wearing a blue jacket and black shoes.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+wearing+a+blue+jacket+and+black+shoes.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'He is wearing a red cap.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+is+wearing+a+red+cap.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Are you wearing a dress? - Yes, I am.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+you+wearing+a+dress%3F+-+Yes%2C+I+am.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'She''s wearing a dress.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+wearing+a+dress.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'Are they wearing shoes? - No, they aren''t.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+wearing+shoes%3F+-+No%2C+they+aren%27t.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', 'Is he wearing shorts? - Yes, he is.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+he+wearing+shorts%3F+-+Yes%2C+he+is.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'Is Summer wearing a dress? - Yes, she is.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+Summer+wearing+a+dress%3F+-+Yes%2C+she+is.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 9,
+      'sentence', 'What are you wearing? - I''m wearing a hat.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_9.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+are+you+wearing%3F+-+I%27m+wearing+a+hat.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 10,
+      'sentence', 'What is he wearing? - He''s wearing a shirt.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_10.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+he+wearing%3F+-+He%27s+wearing+a+shirt.&type=2'
+    )
+  )
+),
+ 'Re-order Sentence: Present Continuous & Clothes', @part_clothes);
+
+-- ============================================================
+-- SESSION 9: SPEAKING_SENTENCE  (order_index = 9)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'SPEAKING_SENTENCE', 9,
+ JSON_OBJECT(
+  'title', 'Speaking Sentence: Clothes',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'sentence', 'He''s wearing a hat.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_1.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+wearing+a+hat.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'sentence', 'Is Dino wearing trousers?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_2.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+Dino+wearing+trousers%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'sentence', 'Cassie is wearing a purple dress.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_3.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Cassie+is+wearing+a+purple+dress.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'sentence', 'Is he wearing a cap?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_4.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+he+wearing+a+cap%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'sentence', 'Max is wearing a T-shirt.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_5.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Max+is+wearing+a+T-shirt.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'sentence', 'I''m wearing shorts.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_6.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+wearing+shorts.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 7,
+      'sentence', 'Bin''s wearing a jacket.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_7.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Bin%27s+wearing+a+jacket.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 8,
+      'sentence', 'The skirt is nice!',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_8.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+skirt+is+nice%21&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 9,
+      'sentence', 'I love her shirt!',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_9.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+love+her+shirt%21&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 10,
+      'sentence', 'She''s wearing jeans.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_10.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+wearing+jeans.&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 11,
+      'sentence', 'Are they wearing shoes?',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_11.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+wearing+shoes%3F&type=2'
+    ),
+    JSON_OBJECT(
+      'order', 12,
+      'sentence', 'The boots are nice.',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/speaking_12.webp',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+boots+are+nice.&type=2'
+    )
+  )
+),
+ 'Speaking Sentence: Clothes', @part_clothes);
+
+-- ============================================================
+-- SESSION 10: CONVERSATION  (order_index = 10)
+-- ============================================================
+INSERT INTO `sessions`
+(`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
+ `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+VALUES
+(NOW(), 1, 0, NOW(), 1, NULL,
+ NULL, 'CONVERSATION', 10,
+ JSON_OBJECT(
+  'title', 'Conversation: Clothes',
+  'items', JSON_ARRAY(
+    JSON_OBJECT(
+      'order', 1,
+      'question', JSON_OBJECT('type', 'question', 'text', 'What are you wearing?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+are+you+wearing%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'I''m wearing a blue jacket.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+wearing+a+blue+jacket.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'I''m washing my jacket.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27m+washing+my+jacket.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 2,
+      'question', JSON_OBJECT('type', 'question', 'text', 'What is he wearing?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+he+wearing%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'He''s wearing shorts.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+wearing+shorts.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'He has shorts.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+has+shorts.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 3,
+      'question', JSON_OBJECT('type', 'question', 'text', 'What is she wearing?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+is+she+wearing%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'She''s wearing a dress.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+wearing+a+dress.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'She wears a dress.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+wears+a+dress.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 4,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is he wearing a cap?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+he+wearing+a+cap%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, he is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+he+is.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'No, she isn''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+she+isn%27t.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 5,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Is she wearing a dress?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+she+wearing+a+dress%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'Yes, she is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+she+is.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'Yes, they are.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+they+are.&type=2', 'is_correct', FALSE)
+      )
+    ),
+    JSON_OBJECT(
+      'order', 6,
+      'question', JSON_OBJECT('type', 'question', 'text', 'Are they wearing boots?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+wearing+boots%3F&type=2'),
+      'answer',   JSON_OBJECT('type', 'answer',   'text', 'No, they aren''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+they+aren%27t.&type=2', 'is_correct', TRUE),
+      'distractors', JSON_ARRAY(
+        JSON_OBJECT('type', 'distractor', 'text', 'No, he isn''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+he+isn%27t.&type=2', 'is_correct', FALSE)
+      )
+    )
+  )
+),
+ 'Conversation: Clothes', @part_clothes);
