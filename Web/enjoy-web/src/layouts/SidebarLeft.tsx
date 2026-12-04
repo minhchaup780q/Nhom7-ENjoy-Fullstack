@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import { useAuthStore } from '../features/auth/store/useAuthStore';
 import {
   AcademicCapIcon as AcademicCapOutline,
   GlobeAltIcon as GlobeAltOutline,
@@ -9,6 +10,7 @@ import {
   ClipboardDocumentListIcon as ClipboardOutline,
   ChartBarIcon as ChartBarOutline,
   UserIcon as UserOutline,
+  UserGroupIcon as UserGroupOutline,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import {
@@ -20,6 +22,7 @@ import {
   ClipboardDocumentListIcon as ClipboardSolid,
   ChartBarIcon as ChartBarSolid,
   UserIcon as UserSolid,
+  UserGroupIcon as UserGroupSolid,
 } from '@heroicons/react/24/solid';
 
 interface MenuItem {
@@ -36,7 +39,10 @@ interface SidebarLeftProps {
 }
 
 export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClose }) => {
-  const menuItems: MenuItem[] = [
+  const user = useAuthStore((state) => state.user);
+  const isParent = user?.role === 'ROLE_PARENT';
+
+  const studentMenuItems: MenuItem[] = [
     { id: 'learn', label: 'Học', path: '/learn', OutlineIcon: AcademicCapOutline, SolidIcon: AcademicCapSolid },
     { id: 'explore', label: 'Khám phá', path: '/explore', OutlineIcon: GlobeAltOutline, SolidIcon: GlobeAltSolid },
     { id: 'pronunciation', label: 'Phát âm', path: '/pronunciation', OutlineIcon: MicrophoneOutline, SolidIcon: MicrophoneSolid },
@@ -47,9 +53,20 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
     { id: 'profile', label: 'Hồ sơ', path: '/profile', OutlineIcon: UserOutline, SolidIcon: UserSolid },
   ];
 
-  const bottomNavItems = menuItems.filter((item) =>
-    ['learn', 'explore', 'practice', 'exam', 'profile'].includes(item.id)
-  );
+  const parentMenuItems: MenuItem[] = [
+    { id: 'parent-dashboard', label: 'Góc Phụ Huynh', path: '/parent/dashboard', OutlineIcon: UserGroupOutline, SolidIcon: UserGroupSolid },
+    { id: 'stats', label: 'Báo cáo của con', path: '/stats', OutlineIcon: ChartBarOutline, SolidIcon: ChartBarSolid },
+    { id: 'leaderboard', label: 'Bảng xếp hạng', path: '/leaderboard', OutlineIcon: TrophyOutline, SolidIcon: TrophySolid },
+    { id: 'profile', label: 'Hồ sơ & Gia đình', path: '/profile', OutlineIcon: UserOutline, SolidIcon: UserSolid },
+  ];
+
+  const menuItems = isParent ? parentMenuItems : studentMenuItems;
+
+  const bottomNavItems = isParent
+    ? parentMenuItems
+    : studentMenuItems.filter((item) =>
+        ['learn', 'explore', 'practice', 'exam', 'profile'].includes(item.id)
+      );
 
   return (
     <>

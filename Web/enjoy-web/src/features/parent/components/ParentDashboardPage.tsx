@@ -1,0 +1,394 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  UserGroupIcon,
+  FireIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  ExclamationTriangleIcon,
+  ChartBarIcon,
+  TrophyIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  ArrowRightIcon,
+  UserPlusIcon,
+  BookOpenIcon,
+} from '@heroicons/react/24/solid';
+import { useAuthStore } from '../../auth/store/useAuthStore';
+import { familyApi, type FamilyMember } from '../../profile/services/familyApi';
+import { FamilyManagementModal } from '../../profile/components/FamilyManagementModal';
+import { parentApi, type ParentChildSummary } from '../services/parentApi';
+
+const formatDuration = (seconds: number): string => {
+  if (!seconds || seconds <= 0) return '0 phút';
+  const mins = Math.round(seconds / 60);
+  if (mins < 60) return `${mins} phút`;
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem > 0 ? `${hrs}g ${rem}p` : `${hrs} giờ`;
+};
+
+export const ParentDashboardPage: React.FC = () => {
+  const { user } = useAuthStore();
+  const navigate = useNavigate();
+
+  const [linkedChildren, setLinkedChildren] = useState<FamilyMember[]>([]);
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(null);
+  const [summary, setSummary] = useState<ParentChildSummary | null>(null);
+  const [loadingChildren, setLoadingChildren] = useState(true);
+  const [loadingSummary, setLoadingSummary] = useState(false);
+  const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
+
+  const loadChildren = async () => {
+    setLoadingChildren(true);
+    try {
+      const res = await familyApi.getOverview();
+      const list = res.linkedMembers || [];
+      setLinkedChildren(list);
+      if (list.length > 0) {
+        setSelectedChildId((prev) =>
+          prev && list.some((c) => c.studentId === prev) ? prev : list[0].studentId
+        );
+      } else {
+        setSelectedChildId(null);
+        setSummary(null);
+      }
+    } catch {
+      setLinkedChildren([]);
+    } finally {
+      setLoadingChildren(false);
+    }
+  };
+
+  useEffect(() => {
+    loadChildren();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedChildId) return;
+    setLoadingSummary(true);
+    parentApi
+      .getChildSummary(selectedChildId)
+      .then(setSummary)
+      .catch(() => setSummary(null))
+      .finally(() => setLoadingSummary(false));
+  }, [selectedChildId]);
+
+  const selectedChild = linkedChildren.find((c) => c.studentId === selectedChildId) || null;
+  const recentExams = summary?.vocabStats?.examHistories || [];
+  const latestExam = recentExams.length > 0 ? recentExams[recentExams.length - 1] : null;
+  const weakTopics = (summary?.vocabStats?.topics || []).filter((t) => t.weakCount > 0);
+
+  return (
+    <div className="min-h-screen bg-[#f8fafc] pb-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+        {/* Header Góc Phụ Huynh */}
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-5 sm:p-7 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-4 min-w-0">
+            <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-sky-500/20">
+              <UserGroupIcon className="w-7 h-7" />
+            </div>
+            <div className="min-w-0">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-extrabold uppercase tracking-wider mb-1">
+                Góc Phụ Huynh
+              </span>
+              <h1 className="text-xl sm:text-2xl font-display font-black text-slate-900 tracking-tight">
+                Xin chào, {user?.username || 'Phụ huynh'}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Theo dõi chuyên cần, điểm thi Cambridge Pre-A1 và điểm yếu cần ôn của con.
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsFamilyModalOpen(true)}
+            className="w-full md:w-auto shrink-0 px-5 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-bold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95"
+          >
+            <UserPlusIcon className="w-4 h-4 shrink-0" />
+            <span>Quản lý liên kết con</span>
+          </button>
+        </div>
+
+        {/* Danh sách chọn con */}
+        {loadingChildren ? (
+          <div className="bg-white rounded-3xl border border-slate-200 p-12 flex flex-col items-center justify-center gap-3 text-slate-400">
+            <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm font-semibold">Đang tải danh sách tài khoản con...</span>
+          </div>
+        ) : linkedChildren.length === 0 ? (
+          <div className="bg-white rounded-3xl border border-dashed border-slate-300 p-8 sm:p-12 text-center space-y-4">
+            <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
+              <UserGroupIcon className="w-8 h-8" />
+            </div>
+            <div className="max-w-md mx-auto space-y-1.5">
+              <h2 className="text-lg font-display font-bold text-slate-900">
+                Chưa có tài khoản con nào được liên kết
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                Hãy gửi lời mời liên kết qua email của bé để bắt đầu theo dõi tiến độ học tập và kết quả thi.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsFamilyModalOpen(true)}
+              className="px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-bold text-sm shadow-xs cursor-pointer inline-flex items-center gap-2"
+            >
+              <UserPlusIcon className="w-4 h-4" />
+              <span>Liên kết tài khoản con ngay</span>
+            </button>
+          </div>
+        ) : (
+          <>
+            {/* Tabs chọn con */}
+            <div className="flex items-center gap-2 flex-wrap">
+              {linkedChildren.map((child) => {
+                const active = child.studentId === selectedChildId;
+                return (
+                  <button
+                    key={child.id}
+                    type="button"
+                    onClick={() => setSelectedChildId(child.studentId)}
+                    className={`px-4 py-2.5 rounded-2xl font-display font-bold text-xs sm:text-sm transition-all flex items-center gap-2.5 cursor-pointer border ${
+                      active
+                        ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
+                        : 'bg-white text-slate-700 border-slate-200 hover:bg-sky-50'
+                    }`}
+                  >
+                    <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-xs font-black border border-current/20">
+                      {(child.studentName || 'B')[0].toUpperCase()}
+                    </span>
+                    <span>{child.studentName}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {loadingSummary || !summary ? (
+              <div className="bg-white rounded-3xl border border-slate-200 p-12 flex flex-col items-center justify-center gap-3 text-slate-400">
+                <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm font-semibold">
+                  Đang tổng hợp dữ liệu học tập của {selectedChild?.studentName}...
+                </span>
+              </div>
+            ) : (
+              <>
+                {/* 4 KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+                      <FireIcon className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Chuỗi Streak</p>
+                      <p className="text-2xl font-display font-black text-slate-900">
+                        {summary.currentStreak} ngày
+                      </p>
+                      <p className="text-[11px] text-slate-500">Kỷ lục: {summary.longestStreak} ngày</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                      <ClockIcon className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Học 7 ngày qua</p>
+                      <p className="text-2xl font-display font-black text-slate-900">
+                        {formatDuration(summary.weeklyStudySeconds)}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        Tổng cộng: {formatDuration(summary.totalStudySeconds)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                      <CheckCircleIcon className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Bài đã xong</p>
+                      <p className="text-2xl font-display font-black text-slate-900">
+                        {summary.completedSessionsCount}
+                      </p>
+                      <p className="text-[11px] text-slate-500">Vòng học hoàn thành</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-white rounded-3xl border border-slate-200/90 p-5 shadow-xs flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                      <ExclamationTriangleIcon className="w-6 h-6" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Cần ôn tập</p>
+                      <p className="text-2xl font-display font-black text-slate-900">
+                        {summary.needsReviewMistakesCount + (summary.weakWords?.length || 0)}
+                      </p>
+                      <p className="text-[11px] text-slate-500">
+                        {summary.needsReviewMistakesCount} câu sai · {summary.weakWords?.length || 0} từ yếu
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Chi tiết mục tiêu Cambridge & Điểm yếu */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                  {/* Cột trái: Mục tiêu & Bài thi gần nhất */}
+                  <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <TrophyIcon className="w-5 h-5 text-amber-500" />
+                        <h2 className="text-lg font-display font-bold text-slate-900">
+                          Mục tiêu &amp; Kết quả Pre-A1
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/stats?childId=${selectedChildId}`)}
+                        className="text-xs font-bold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>Xem chi tiết</span>
+                        <ArrowRightIcon className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="p-4 rounded-2xl bg-sky-50/70 border border-sky-100 space-y-1.5">
+                        <span className="text-xs font-bold text-sky-700">Mục tiêu Listening</span>
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <ShieldCheckIcon
+                              key={i}
+                              className={`w-5 h-5 ${
+                                i < (summary.examTarget?.listeningShields ?? 4)
+                                  ? 'text-amber-500'
+                                  : 'text-slate-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <p className="text-xs text-slate-600 font-semibold">
+                          Tối thiểu {summary.examTarget?.listeningMinScore ?? 16}/20 điểm
+                        </p>
+                      </div>
+
+                      <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-1.5">
+                        <span className="text-xs font-bold text-indigo-700">Mục tiêu Reading</span>
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <ShieldCheckIcon
+                              key={i}
+                              className={`w-5 h-5 ${
+                                i < (summary.examTarget?.readingShields ?? 4)
+                                  ? 'text-amber-500'
+                                  : 'text-slate-300'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                        <p className="text-xs text-slate-600 font-semibold">
+                          Tối thiểu {summary.examTarget?.readingMinScore ?? 19}/25 điểm
+                        </p>
+                      </div>
+                    </div>
+
+                    {latestExam ? (
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-xs font-bold text-slate-400 uppercase">Bài thi gần nhất</p>
+                          <p className="text-sm font-bold text-slate-800 truncate">{latestExam.examTitle}</p>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="text-sm font-black text-sky-600">
+                            Nghe {latestExam.listeningScore}/20 · Đọc {latestExam.readingScore}/25
+                          </p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-500 font-medium">
+                        Bé chưa làm bài thi thử Cambridge Pre-A1 nào.
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Cột phải: Cảnh báo điểm yếu & từ vựng hay sai */}
+                  <div className="lg:col-span-6 bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <BookOpenIcon className="w-5 h-5 text-rose-500" />
+                        <h2 className="text-lg font-display font-bold text-slate-900">
+                          Điểm yếu cần lưu ý
+                        </h2>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/stats?childId=${selectedChildId}`)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-sky-600 cursor-pointer"
+                      >
+                        <ChartBarIcon className="w-4 h-4" />
+                        <span>Biểu đồ</span>
+                      </button>
+                    </div>
+
+                    {weakTopics.length > 0 && (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                          Chủ đề bé hay sai
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {weakTopics.map((t) => (
+                            <span
+                              key={t.topicName}
+                              className="px-3 py-1 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold"
+                            >
+                              {t.topicName} ({t.weakCount} từ)
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {summary.weakWords && summary.weakWords.length > 0 ? (
+                      <div className="space-y-2">
+                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                          Từ vựng cần ôn lại
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {summary.weakWords.map((w, idx) => (
+                            <span
+                              key={`${w.word}-${idx}`}
+                              className="px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"
+                            >
+                              {w.word}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold flex items-center gap-2">
+                        <SparklesIcon className="w-4 h-4 shrink-0" />
+                        <span>Tuyệt vời! Hiện tại bé chưa có từ vựng yếu nào cần cảnh báo.</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </div>
+
+      <FamilyManagementModal
+        isOpen={isFamilyModalOpen}
+        onClose={() => {
+          setIsFamilyModalOpen(false);
+          loadChildren();
+        }}
+        isParent={true}
+        userEmail={user?.email}
+      />
+    </div>
+  );
+};

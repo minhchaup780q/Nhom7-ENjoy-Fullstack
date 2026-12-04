@@ -21,6 +21,7 @@ import { AdminExamDetail } from '../features/admin/components/AdminExamDetail';
 import { AdminUsers } from '../features/admin/components/AdminUsers';
 import { AdminSystem } from '../features/admin/components/AdminSystem';
 import { AdminProfile } from '../features/admin/components/AdminProfile';
+import { ParentDashboardPage } from '../features/parent/components/ParentDashboardPage';
 
 import { isAdminRole } from '../features/auth/types';
 
@@ -81,6 +82,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/stats" element={<ExamStatsPage />} />
+        <Route path="/parent/dashboard" element={<ParentDashboardPage />} />
         <Route path="/practice/personalization" element={<PersonalizedPracticePage />} />
         <Route path="/practice/supplementary" element={<PersonalizedPracticePage />} />
         <Route path="/pronunciation" element={<PronunciationGuidePage />} />
@@ -101,11 +103,37 @@ export const AppRoutes: React.FC = () => {
       {/* Redirect Routes */}
       <Route
         path="/"
-        element={<Navigate to={isAuthenticated ? (isAdminRole(user?.role) ? '/admin/dashboard' : '/learn') : "/login"} replace />}
+        element={
+          <Navigate
+            to={
+              isAuthenticated
+                ? isAdminRole(user?.role)
+                  ? '/admin/dashboard'
+                  : user?.role === 'ROLE_PARENT'
+                  ? '/parent/dashboard'
+                  : '/learn'
+                : '/login'
+            }
+            replace
+          />
+        }
       />
       <Route
         path="*"
-        element={<Navigate to={isAuthenticated ? (isAdminRole(user?.role) ? '/admin/dashboard' : '/learn') : "/login"} replace />}
+        element={
+          <Navigate
+            to={
+              isAuthenticated
+                ? isAdminRole(user?.role)
+                  ? '/admin/dashboard'
+                  : user?.role === 'ROLE_PARENT'
+                  ? '/parent/dashboard'
+                  : '/learn'
+                : '/login'
+            }
+            replace
+          />
+        }
       />
 
     </Routes>
