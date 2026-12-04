@@ -92,6 +92,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       fetchLevels();
     }
 
+    const handleProfileUpdated = () => {
+      fetchProfile();
+    };
+    window.addEventListener('enjoy_profile_updated', handleProfileUpdated);
+    return () => {
+      window.removeEventListener('enjoy_profile_updated', handleProfileUpdated);
+    };
+
     // Nạp thông báo thực tế cho Phụ huynh / Học sinh
     const loadNotifications = async () => {
       const list: HeaderNotification[] = [];

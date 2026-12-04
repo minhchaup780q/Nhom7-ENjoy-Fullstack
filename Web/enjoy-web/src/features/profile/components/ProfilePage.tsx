@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { PencilIcon, CameraIcon, CheckBadgeIcon, AcademicCapIcon, BuildingLibraryIcon, CalculatorIcon, CpuChipIcon, UserGroupIcon, ShieldCheckIcon, SparklesIcon, TrophyIcon, UserPlusIcon, MagnifyingGlassIcon, EnvelopeIcon, XMarkIcon, UserIcon, CheckCircleIcon, ArrowPathIcon, BookmarkSquareIcon } from '@heroicons/react/24/solid';
+import React, { useState, useEffect, useRef } from 'react';
+import { PencilIcon, CameraIcon, PhotoIcon, ArrowUpTrayIcon, CheckBadgeIcon, AcademicCapIcon, BuildingLibraryIcon, CalculatorIcon, CpuChipIcon, UserGroupIcon, ShieldCheckIcon, SparklesIcon, TrophyIcon, UserPlusIcon, MagnifyingGlassIcon, EnvelopeIcon, XMarkIcon, UserIcon, CheckCircleIcon, ArrowPathIcon, BookmarkSquareIcon } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { profileApi, type UserProfile } from '../services/profileApi';
 import { FamilyManagementModal } from './FamilyManagementModal';
@@ -41,6 +41,12 @@ export const ProfilePage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [birthday, setBirthday] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [backgroundUrl, setBackgroundUrl] = useState('');
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [uploadingBackground, setUploadingBackground] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const backgroundInputRef = useRef<HTMLInputElement>(null);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
   const [showParentModal, setShowParentModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
@@ -59,6 +65,7 @@ export const ProfilePage: React.FC = () => {
       setUsername(data.username || '');
       setBirthday(data.birthday || '');
       setAvatarUrl(data.avatarUrl || AVATAR_PRESETS[0]);
+      setBackgroundUrl(data.backgroundUrl || '');
 
       // Tải dữ liệu rank thật từ API
       try {
@@ -97,9 +104,11 @@ export const ProfilePage: React.FC = () => {
         username: username.trim(),
         birthday: birthday || undefined,
         avatarUrl: avatarUrl || undefined,
+        backgroundUrl: backgroundUrl || undefined,
       });
 
       setProfile(updated);
+      window.dispatchEvent(new Event('enjoy_profile_updated'));
       setSaveSuccess(true);
 
       if (user && accessToken) {
@@ -125,6 +134,58 @@ export const ProfilePage: React.FC = () => {
     }
   };
 
+  const handleSelectAvatarPreset = async (preset: string) => {
+    setUploadError(null);
+    setAvatarUrl(preset);
+    setShowAvatarPicker(false);
+    try {
+      const updated = await profileApi.updateProfile({ avatarUrl: preset });
+      setProfile(updated);
+      window.dispatchEvent(new Event('enjoy_profile_updated'));
+    } catch (err: any) {
+      setUploadError(err?.message || 'Không thể cập nhật ảnh đại diện.');
+    }
+  };
+
+  const handleUploadAvatarFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingAvatar(true);
+    setUploadError(null);
+    try {
+      const { url } = await profileApi.uploadAvatar(file);
+      const updated = await profileApi.updateProfile({ avatarUrl: url });
+      setAvatarUrl(url);
+      setProfile(updated);
+      window.dispatchEvent(new Event('enjoy_profile_updated'));
+      setShowAvatarPicker(false);
+    } catch (err: any) {
+      setUploadError(err?.message || 'Không thể tải ảnh đại diện lên S3.');
+    } finally {
+      setUploadingAvatar(false);
+    }
+  };
+
+  const handleUploadBackgroundFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploadingBackground(true);
+    setUploadError(null);
+    try {
+      const { url } = await profileApi.uploadBackground(file);
+      const updated = await profileApi.updateProfile({ backgroundUrl: url });
+      setBackgroundUrl(url);
+      setProfile(updated);
+      window.dispatchEvent(new Event('enjoy_profile_updated'));
+    } catch (err: any) {
+      setUploadError(err?.message || 'Không thể tải ảnh bìa lên S3.');
+    } finally {
+      setUploadingBackground(false);
+    }
+  };
+
   const isParent = profile?.role === 'ROLE_PARENT' || user?.role === 'ROLE_PARENT';
   const roleLabel = isParent
     ? 'Phụ huynh'
@@ -147,26 +208,64 @@ export const ProfilePage: React.FC = () => {
           <section className="bg-white rounded-3xl border border-slate-200/90 shadow-xs overflow-hidden transition-all duration-300">
             {/* Cover Banner */}
             <div className="relative h-44 sm:h-48 w-full bg-gradient-to-tr from-sky-400 via-indigo-500 to-rose-400 flex items-center justify-center overflow-hidden">
-              <div
-                className="absolute inset-0 opacity-20"
-                style={{
-                  backgroundImage: 'radial-gradient(#ffffff 2px, transparent 2px)',
-                  backgroundSize: '20px 20px',
-                }}
-              />
-              <div className="absolute -top-10 -right-10 w-44 h-44 bg-amber-300 rounded-full blur-2xl opacity-60 pointer-events-none animate-pulse" />
-              <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-indigo-300 rounded-full blur-xl opacity-50 pointer-events-none" />
-              <div className="absolute top-6 left-12 w-12 h-12 rounded-full border-2 border-white/30 pointer-events-none opacity-40" />
+              {backgroundUrl ? (
+                <>
+                  <img
+                    src={backgroundUrl}
+                    alt="Ảnh bìa hồ sơ"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-slate-900/20 pointer-events-none" />
+                </>
+              ) : (
+                <>
+                  <div
+                    className="absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage: 'radial-gradient(#ffffff 2px, transparent 2px)',
+                      backgroundSize: '20px 20px',
+                    }}
+                  />
+                  <div className="absolute -top-10 -right-10 w-44 h-44 bg-amber-300 rounded-full blur-2xl opacity-60 pointer-events-none animate-pulse" />
+                  <div className="absolute -bottom-8 -left-8 w-40 h-40 bg-indigo-300 rounded-full blur-xl opacity-50 pointer-events-none" />
+                  <div className="absolute top-6 left-12 w-12 h-12 rounded-full border-2 border-white/30 pointer-events-none opacity-40" />
+                </>
+              )}
 
-              <button
-                type="button"
-                onClick={() => setShowEditModal(true)}
-                className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur text-slate-800 shadow-md flex items-center gap-1.5 hover:bg-white transition-all hover:scale-105 active:scale-95 font-semibold text-xs cursor-pointer"
-                title="Chỉnh sửa thông tin hồ sơ"
-              >
-                <PencilIcon className="w-[18px] h-[18px] text-sky-600" />
-                <span>Chỉnh sửa</span>
-              </button>
+              <input
+                ref={backgroundInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                className="hidden"
+                onChange={handleUploadBackgroundFile}
+              />
+
+              <div className="absolute top-4 right-4 flex items-center gap-2 z-10">
+                <button
+                  type="button"
+                  onClick={() => backgroundInputRef.current?.click()}
+                  disabled={uploadingBackground}
+                  className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur text-slate-800 shadow-md flex items-center gap-1.5 hover:bg-white transition-all hover:scale-105 active:scale-95 font-semibold text-xs cursor-pointer disabled:opacity-60"
+                  title="Đổi ảnh bìa (lưu trên S3)"
+                >
+                  {uploadingBackground ? (
+                    <ArrowPathIcon className="w-4 h-4 text-sky-600 animate-spin" />
+                  ) : (
+                    <PhotoIcon className="w-4 h-4 text-indigo-600" />
+                  )}
+                  <span>{uploadingBackground ? 'Đang tải...' : 'Đổi ảnh bìa'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowEditModal(true)}
+                  className="px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur text-slate-800 shadow-md flex items-center gap-1.5 hover:bg-white transition-all hover:scale-105 active:scale-95 font-semibold text-xs cursor-pointer"
+                  title="Chỉnh sửa thông tin hồ sơ"
+                >
+                  <PencilIcon className="w-[18px] h-[18px] text-sky-600" />
+                  <span>Chỉnh sửa</span>
+                </button>
+              </div>
             </div>
 
             {/* Profile Detail Container */}
@@ -180,7 +279,7 @@ export const ProfilePage: React.FC = () => {
                         <img
                           src={displayAvatar}
                           alt="Avatar"
-                          className="w-full h-full object-contain"
+                          className="w-full h-full object-cover"
                         />
                       </div>
                     </div>
@@ -620,19 +719,44 @@ export const ProfilePage: React.FC = () => {
                 Chọn Ảnh Đại Diện
               </h3>
               <p className="text-xs font-semibold text-slate-500">
-                Chọn linh vật robot hoạt hình bạn yêu thích nhất nhé!
+                Tải ảnh từ thiết bị lên (lưu S3) hoặc chọn linh vật có sẵn:
               </p>
             </div>
+
+            {uploadError && (
+              <div className="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                {uploadError}
+              </div>
+            )}
+
+            <input
+              ref={avatarInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              className="hidden"
+              onChange={handleUploadAvatarFile}
+            />
+
+            <button
+              type="button"
+              onClick={() => avatarInputRef.current?.click()}
+              disabled={uploadingAvatar}
+              className="w-full py-2.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-display font-bold text-xs flex items-center justify-center gap-2 cursor-pointer shadow-xs transition-all"
+            >
+              {uploadingAvatar ? (
+                <ArrowPathIcon className="w-4 h-4 animate-spin" />
+              ) : (
+                <ArrowUpTrayIcon className="w-4 h-4" />
+              )}
+              <span>{uploadingAvatar ? 'Đang tải ảnh lên S3...' : 'Tải ảnh đại diện từ máy'}</span>
+            </button>
 
             <div className="responsive-grid-4 grid grid-cols-4 gap-3">
               {AVATAR_PRESETS.map((preset, idx) => (
                 <button
                   key={idx}
                   type="button"
-                  onClick={() => {
-                    setAvatarUrl(preset);
-                    setShowAvatarPicker(false);
-                  }}
+                  onClick={() => handleSelectAvatarPreset(preset)}
                   className={`p-2.5 rounded-2xl border-2 transition-all hover:scale-105 cursor-pointer ${
                     avatarUrl === preset
                       ? 'border-sky-500 bg-sky-50 ring-2 ring-sky-300'

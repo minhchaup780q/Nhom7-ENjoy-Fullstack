@@ -13,4 +13,5 @@ public class UserUpdateRequest {
     private String username;
     private LocalDate birthday;
     private String avatarUrl;
+    private String backgroundUrl;
 }

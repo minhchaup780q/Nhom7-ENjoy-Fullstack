@@ -18,6 +18,7 @@ public class UserProfileResponse {
     private String email;
     private String username;
     private String avatarUrl;
+    private String backgroundUrl;
     private UserRole role;
     private Long parentId;
     private LocalDate birthday;
@@ -32,6 +33,7 @@ public class UserProfileResponse {
                 .email(user.getEmail())
                 .username(user.getUsername())
                 .avatarUrl(user.getAvatarUrl())
+                .backgroundUrl(user.getBackgroundUrl())
                 .role(user.getRole())
                 .parentId(user.getParentId())
                 .birthday(user.getBirthday())
