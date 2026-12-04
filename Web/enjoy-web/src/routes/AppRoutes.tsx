@@ -4,6 +4,7 @@ import { LearningMap } from '../features/learning/components/LearningMap';
 import { ExploreDashboard } from '../features/explore/components/ExploreDashboard';
 import { ProfilePage } from '../features/profile/components/ProfilePage';
 import { PracticePage } from '../features/practice/components/PracticePage';
+import { PracticeDashboard } from '../features/practice/components/PracticeDashboard';
 import { ExamStatsPage } from '../features/stats/components/ExamStatsPage';
 import { PersonalizedPracticePage } from '../features/practice/components/PersonalizedPracticePage';
 import { LoginPage } from '../features/auth/components/LoginPage';
@@ -76,6 +77,7 @@ export const AppRoutes: React.FC = () => {
         />
         <Route path="/explore" element={<ExploreDashboard />} />
         <Route path="/practice" element={<PracticePage />} />
+        <Route path="/practice/study" element={<PracticeDashboard />} />
         <Route path="/exams" element={<ExamPage />} />
         <Route path="/exams/:examId" element={<ExamPage />} />
         <Route path="/exam" element={<Navigate to="/exams" replace />} />

@@ -851,6 +851,42 @@ body {
   font-size: 0.95rem; font-weight: 700;
   cursor: pointer; transition: all 0.15s; border: none;
 }
+.pt-fill-image-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+.pt-fill-image {
+  width: min(100%, 420px);
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+.pt-fill-option {
+  min-width: 100px;
+  color: #3b4aff;
+  background: #f0f4ff;
+  border: 2px solid #c7d0ff;
+  box-shadow: 0 2px 6px rgba(59, 74, 255, 0.08);
+}
+.pt-fill-option:hover {
+  background: #e5eaff;
+  border-color: #8998ff;
+  transform: translateY(-2px);
+}
+.pt-fill-option.selected {
+  color: #a31451;
+  background: #ffe3ef;
+  border-color: #ff5e97;
+  box-shadow: 0 0 0 3px rgba(255, 94, 151, 0.2), 0 5px 12px rgba(255, 94, 151, 0.15);
+  transform: translateY(-2px);
+}
+.pt-fill-option:focus-visible {
+  outline: 3px solid rgba(255, 94, 151, 0.45);
+  outline-offset: 2px;
+}
 .pt-word-in-bank {
   background: #f0f4ff; color: #3b4aff;
   border: 2px solid #c7d0ff;

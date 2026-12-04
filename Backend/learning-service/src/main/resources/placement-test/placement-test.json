@@ -1,0 +1,756 @@
+{
+  "testId": "placement-test-2025-v1",
+  "title": "Bài kiểm tra đầu vào",
+  "vocabulary": [
+    {
+      "questionId": "vocab-001",
+      "topic": "Number",
+      "partTitle": "Number 1-10",
+      "word": "one",
+      "translation": "một",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=one&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/flashcard_one.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/flashcard_two.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/flashcard_three.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-002",
+      "topic": "Number",
+      "partTitle": "Number 1-10",
+      "word": "two",
+      "translation": "hai",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=two&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/flashcard_two.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-003",
+      "topic": "Color",
+      "partTitle": "Colors",
+      "word": "blue",
+      "translation": "màu xanh dương",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=blue&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Color/blue.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Color/green.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Color/pink.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-004",
+      "topic": "Color",
+      "partTitle": "Colors",
+      "word": "green",
+      "translation": "màu xanh lá",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=green&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Color/green.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-005",
+      "topic": "Classroom",
+      "partTitle": "Classroom",
+      "word": "classroom",
+      "translation": "lớp học",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=classroom&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/classroom.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/rubber.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/pencil.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-006",
+      "topic": "Classroom",
+      "partTitle": "Classroom",
+      "word": "rubber",
+      "translation": "cục tẩy",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=rubber&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/rubber.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-007",
+      "topic": "Classroom",
+      "partTitle": "Classroom 2",
+      "word": "board",
+      "translation": "bảng",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=board&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/board.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/classroom.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/rubber.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-008",
+      "topic": "Classroom",
+      "partTitle": "Classroom 2",
+      "word": "bookcase",
+      "translation": "tủ sách",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=bookcase&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/bookcase.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-009",
+      "topic": "Family",
+      "partTitle": "Family",
+      "word": "family",
+      "translation": "gia đình",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=family&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/family.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/mother.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/mum.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-010",
+      "topic": "Family",
+      "partTitle": "Family",
+      "word": "mother",
+      "translation": "mẹ",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=mother&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/mother.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-011",
+      "topic": "Body",
+      "partTitle": "Body",
+      "word": "head",
+      "translation": "đầu",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=head&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/head.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/nose.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/arm.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-012",
+      "topic": "Body",
+      "partTitle": "Body",
+      "word": "nose",
+      "translation": "mũi",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=nose&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/nose.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-013",
+      "topic": "Describing Things",
+      "partTitle": "Describing things 1",
+      "word": "young",
+      "translation": "trẻ",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=young&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/young.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/old.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/long.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-014",
+      "topic": "Describing Things",
+      "partTitle": "Describing things 1",
+      "word": "old",
+      "translation": "già",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=old&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/old.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-015",
+      "topic": "Describing Things",
+      "partTitle": "Describing things 2",
+      "word": "funny",
+      "translation": "buồn cười",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=funny&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/funny.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/young.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/old.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-016",
+      "topic": "Describing Things",
+      "partTitle": "Describing things 2",
+      "word": "angry",
+      "translation": "tức giận",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=angry&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/angry.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-017",
+      "topic": "Food & Drink",
+      "partTitle": "Food and drink",
+      "word": "burger",
+      "translation": "bánh burger",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=burger&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/burger.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/chicken.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/cake.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-018",
+      "topic": "Food & Drink",
+      "partTitle": "Food and drink",
+      "word": "chicken",
+      "translation": "thịt gà",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=chicken&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/chicken.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-019",
+      "topic": "Food & Drink",
+      "partTitle": "Food and drink 2",
+      "word": "fruit",
+      "translation": "trái cây",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=fruit&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fruit.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/burger.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/chicken.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-020",
+      "topic": "Food & Drink",
+      "partTitle": "Food and drink 2",
+      "word": "apple",
+      "translation": "quả táo",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=apple&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/apple.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-021",
+      "topic": "Toys",
+      "partTitle": "Toys 1",
+      "word": "toy",
+      "translation": "đồ chơi",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=toy&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/toy.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/plane.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/kite.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-022",
+      "topic": "Toys",
+      "partTitle": "Toys 1",
+      "word": "plane",
+      "translation": "máy bay",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=plane&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/plane.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-023",
+      "topic": "Toys",
+      "partTitle": "Toys 2",
+      "word": "ship",
+      "translation": "tàu thủy",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=ship&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/ship.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/toy.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/plane.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-024",
+      "topic": "Toys",
+      "partTitle": "Toys 2",
+      "word": "computer",
+      "translation": "máy tính",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=computer&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/computer.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-025",
+      "topic": "A Day Out",
+      "partTitle": "A day out",
+      "word": "tree",
+      "translation": "cái cây",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=tree&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/tree.webp",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/park.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/garden.webp"
+      ],
+      "questionType": "LISTEN"
+    },
+    {
+      "questionId": "vocab-026",
+      "topic": "A Day Out",
+      "partTitle": "A day out",
+      "word": "park",
+      "translation": "công viên",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=park&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/park.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-027",
+      "topic": "Animals",
+      "partTitle": "Animal",
+      "word": "animals",
+      "translation": "động vật",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=animals&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/animals.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/zebra.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/hippo.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-028",
+      "topic": "Animals",
+      "partTitle": "Animal",
+      "word": "zebra",
+      "translation": "ngựa vằn",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=zebra&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/zebra.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-029",
+      "topic": "Room",
+      "partTitle": "Room",
+      "word": "bedroom",
+      "translation": "phòng ngủ",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=bedroom&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Room/bedroom.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Room/living_room.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Room/bathroom.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-030",
+      "topic": "Room",
+      "partTitle": "Room",
+      "word": "living room",
+      "translation": "phòng khách",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=living+room&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Room/living_room.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-031",
+      "topic": "Things in the House",
+      "partTitle": "Things in the house",
+      "word": "armchair",
+      "translation": "ghế bành",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=armchair&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/armchair.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/bed.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/clock.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-032",
+      "topic": "Things in the House",
+      "partTitle": "Things in the house",
+      "word": "bed",
+      "translation": "cái giường",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=bed&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/bed.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-033",
+      "topic": "Clothes",
+      "partTitle": "Clothes",
+      "word": "boots",
+      "translation": "đôi bốt",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=boots&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/boots.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/cap.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/dress.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-034",
+      "topic": "Clothes",
+      "partTitle": "Clothes",
+      "word": "cap",
+      "translation": "mũ lưỡi trai",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=cap&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/cap.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-035",
+      "topic": "Action",
+      "partTitle": "Action",
+      "word": "clean",
+      "translation": "dọn dẹp",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=clean&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Action/clean.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Action/close.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Action/give.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-036",
+      "topic": "Action",
+      "partTitle": "Action",
+      "word": "close",
+      "translation": "đóng",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=close&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Action/close.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-037",
+      "topic": "Sport",
+      "partTitle": "Sport 1",
+      "word": "catch a ball",
+      "translation": "bắt bóng",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=catch+a+ball&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/catch_a_ball.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/hit_a_ball.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/kick_a_ball.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-038",
+      "topic": "Sport",
+      "partTitle": "Sport 1",
+      "word": "hit a ball",
+      "translation": "đánh bóng",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=hit+a+ball&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/hit_a_ball.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-039",
+      "topic": "Sport",
+      "partTitle": "Sport 2",
+      "word": "draw",
+      "translation": "vẽ",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=draw&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/draw.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-040",
+      "topic": "Sport",
+      "partTitle": "Sport 2",
+      "word": "paint",
+      "translation": "tô màu",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=paint&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/paint.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-041",
+      "topic": "Free Time Activities",
+      "partTitle": "Free Time Activities",
+      "word": "bag",
+      "translation": "túi xách",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=bag&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FreeTimeActivities/bag.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-042",
+      "topic": "Free Time Activities",
+      "partTitle": "Free Time Activities",
+      "word": "camera",
+      "translation": "máy ảnh",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=camera&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FreeTimeActivities/camera.webp",
+      "questionType": "MATCH"
+    },
+    {
+      "questionId": "vocab-043",
+      "topic": "At the Beach",
+      "partTitle": "At the beach",
+      "word": "at the beach",
+      "translation": "ở bãi biển",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=at+the+beach&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/at_the_beach.webp",
+      "questionType": "LISTEN",
+      "distractorImageUrls": [
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/beach.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/boat.webp"
+      ]
+    },
+    {
+      "questionId": "vocab-044",
+      "topic": "At the Beach",
+      "partTitle": "At the beach",
+      "word": "beach",
+      "translation": "bãi biển",
+      "audioUrl": "https://dict.youdao.com/dictvoice?audio=beach&type=2",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/beach.webp",
+      "questionType": "MATCH"
+    }
+  ],
+  "grammar": [
+    {
+      "questionId": "grammar-01",
+      "topic": "Number",
+      "partTitle": "Number 1-10",
+      "grammarName": "Greetings, Names & Age",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "What is your name?"
+    },
+    {
+      "questionId": "grammar-02",
+      "topic": "Classroom",
+      "partTitle": "Classroom",
+      "grammarName": "Where is/are...? + Prepositions",
+      "type": "FILL_IN_BLANK",
+      "prompt": "The crayon is ____ the desk.",
+      "answer": "on",
+      "options": [
+        "on",
+        "in",
+        "next to"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_3.webp"
+    },
+    {
+      "questionId": "grammar-03",
+      "topic": "Family",
+      "partTitle": "Family",
+      "grammarName": "Family: he/she/they + is/are",
+      "type": "FILL_IN_BLANK",
+      "prompt": "Who are ____? They are my friends.",
+      "answer": "they",
+      "options": [
+        "they",
+        "he",
+        "she"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_10.webp"
+    },
+    {
+      "questionId": "grammar-04",
+      "topic": "Body",
+      "partTitle": "Body",
+      "grammarName": "Have got: Features & Questions",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "Have you got brown hair? - Yes, I have."
+    },
+    {
+      "questionId": "grammar-05",
+      "topic": "Describing Things",
+      "partTitle": "Describing things 1",
+      "grammarName": "Be + Adjectives (singular/plural)",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "Look! The cow is blue. It's next to the pink horse."
+    },
+    {
+      "questionId": "grammar-06",
+      "topic": "Describing Things",
+      "partTitle": "Describing things 2",
+      "grammarName": "Has got: Descriptions & Questions",
+      "type": "FILL_IN_BLANK",
+      "prompt": "The horse ____ white hair.",
+      "answer": "has got",
+      "options": [
+        "has got",
+        "have got",
+        "hasn't got"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_2.webp"
+    },
+    {
+      "questionId": "grammar-07",
+      "topic": "Food & Drink",
+      "partTitle": "Food and drink",
+      "grammarName": "Like/likes + Do/Does",
+      "type": "FILL_IN_BLANK",
+      "prompt": "Bin ____ chocolate.",
+      "answer": "likes",
+      "options": [
+        "likes",
+        "like",
+        "doesn't like"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_1.webp"
+    },
+    {
+      "questionId": "grammar-08",
+      "topic": "Food & Drink",
+      "partTitle": "Food and drink 2",
+      "grammarName": "Would you like...? / Can I have...?",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "Would you like some lemonade?"
+    },
+    {
+      "questionId": "grammar-09",
+      "topic": "Toys",
+      "partTitle": "Toys 1",
+      "grammarName": "Possessives: my/your, 's & Whose",
+      "type": "FILL_IN_BLANK",
+      "prompt": "____ ball is this? - It's Mr Cat's ball.",
+      "answer": "Whose",
+      "options": [
+        "Whose",
+        "Who",
+        "What"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/fill_in_blank_part1_2.webp"
+    },
+    {
+      "questionId": "grammar-10",
+      "topic": "Toys",
+      "partTitle": "Toys 2",
+      "grammarName": "Does/What does ... want?",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "What does Lucy want?"
+    },
+    {
+      "questionId": "grammar-11",
+      "topic": "A Day Out",
+      "partTitle": "A day out",
+      "grammarName": "There is/are: existence",
+      "type": "FILL_IN_BLANK",
+      "prompt": "There ____ big flowers.",
+      "answer": "are",
+      "options": [
+        "are",
+        "is",
+        "isn't"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_2.webp"
+    },
+    {
+      "questionId": "grammar-12",
+      "topic": "Animals",
+      "partTitle": "Animal",
+      "grammarName": "There is/are + prepositions of place",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "There is a monkey under the tree."
+    },
+    {
+      "questionId": "grammar-13",
+      "topic": "Room",
+      "partTitle": "Room",
+      "grammarName": "Let's + verb / Can I...? (permission)",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "Let's open the door!"
+    },
+    {
+      "questionId": "grammar-14",
+      "topic": "Things in the House",
+      "partTitle": "Things in the house",
+      "grammarName": "There is/are + two places",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "There's a lamp between the bed and the armchair."
+    },
+    {
+      "questionId": "grammar-15",
+      "topic": "Clothes",
+      "partTitle": "Clothes",
+      "grammarName": "Present Continuous: wearing",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "He is wearing a red cap."
+    },
+    {
+      "questionId": "grammar-16",
+      "topic": "Action",
+      "partTitle": "Action",
+      "grammarName": "Imperatives + please",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "Close the door, please."
+    },
+    {
+      "questionId": "grammar-17",
+      "topic": "Sport",
+      "partTitle": "Sport 1",
+      "grammarName": "Present Continuous: sports actions",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "She's playing basketball."
+    },
+    {
+      "questionId": "grammar-18",
+      "topic": "Sport",
+      "partTitle": "Sport 2",
+      "grammarName": "Can/Can't for ability",
+      "type": "FILL_IN_BLANK",
+      "prompt": "He ____ swim.",
+      "answer": "can't",
+      "options": [
+        "can't",
+        "can",
+        "is"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/fill_in_blank_part2_2.webp"
+    },
+    {
+      "questionId": "grammar-19",
+      "topic": "Free Time Activities",
+      "partTitle": "Free Time Activities",
+      "grammarName": "Like/Enjoy + V-ing; Me too/So do I",
+      "type": "FILL_IN_BLANK",
+      "prompt": "I like ____ on the sand.",
+      "answer": "walking",
+      "options": [
+        "walking",
+        "walk",
+        "walks"
+      ],
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FreeTimeActivities/fill_in_blank_1.webp"
+    },
+    {
+      "questionId": "grammar-20",
+      "topic": "At the Beach",
+      "partTitle": "At the beach",
+      "grammarName": "V-ing + place / What can...?",
+      "type": "RE_ORDER_SENTENCE",
+      "prompt": "Sắp xếp các từ thành câu đúng.",
+      "answer": "What can you do at the beach?"
+    }
+  ]
+}

@@ -38,18 +38,18 @@ public interface MistakeRepository extends JpaRepository<Mistake, Long> {
 
     @Query("SELECT m FROM Mistake m WHERE m.userId = :userId " +
            "AND m.status != com.example.learningservice.entities.enums.MistakeStatus.MASTERED " +
-           "AND (m.lastPracticedAt IS NULL OR m.lastPracticedAt < :todayStart)")
+           "AND (m.nextReviewAt IS NULL OR m.nextReviewAt <= :now)")
     Page<Mistake> findDueMistakesByUserId(@Param("userId") Long userId, 
-                                          @Param("todayStart") LocalDateTime todayStart, 
+                                          @Param("now") LocalDateTime now,
                                           Pageable pageable);
 
     @Query("SELECT m FROM Mistake m WHERE m.userId = :userId " +
            "AND m.roundType = :roundType " +
            "AND m.status != com.example.learningservice.entities.enums.MistakeStatus.MASTERED " +
-           "AND (m.lastPracticedAt IS NULL OR m.lastPracticedAt < :todayStart)")
+           "AND (m.nextReviewAt IS NULL OR m.nextReviewAt <= :now)")
     Page<Mistake> findDueMistakesByUserIdAndRoundType(@Param("userId") Long userId, 
                                                      @Param("roundType") Integer roundType, 
-                                                     @Param("todayStart") LocalDateTime todayStart, 
+                                                     @Param("now") LocalDateTime now,
                                                      Pageable pageable);
 }
 

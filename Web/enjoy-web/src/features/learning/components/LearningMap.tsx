@@ -55,6 +55,13 @@ export const LearningMap: React.FC = () => {
   const { user } = useAuthStore();
   const [pendingLevel, setPendingLevel] = useState<any>(null);
   const [showTargetModal, setShowTargetModal] = useState<boolean>(false);
+  const [roadmapProgress, setRoadmapProgress] = useState<{
+    levelId: number;
+    userId: number;
+    completedTopics: number;
+    totalTopics: number;
+    error?: string;
+  } | null>(null);
 
   // Tự động đóng popup khi click ra ngoài hoặc bấm phím Escape
   useEffect(() => {
@@ -103,6 +110,43 @@ export const LearningMap: React.FC = () => {
       fetchLevels();
     }
   }, [levels.length, currentView, fetchLevels]);
+
+  useEffect(() => {
+    if (currentView !== 'levels' || levels.length === 0) return;
+
+    const userId = Number(user?.id);
+    if (!Number.isSafeInteger(userId) || userId <= 0) return;
+
+    let cancelled = false;
+    const levelId = levels[0].id;
+
+    learningApi.getTopicsWithProgress(levelId, userId)
+      .then((topicsWithProgress) => {
+        if (cancelled) return;
+        const topics = Array.isArray(topicsWithProgress) ? topicsWithProgress : [];
+        setRoadmapProgress({
+          levelId,
+          userId,
+          completedTopics: topics.filter((topic) => (topic.progressPercent ?? 0) >= 100).length,
+          totalTopics: topics.length,
+        });
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        console.error('Lỗi khi tải tiến độ lộ trình:', err);
+        setRoadmapProgress({
+          levelId,
+          userId,
+          completedTopics: 0,
+          totalTopics: 0,
+          error: 'Không thể tải tiến độ lộ trình.',
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentView, levels, user?.id]);
 
   useEffect(() => {
     fetchUserProgress();
@@ -653,9 +697,17 @@ export const LearningMap: React.FC = () => {
             {/* Level Card 1: PRE A1 - BEGINNER (Active / Current) */}
             {(() => {
               const lvl1 = currentLevels[0] || { id: 1, name: 'Pre A1 - Beginner', code: 'PRE_A1' };
-              const finishedCount = userProgress.filter((p) => p.status === SessionStatus.FINISH).length;
-              const totalCount = Math.max(finishedCount, 8);
-              const percent = Math.min(100, Math.round((finishedCount / Math.max(totalCount, 1)) * 100));
+              const isProgressForCurrentRoute = roadmapProgress?.levelId === lvl1.id &&
+                roadmapProgress.userId === Number(user?.id);
+              const currentProgress = isProgressForCurrentRoute ? roadmapProgress : null;
+              const progressError = !Number.isSafeInteger(Number(user?.id)) || Number(user?.id) <= 0
+                ? 'Không thể xác định tài khoản để tải tiến độ.'
+                : currentProgress?.error;
+              const completedTopics = currentProgress?.completedTopics ?? 0;
+              const totalTopics = currentProgress?.totalTopics ?? 0;
+              const percent = totalTopics > 0
+                ? Math.round((completedTopics / totalTopics) * 100)
+                : 0;
 
               return (
                 <div className="relative bg-white rounded-3xl border-2 border-emerald-500 shadow-md p-6 sm:p-7 transition-all hover:shadow-lg text-left">
@@ -697,7 +749,11 @@ export const LearningMap: React.FC = () => {
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-slate-500">Tiến độ hoàn thành</span>
                       <span className="text-emerald-600 font-bold">
-                        {finishedCount}/{totalCount} Bài học ({percent}%)
+                        {progressError
+                          ? progressError
+                          : currentProgress
+                            ? `${completedTopics}/${totalTopics} Chủ đề`
+                            : 'Đang tải tiến độ...'}
                       </span>
                     </div>
                     <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
