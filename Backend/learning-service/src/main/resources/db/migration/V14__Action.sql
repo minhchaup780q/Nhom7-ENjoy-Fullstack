@@ -217,7 +217,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Imperatives',
+  'title', 'Imperatives + please',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'We use imperatives to tell someone what to do.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+imperatives+to+tell+someone+what+to+do.&type=2'),
@@ -234,7 +234,7 @@ VALUES
     JSON_OBJECT('order', 13, 'type', 'QUESTION',    'text', 'Give me the dress, [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Give+me+the+dress,+please.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','please','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','yes','is_correct',FALSE)))
   )
 ),
- 'Grammar: Imperatives', @part_action);
+ 'Imperatives + please', @part_action);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

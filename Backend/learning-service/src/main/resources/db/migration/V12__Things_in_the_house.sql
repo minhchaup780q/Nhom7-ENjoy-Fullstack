@@ -253,7 +253,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: There is / There are + Prepositions',
+  'title', 'There is/are + two places',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'We use "There is/There are" to say what we see, and we add a Preposition to say where it is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+There+is+There+are+to+say+what+we+see,+and+we+add+a+Preposition+to+say+where+it+is.&type=2'),
@@ -279,7 +279,7 @@ VALUES
     JSON_OBJECT('order', 22, 'type', 'QUESTION',    'text', '[] there a chair [] the desk? - Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+chair+behind+the+desk?+-+Yes,+there+is.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Is - behind','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Isn''t - behind','is_correct',FALSE)))
   )
 ),
- 'Grammar: There is / There are + Prepositions', @part_things_house);
+ 'There is/are + two places', @part_things_house);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)
@@ -336,10 +336,10 @@ VALUES
     ),
     JSON_OBJECT(
       'order', 6,
-      'sentence', 'There is a mirror on the wall [] the sofa.',
+      'sentence', 'There is a mirror [] the wall [] the bed.',
       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_6.webp',
-      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+mirror+on+the+wall+behind+the+sofa.&type=2',
-      'answer', 'behind',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+mirror+on+the+wall+next+to+the+bed.&type=2',
+      'answer', JSON_ARRAY('on', 'next to'),
       'distractors', JSON_ARRAY('between')
     ),
     JSON_OBJECT(
@@ -352,9 +352,9 @@ VALUES
     ),
     JSON_OBJECT(
       'order', 8,
-      'sentence', 'Are there any chairs [] the table [] the dining room? - No, there aren''t.',
+      'sentence', 'Are there any chairs [] the table [] the dining room? - No, there aren’t.',
       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/fill_in_blank_part2_8.webp',
-      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+chairs+on+the+table+in+the+dining+room%3F+-+No%2C+there+aren%27t.&type=2',
+      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+chairs+on+the+table+in+the+dining+room%3F+-+No%2C+there+aren%E2%80%99t.&type=2',
       'answer', JSON_ARRAY('on', 'in'),
       'distractors', JSON_ARRAY('between')
     )

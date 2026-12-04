@@ -274,7 +274,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Present Continuous & Clothes',
+  'title', 'Present Continuous: wearing',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "be + wearing" to talk about the clothes someone is wearing now.'),
@@ -299,7 +299,7 @@ VALUES
     JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', 'Are they wearing boots? - No, they [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+wearing+boots?+-+No,+they+aren%27t.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','aren''t','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','are','is_correct',FALSE)))
   )
 ),
- 'Grammar: Present Continuous & Clothes', @part_clothes);
+ 'Present Continuous: wearing', @part_clothes);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

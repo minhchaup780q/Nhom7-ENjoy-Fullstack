@@ -262,7 +262,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  'Grammar classroom', 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Where is it?',
+  'title', 'Where is/are...? + Prepositions',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'Look at the yellow crayon! Can you find it?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Look+at+the+yellow+crayon!+Can+you+find+it?&type=2'),
@@ -288,7 +288,7 @@ VALUES
     JSON_OBJECT('order', 22, 'type', 'QUESTION',    'text', 'Are the crayons next to the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+the+crayons+next+to+the+rubber?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Yes, they are.','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','No, they aren''t.','is_correct',FALSE)))
   )
 ),
- 'Grammar: Where is it?', @part_classroom);
+ 'Where is/are...? + Prepositions', @part_classroom);
 
 -- Vòng 7: FILL_IN_BLANK
 INSERT INTO `sessions`
@@ -303,7 +303,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Where [is] the crayon?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_01.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+the+crayon%3F&type=2',
       'answer', 'is',
       'distractors', JSON_ARRAY('isn''t', 'are')
@@ -311,7 +311,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'The crayon is [yellow].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_02.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+crayon+is+yellow.&type=2',
       'answer', 'yellow',
       'distractors', JSON_ARRAY('brown', 'blue')
@@ -319,7 +319,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'The crayon is [on] the desk.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_03.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+crayon+is+on+the+desk.&type=2',
       'answer', 'on',
       'distractors', JSON_ARRAY('in', 'next to')
@@ -327,7 +327,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', 'It isn''t [in] the pencil case.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_04.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It+isn%27t+in+the+pencil+case.&type=2',
       'answer', 'in',
       'distractors', JSON_ARRAY('on', 'under')
@@ -335,7 +335,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', 'It isn''t [under] the book.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_05.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It+isn%27t+under+the+book.&type=2',
       'answer', 'under',
       'distractors', JSON_ARRAY('in', 'on')
@@ -343,7 +343,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'The rubber is [next to] the crayon.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_06.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+rubber+is+next+to+the+crayon.&type=2',
       'answer', 'next to',
       'distractors', JSON_ARRAY('on', 'in')
@@ -351,7 +351,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'The teacher is [next to] the chair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_07.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+teacher+is+next+to+the+chair.&type=2',
       'answer', 'next to',
       'distractors', JSON_ARRAY('under', 'in')
@@ -359,7 +359,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'Where is Andy? - He is [in] the classroom.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_08.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+Andy%3F+-+He+is+in+the+classroom.&type=2',
       'answer', 'in',
       'distractors', JSON_ARRAY('on', 'under')
@@ -367,7 +367,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', 'Where is the pen? - It''s [on] the chair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_09.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+the+pen%3F+-+It%27s+on+the+chair.&type=2',
       'answer', 'on',
       'distractors', JSON_ARRAY('next to', 'in')
@@ -375,7 +375,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', 'Where are the books? - They [are] on the desk.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_10.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+are+the+books%3F+-+They+are+on+the+desk.&type=2',
       'answer', 'are',
       'distractors', JSON_ARRAY('aren''t', 'is')
@@ -383,7 +383,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'Is the rubber [next to] the book? - Yes, it is.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_11.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+rubber+next+to+the+book%3F+-+Yes%2C+it+is.&type=2',
       'answer', 'next to',
       'distractors', JSON_ARRAY('on', 'in')
@@ -391,7 +391,7 @@ VALUES
     JSON_OBJECT(
       'order', 12,
       'sentence', 'Are the crayons [in] the pencil case? - Yes, they are.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_blank_12.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/fill_in_blank_part1_12.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+the+crayons+in+the+pencil+case%3F+-+Yes%2C+they+are.&type=2',
       'answer', 'in',
       'distractors', JSON_ARRAY('under', 'on')
@@ -413,50 +413,50 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'The bag is on the desk.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_01.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+bag+is+on+the+desk.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'Where is the pencil case?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_02.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+the+pencil+case%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'The red crayon isn''t under the chair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_03.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+red+crayon+isn%27t+under+the+chair.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Where are the green books?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_04.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+are+the+green+books%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'The pens aren''t in the pencil case.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_05.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+pens+aren%27t+in+the+pencil+case.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'The pencil is next to the book.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_06.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+pencil+is+next+to+the+book.&type=2'
     ),
     JSON_OBJECT(
       'order', 7,
       'sentence', 'The rubber is next to the pen.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/reorder_07.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/re_order_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+rubber+is+next+to+the+pen.&type=2'
     )
   )
 ),
  'Re-order Sentence: Classroom', @part_classroom);
 
--- Vòng 9: SPEAKING_SENTENCE (data giống vòng 8)
+-- Vòng 9: SPEAKING_SENTENCE 
 INSERT INTO `sessions`
 (`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
  `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
@@ -469,55 +469,56 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Where is the bag?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_01.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Where+is+the+bag%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'They are under the chair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_02.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+are+under+the+chair.&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Is the pen on the chair?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_03.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+the+pen+on+the+chair%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Yes, it''s next to the red book.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_04.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it%27s+next+to+the+red+book.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'No, it''s not in the pencil case.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_05.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+it%27s+not+in+the+pencil+case.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Is it next to the book?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_06.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+it+next+to+the+book%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 7,
       'sentence', 'It''s next to the pencil case.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_07.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+next+to+the+pencil+case.&type=2'
     ),
     JSON_OBJECT(
       'order', 8,
       'sentence', 'Yes, it''s on the chair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_08.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Classroom/speaking_part1_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it%27s+on+the+chair.&type=2'
     )
   )
 ),
  'Speaking Sentence: Classroom', @part_classroom);
 
+ 
 -- Vòng 10: CONVERSATION
 INSERT INTO `sessions`
 (`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,

@@ -254,7 +254,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Like / Likes & Do/Does',
+  'title', 'Like/likes + Do/Does',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/grammar_part1_1.webp'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'Little Duck is happy when he has water -> He says: "I like water".'),
@@ -283,24 +283,24 @@ VALUES
     JSON_OBJECT('order', 25, 'type', 'QUESTION',    'text', 'Does Grandma Duck like mangoes? - Yes, she [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Grandma+Duck+like+mangoes?+-+Yes,+she+does.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','does','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','do','is_correct',FALSE)))
   )
 ),
- 'Grammar: Like / Likes & Do/Does', @part_food_drink);
+ 'Like/likes + Do/Does', @part_food_drink);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)
 -- ============================================================
 INSERT INTO `sessions`
 (`create_at`, `create_by`, `is_delete`, `update_at`, `update_by`,
- `badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
+`badge_id`, `description`, `session_type`, `order_index`, `payload`, `title`, `part_id`)
 VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
- NULL, 'FILL_IN_BLANK', 7,
- JSON_OBJECT(
+NULL, 'FILL_IN_BLANK', 7,
+JSON_OBJECT(
   'title', 'Fill in Blank: Like / Likes',
   'items', JSON_ARRAY(
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Bin [] chocolate.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_likes_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Bin+likes+chocolate.&type=2',
       'answer', 'likes',
       'distractors', JSON_ARRAY('like', 'doesn''t like')
@@ -308,7 +308,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'I [] water.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_like_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+like+water.&type=2',
       'answer', 'like',
       'distractors', JSON_ARRAY('don''t like', 'likes')
@@ -316,7 +316,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Grandma Duck [] like salad.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_doesnt_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Grandma+Duck+doesn%27t+like+salad.&type=2',
       'answer', 'doesn''t',
       'distractors', JSON_ARRAY('does', 'don''t')
@@ -324,7 +324,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', 'I [] bananas.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_dont_like.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+don%27t+like+bananas.&type=2',
       'answer', 'don''t like',
       'distractors', JSON_ARRAY('likes', 'doesn''t like')
@@ -332,7 +332,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', 'Does Andy like burgers? - Yes, he [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_does.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Andy+like+burgers%3F+-+Yes%2C+he+does.&type=2',
       'answer', 'does',
       'distractors', JSON_ARRAY('do', 'doesn''t')
@@ -340,7 +340,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Do you like lemonade? - No, I [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_dont.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Do+you+like+lemonade%3F+-+No%2C+I+don%27t.&type=2',
       'answer', 'don''t',
       'distractors', JSON_ARRAY('do', 'doesn''t')
@@ -348,7 +348,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'Does Grandma Duck like mangoes? - [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_yes_she_does.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Grandma+Duck+like+mangoes%3F+-+Yes%2C+she+does.&type=2',
       'answer', 'Yes, she does',
       'distractors', JSON_ARRAY('No, she does.', 'Yes, she doesn''t.')
@@ -356,7 +356,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'What do you like? - I [] water.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_like_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+do+you+like%3F+-+I+like+water.&type=2',
       'answer', 'like',
       'distractors', JSON_ARRAY('don''t like', 'likes')
@@ -364,7 +364,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', '[] Grandma Duck like lemonade? - Yes, she does.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_Does.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Grandma+Duck+like+lemonade%3F+-+Yes%2C+she+does.&type=2',
       'answer', 'Does',
       'distractors', JSON_ARRAY('Do', 'Has')
@@ -372,7 +372,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', 'We''ve got [] at the party. - Great! Grandma Duck likes it.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_bread.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=We%27ve+got+bread+at+the+party.+-+Great%21+Grandma+Duck+likes+it.&type=2',
       'answer', 'bread',
       'distractors', JSON_ARRAY('burgers', 'chicken')
@@ -380,7 +380,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'Does he like chocolate? - Yes, he [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_does_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+like+chocolate%3F+-+Yes%2C+he+does.&type=2',
       'answer', 'does',
       'distractors', JSON_ARRAY('don''t', 'do')
@@ -388,7 +388,7 @@ VALUES
     JSON_OBJECT(
       'order', 12,
       'sentence', 'What does Andy like? - He [] burgers.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_likes_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_12.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+Andy+like%3F+-+He+likes+burgers.&type=2',
       'answer', 'likes',
       'distractors', JSON_ARRAY('like', 'don''t like')
@@ -396,14 +396,14 @@ VALUES
     JSON_OBJECT(
       'order', 13,
       'sentence', 'Does Grandma Duck like salad? - No, she [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_doesnt_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part1_13.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Grandma+Duck+like+salad%3F+-+No%2C+she+doesn%27t.&type=2',
       'answer', 'doesn''t',
       'distractors', JSON_ARRAY('does', 'don''t')
     )
   )
 ),
- 'Fill in Blank: Like / Likes', @part_food_drink);
+'Fill in Blank: Like / Likes', @part_food_drink);
 
 -- ============================================================
 -- SESSION 8: RE_ORDER_SENTENCE  (order_index = 8)
@@ -478,49 +478,49 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'He likes bread.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+likes+bread.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'They like chocolate.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+like+chocolate.&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'She doesn''t like mangoes.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+doesn%27t+like+mangoes.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Does he like burgers?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_4.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+he+like+burgers%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'I don''t like chicken.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_5.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+don%27t+like+chicken.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'They don''t like salad.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_6.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+don%27t+like+salad.&type=2'
     ),
     JSON_OBJECT(
       'order', 7,
       'sentence', 'She doesn''t like lemonade.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_7.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+doesn%27t+like+lemonade.&type=2'
     ),
     JSON_OBJECT(
       'order', 8,
       'sentence', 'My brother likes water.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_8.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/speaking_part1_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=My+brother+likes+water.&type=2'
     )
   )

@@ -254,7 +254,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  'Grammar numbers 1-10', 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Greetings, Names & Age',
+  'title', 'Greetings, Names & Age',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH',  'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',        'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/hihello.webp'),
@@ -274,7 +274,7 @@ VALUES
     JSON_OBJECT('order', 16, 'type', 'QUESTION', 'text', '[] old are you?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=How+old+are+you?&type=2',      'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','How',    'is_correct',TRUE), JSON_OBJECT('id','opt_2','text','What',    'is_correct',FALSE)))
   )
 ),
- 'Grammar: Numbers 1-10', @part_number_1_10);
+ 'Greetings, Names & Age', @part_number_1_10);
 
 -- Vòng 7: FILL_IN_BLANK
 INSERT INTO `sessions`

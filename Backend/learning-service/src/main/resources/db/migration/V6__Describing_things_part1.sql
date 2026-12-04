@@ -334,7 +334,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Describing Things',
+  'title', 'Be + Adjectives (singular/plural)',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use is / are + adjective to describe someone or something.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+is+are+adjective+to+describe+someone+or+something.&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/grammar_part1_1.webp'),
@@ -359,7 +359,7 @@ VALUES
     JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', 'The sheep has got a [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+sheep+has+got+a+pink+nose.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','pink nose','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','nose pink','is_correct',FALSE), JSON_OBJECT('id','opt_3','text','nose green','is_correct',FALSE)))
   )
 ),
- 'Grammar: Describing Things', @part_describing_1);
+ 'Be + Adjectives (singular/plural)', @part_describing_1);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)
@@ -376,7 +376,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'She is a [] horse.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_pink.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+is+a+pink+horse.&type=2',
       'answer', 'pink',
       'distractors', JSON_ARRAY('white', 'black', 'brown')
@@ -384,7 +384,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'I''ve got a small [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_dog.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27ve+got+a+small+dog.&type=2',
       'answer', 'dog',
       'distractors', JSON_ARRAY('cat', 'duck', 'chicken')
@@ -392,7 +392,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'The [] is on the fence.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_spider.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+spider+is+on+the+fence.&type=2',
       'answer', 'spider',
       'distractors', JSON_ARRAY('goat', 'cow', 'cat')
@@ -400,7 +400,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Are they small chickens? Yes, they [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_are.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+small+chickens%3F+Yes%2C+they+are.&type=2',
       'answer', 'are',
       'distractors', JSON_ARRAY('is', 'isn''t', 'aren''t')
@@ -408,7 +408,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', 'Grandma [] got a cat.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_hasnt.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Grandma+hasn%27t+got+a+cat.&type=2',
       'answer', 'hasn''t',
       'distractors', JSON_ARRAY('''ve', 'haven''t', 'has')
@@ -416,7 +416,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Little Duck [] happy.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_is_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Little+Duck+is+happy.&type=2',
       'answer', 'is',
       'distractors', JSON_ARRAY('are', 'isn''t', 'aren''t')
@@ -424,7 +424,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'Little Duck [] yellow.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_is_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Little+Duck+is+yellow.&type=2',
       'answer', 'is',
       'distractors', JSON_ARRAY('isn''t', 'are')
@@ -432,7 +432,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'It [] a sad dog.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_isnt.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It+isn%27t+a+sad+dog.&type=2',
       'answer', 'isn''t',
       'distractors', JSON_ARRAY('is', 'aren''t')
@@ -440,7 +440,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', 'They [] pink chickens.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_arent.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+aren%27t+pink+chickens.&type=2',
       'answer', 'aren''t',
       'distractors', JSON_ARRAY('is', 'isn''t')
@@ -448,7 +448,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', 'Is it a nice cat? - Yes, it [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_is_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+it+a+nice+cat%3F+-+Yes%2C+it+is.&type=2',
       'answer', 'is',
       'distractors', JSON_ARRAY('isn''t', 'are')
@@ -456,7 +456,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'There is a [] at the Rainbow Farm.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_blue_cow.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+blue+cow+at+the+Rainbow+Farm.&type=2',
       'answer', 'blue cow',
       'distractors', JSON_ARRAY('cow blue', 'green cow')
@@ -464,7 +464,7 @@ VALUES
     JSON_OBJECT(
       'order', 12,
       'sentence', 'The spider is small. It is a [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_small_spider.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part1_12.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+spider+is+small.+It+is+a+small+spider.&type=2',
       'answer', 'small spider',
       'distractors', JSON_ARRAY('spider small', 'big spider')
@@ -472,7 +472,6 @@ VALUES
   )
 ),
  'Fill in Blank: Describing Things', @part_describing_1);
-
 -- ============================================================
 -- SESSION 8: RE_ORDER_SENTENCE  (order_index = 8)
 --   Ảnh: DescribingThings/re_order_1..6.webp (temp placeholder)
@@ -489,37 +488,37 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Look! The cow is blue. It''s next to the pink horse.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Look%21+The+cow+is+blue.+It%27s+next+to+the+pink+horse.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'He''s got a nice cat.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+got+a+nice+cat.&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'The chickens have got small feet.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+chickens+have+got+small+feet.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'No, she isn''t. She''s a young horse.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_4.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+she+isn%27t.+She%27s+a+young+horse.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'Yes, it is. It isn''t big. It''s small.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_5.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Yes%2C+it+is.+It+isn%27t+big.+It%27s+small.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'They''ve got one Wisdom Stone from Little Duck.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_6.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They%27ve+got+one+Wisdom+Stone+from+Little+Duck.&type=2'
     )
   )
@@ -541,49 +540,49 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'a small spider',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=a+small+spider&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'He is a small spider.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+is+a+small+spider.&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'an old horse',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=an+old+horse&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'They aren''t old horses.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_4.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+aren%27t+old+horses.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'a nice cat',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_5.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=a+nice+cat&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'I''ve got a nice cat.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_6.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27ve+got+a+nice+cat.&type=2'
     ),
     JSON_OBJECT(
       'order', 7,
       'sentence', 'a big chicken',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_7.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=a+big+chicken&type=2'
     ),
     JSON_OBJECT(
       'order', 8,
       'sentence', 'She is a big chicken.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_8.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part1_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+is+a+big+chicken.&type=2'
     )
   )

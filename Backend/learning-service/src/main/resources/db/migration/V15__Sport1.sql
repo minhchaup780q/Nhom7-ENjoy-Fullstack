@@ -249,7 +249,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Present Continuous & Sports',
+  'title', 'Present Continuous: sports actions',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use the Present Continuous to ask and talk about what people are doing now.'),
@@ -276,7 +276,7 @@ VALUES
     JSON_OBJECT('order', 23, 'type', 'QUESTION',    'text', '[] he catching the ball? - Yes, he is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+he+catching+the+ball?+-+Yes,+he+is.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Is','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Are','is_correct',FALSE)))
   )
 ),
- 'Grammar: Present Continuous & Sports', @part_sport_1);
+ 'Present Continuous: sports actions', @part_sport_1);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

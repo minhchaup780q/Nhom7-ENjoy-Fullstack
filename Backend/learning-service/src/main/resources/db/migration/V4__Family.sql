@@ -268,7 +268,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Family & Friends',
+  'title', 'Family: he/she/they + is/are',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use "Who is..." to ask about a person.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+Who+is+to+ask+about+a+person.&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'You could use ''she'' for ONE girl/woman and ''he'' for ONE boy/man.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=You+could+use+she+for+ONE+girl+woman+and+he+for+ONE+boy+man.&type=2'),
@@ -293,7 +293,7 @@ VALUES
     JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', '[] they your mom and dad?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+your+mom+and+dad?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Are','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Is','is_correct',FALSE)))
   )
 ),
- 'Grammar: Family & Friends', @part_family);
+ 'Family: he/she/they + is/are', @part_family);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)
@@ -310,7 +310,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'This is my []. He is Jim.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_grandfather.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+grandfather.+He+is+Jim.&type=2',
       'answer', 'grandfather',
       'distractors', JSON_ARRAY('grandmother', 'mother', 'father')
@@ -318,7 +318,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'Who is this? This is my []. He is Joe.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_dad.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Who+is+this%3F+This+is+my+dad.+He+is+Joe.&type=2',
       'answer', 'dad',
       'distractors', JSON_ARRAY('mom', 'grandma', 'grandpa')
@@ -326,7 +326,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Who is he? He is my []. He''s a boy.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_brother.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Who+is+he%3F+He+is+my+brother.+He%27s+a+boy.&type=2',
       'answer', 'brother',
       'distractors', JSON_ARRAY('boy', 'girl', 'sister')
@@ -334,7 +334,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Is she your mum? No, she isn''t. This is my [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_sister.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+she+your+mum%3F+No%2C+she+isn%27t.+This+is+my+sister.&type=2',
       'answer', 'sister',
       'distractors', JSON_ARRAY('boy', 'girl', 'brother')
@@ -342,7 +342,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', '[] is my mother. She''s Anna.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_she.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She+is+my+mother.+She%27s+Anna.&type=2',
       'answer', 'She',
       'distractors', JSON_ARRAY('They', 'He', 'I')
@@ -350,7 +350,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Is she Grace? Yes, she is. She is my [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_grandmother.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+she+Grace%3F+Yes%2C+she+is.+She+is+my+grandmother.&type=2',
       'answer', 'grandmother',
       'distractors', JSON_ARRAY('father', 'mother', 'grandfather')
@@ -358,7 +358,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', '[] is she? She''s my sister.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_who.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Who+is+she%3F+She%27s+my+sister.&type=2',
       'answer', 'Who',
       'distractors', JSON_ARRAY('She', 'What', 'Whom')
@@ -366,7 +366,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'Who is []? This is my brother.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_this.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Who+is+this%3F+This+is+my+brother.&type=2',
       'answer', 'this',
       'distractors', JSON_ARRAY('them', 'those', 'that')
@@ -374,7 +374,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', 'Who is []? He''s Andy.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_he.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Who+is+he%3F+He%27s+Andy.&type=2',
       'answer', 'he',
       'distractors', JSON_ARRAY('her', 'his', 'she')
@@ -382,7 +382,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', 'Who are []? They are my friends.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_they.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Who+are+they%3F+They+are+my+friends.&type=2',
       'answer', 'they',
       'distractors', JSON_ARRAY('them', 'she', 'he')
@@ -390,7 +390,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'She''s Cassie. She''s a [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_girl.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+Cassie.+She%27s+a+girl.&type=2',
       'answer', 'girl',
       'distractors', JSON_ARRAY('buy', 'guy', 'boy')
@@ -398,7 +398,7 @@ VALUES
     JSON_OBJECT(
       'order', 12,
       'sentence', 'He''s Bin. [] a boy.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/grammar_fill_in_blank_hes.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/fill_in_blank_12.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+Bin.+He%27s+a+boy.&type=2',
       'answer', 'He''s',
       'distractors', JSON_ARRAY('They''re', 'She''s')
@@ -422,37 +422,37 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'This is Hugo. He is my brother.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/re_order_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+Hugo.+He+is+my+brother.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'This is Sue. She is my sister',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/re_order_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+Sue.+She+is+my+sister&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'This is Bin. He''s a boy.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/re_order_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+Bin.+He%27s+a+boy.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'They are Randy, Mymy and Cassie. They are 1 boy and 2 girls.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/re_order_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+are+Randy%2C+Mymy+and+Cassie.+They+are+1+boy+and+2+girls.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'No, she isn''t. She''s my grandma.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/re_order_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=No%2C+she+isn%27t.+She%27s+my+grandma.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'She''s Summer. She''s a girl.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/re_order_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+Summer.+She%27s+a+girl.&type=2'
     )
   )
@@ -476,55 +476,54 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'This is Sue. She’s my sister.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+Sue.+She%27s+my+sister.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'This is Tom. He''s my brother.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+Tom.+He%27s+my+brother.&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'This is my mom. She is Anna.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+mom.+She+is+Anna.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'He’s my dad. He’s Joe.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+my+dad.+He%27s+Joe.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'This is my grandmother. She is Grace.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+grandmother.+She+is+Grace.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'This is my grandfather. He is Dan.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=This+is+my+grandfather.+He+is+Dan.&type=2'
     ),
     JSON_OBJECT(
       'order', 7,
       'sentence', 'They are my mom and dad. They aren’t his mom and dad.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+are+my+mom+and+dad.+They+aren%27t+his+mom+and+dad.&type=2'
     ),
     JSON_OBJECT(
       'order', 8,
       'sentence', 'They are his grandma and grandpa.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/grammar_fill_in_blank_nine.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Family/speaking_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+are+his+grandma+and+grandpa.&type=2'
     )
   )
 ),
  'Speaking Sentence: Family & Friends', @part_family);
-
 -- ============================================================
 -- SESSION 10: CONVERSATION  (order_index = 10)
 -- ============================================================

@@ -234,7 +234,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Can for Ability',
+  'title', 'Can/Can''t for ability',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "can" to talk about what people can do.'),
@@ -251,7 +251,7 @@ VALUES
     JSON_OBJECT('order', 13, 'type', 'QUESTION',    'text', 'He [] ride a bike.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+can+ride+a+bike.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','can','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','can''t','is_correct',FALSE)))
   )
 ),
- 'Grammar: Can for Ability', @part_sport_2);
+ 'Can/Can''t for ability', @part_sport_2);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)
