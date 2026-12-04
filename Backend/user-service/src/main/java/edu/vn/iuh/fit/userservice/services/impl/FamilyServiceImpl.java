@@ -225,6 +225,17 @@ public class FamilyServiceImpl implements FamilyService {
                 .build();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isParentLinkedToStudent(Long parentId, Long studentId) {
+        if (parentId == null || studentId == null) {
+            return false;
+        }
+        return familyRepository.findByParentIdAndStudentId(parentId, studentId)
+                .map(f -> f.getStatus() == FamilyStatus.LINKED)
+                .orElse(false);
+    }
+
     private FamilyMemberResponse mapToMemberResponse(Family family, User parent, User student) {
         return FamilyMemberResponse.builder()
                 .id(family.getId())

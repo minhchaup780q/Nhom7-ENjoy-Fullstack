@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { TrophyIcon, ChartBarIcon, SparklesIcon, SpeakerWaveIcon, BookOpenIcon, ChartPieIcon, FlagIcon, CheckCircleIcon, ArrowTrendingUpIcon, CheckBadgeIcon, ShieldCheckIcon, ExclamationTriangleIcon, MusicalNoteIcon } from '@heroicons/react/24/solid';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { TrophyIcon, ChartBarIcon, SparklesIcon, SpeakerWaveIcon, BookOpenIcon, ChartPieIcon, FlagIcon, CheckCircleIcon, ArrowTrendingUpIcon, CheckBadgeIcon, ShieldCheckIcon, ExclamationTriangleIcon, MusicalNoteIcon, UserGroupIcon, EyeIcon } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
+import { familyApi, type FamilyMember } from '../../profile/services/familyApi';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
 import type { VocabStatsResponse } from '../../exam/types';
 import { learningApi } from '../../learning/services/learningApi';
@@ -406,6 +408,16 @@ export const calculateConsistencyStats = (
 // ──────────────────────────────────────────────
 export const ExamStatsPage: React.FC = () => {
   const { user } = useAuthStore();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const isParent = user?.role === 'ROLE_PARENT';
+  const childIdParam = searchParams.get('childId');
+
+  const [linkedChildren, setLinkedChildren] = useState<FamilyMember[]>([]);
+  const [loadingChildren, setLoadingChildren] = useState<boolean>(isParent);
+  const [selectedChildId, setSelectedChildId] = useState<number | null>(
+    childIdParam ? Number(childIdParam) : null
+  );
   const [vocabStats, setVocabStats] = useState<VocabStatsResponse | null>(null);
 
   const [topicProgress, setTopicProgress] = useState<{
@@ -430,25 +442,55 @@ export const ExamStatsPage: React.FC = () => {
   });
   const [isEditingTarget, setIsEditingTarget] = useState<boolean>(false);
 
+  // Nếu là phụ huynh: lấy danh sách con đã liên kết
+  useEffect(() => {
+    if (!isParent) {
+      setLoadingChildren(false);
+      return;
+    }
+    setLoadingChildren(true);
+    familyApi
+      .getOverview()
+      .then((res) => {
+        const list = res.linkedMembers || [];
+        setLinkedChildren(list);
+        if (list.length > 0) {
+          const fromParam = childIdParam ? list.find((c) => c.studentId === Number(childIdParam)) : null;
+          setSelectedChildId(fromParam ? fromParam.studentId : list[0].studentId);
+        } else {
+          setSelectedChildId(null);
+        }
+      })
+      .catch(() => setLinkedChildren([]))
+      .finally(() => setLoadingChildren(false));
+  }, [isParent, childIdParam]);
+
+  const effectiveUserId: number | null = isParent
+    ? selectedChildId
+    : user?.id
+    ? Number(user.id)
+    : (() => {
+        try {
+          const str = localStorage.getItem('enjoy_user');
+          return str ? Number(JSON.parse(str)?.id) || null : null;
+        } catch {
+          return null;
+        }
+      })();
+
+  const selectedChild = linkedChildren.find((c) => c.studentId === selectedChildId) || null;
+
   const fetchStats = () => {
-    if (!user?.id) return;
-    vocabStatsApi.getVocabStats(Number(user.id))
+    if (!effectiveUserId) return;
+    vocabStatsApi.getVocabStats(effectiveUserId)
       .then(setVocabStats)
       .catch(() => setVocabStats({ noExamHistory: true, topics: [] }));
   };
 
   const fetchUserTarget = async () => {
-    const currentUserId = user?.id || (() => {
+    if (effectiveUserId) {
       try {
-        const str = localStorage.getItem('enjoy_user');
-        return str ? JSON.parse(str)?.id : null;
-      } catch {
-        return null;
-      }
-    })();
-    if (currentUserId) {
-      try {
-        const t = await learningApi.getUserTarget(Number(currentUserId));
+        const t = await learningApi.getUserTarget(effectiveUserId);
         if (t) setUserTarget(t);
       } catch (err) {
         console.warn('Lỗi tải mục tiêu học sinh:', err);
@@ -457,16 +499,7 @@ export const ExamStatsPage: React.FC = () => {
   };
 
   const fetchTopicProgress = async () => {
-    const currentUserId = user?.id || (() => {
-      try {
-        const str = localStorage.getItem('enjoy_user');
-        return str ? JSON.parse(str)?.id : null;
-      } catch {
-        return null;
-      }
-    })();
-
-    if (!currentUserId) {
+    if (!effectiveUserId) {
       setTopicProgress((prev) => ({ ...prev, loading: false }));
       return;
     }
@@ -502,7 +535,7 @@ export const ExamStatsPage: React.FC = () => {
       }
 
       // 2. Lấy topicsWithProgress từ learning-service
-      const topicsRes = await learningApi.getTopicsWithProgress(targetLevelId, Number(currentUserId));
+      const topicsRes = await learningApi.getTopicsWithProgress(targetLevelId, effectiveUserId);
       const rawTopics: TopicWithProgress[] = Array.isArray(topicsRes) ? topicsRes : (topicsRes as any)?.data || [];
 
       // 3. Lọc các topic chưa bị ẩn (learningStatus !== 'HIDDEN')
@@ -529,6 +562,7 @@ export const ExamStatsPage: React.FC = () => {
   };
 
   useEffect(() => {
+    if (isParent && !effectiveUserId) return;
     fetchStats();
     fetchTopicProgress();
     fetchUserTarget();
@@ -542,7 +576,7 @@ export const ExamStatsPage: React.FC = () => {
     return () => {
       window.removeEventListener('enjoy_target_updated', handleTargetUpdate);
     };
-  }, [user?.id]);
+  }, [effectiveUserId, isParent]);
 
   const chartData = (vocabStats?.examHistories && vocabStats.examHistories.length > 0)
     ? vocabStats.examHistories
@@ -563,7 +597,68 @@ export const ExamStatsPage: React.FC = () => {
     <div className="min-h-screen bg-surface pb-16">
       <main className="w-full flex-1 max-w-5xl mx-auto px-6 py-8">
         <div className="flex flex-col w-full gap-8">
-          
+          {/* ── Parent Child Switcher Banner ── */}
+          {isParent && (
+            <div className="bg-white rounded-3xl border border-sky-200/90 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
+                  <UserGroupIcon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-sky-700">
+                      Góc Phụ Huynh
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                      <EyeIcon className="w-3 h-3" />
+                      Chế độ chỉ xem
+                    </span>
+                  </div>
+                  <p className="text-sm font-bold text-slate-800 truncate mt-0.5">
+                    {loadingChildren
+                      ? 'Đang tải danh sách con...'
+                      : selectedChild
+                      ? `Đang xem tiến độ của ${selectedChild.studentName}`
+                      : 'Chưa liên kết tài khoản con nào'}
+                  </p>
+                </div>
+              </div>
+
+              {linkedChildren.length > 0 ? (
+                <div className="flex items-center gap-2 flex-wrap">
+                  {linkedChildren.map((child) => {
+                    const active = child.studentId === selectedChildId;
+                    return (
+                      <button
+                        key={child.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedChildId(child.studentId);
+                          setSearchParams({ childId: String(child.studentId) });
+                        }}
+                        className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                          active
+                            ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
+                            : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-sky-50'
+                        }`}
+                      >
+                        {child.studentName}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : !loadingChildren && (
+                <button
+                  type="button"
+                  onClick={() => navigate('/profile')}
+                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer shrink-0"
+                >
+                  Liên kết tài khoản con
+                </button>
+              )}
+            </div>
+          )}
+
           {/* ── Hero Banner ── */}
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-50 via-indigo-50/60 to-purple-50 p-8 border border-indigo-100/80 shadow-sm">
             <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -572,11 +667,15 @@ export const ExamStatsPage: React.FC = () => {
                   <span className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
                   PRE-A1 STARTERS · BÁO CÁO HỌC TẬP
                 </div>
-                <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight font-display">
-                  Mỗi ngày học, một bước tiến
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display">
+                  {isParent && selectedChild
+                    ? `Báo cáo học tập của ${selectedChild.studentName}`
+                    : 'Mỗi ngày học, một bước tiến'}
                 </h1>
                 <p className="text-sm md:text-base text-slate-600 font-medium">
-                  {(user as any)?.fullName || user?.username || 'Bạn ơi'}, cùng nhìn lại tiến bộ và chinh phục mục tiêu Pre-A1 nhé! ✨
+                  {isParent && selectedChild
+                    ? `Theo dõi kết quả bài thi, mục tiêu khiên và điểm yếu cần ôn của ${selectedChild.studentName}.`
+                    : `${(user as any)?.fullName || user?.username || 'Bạn ơi'}, cùng nhìn lại tiến bộ và chinh phục mục tiêu Pre-A1 nhé!`}
                 </p>
               </div>
 

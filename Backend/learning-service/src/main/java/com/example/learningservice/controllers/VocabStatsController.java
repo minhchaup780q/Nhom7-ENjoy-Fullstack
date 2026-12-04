@@ -5,6 +5,7 @@ import com.example.learningservice.dto.SaveAiChallengeRequest;
 import com.example.learningservice.dto.TopicWeakWordDetailDto;
 import com.example.learningservice.dto.VocabAiChallengeDto;
 import com.example.learningservice.dto.VocabStatsResponse;
+import com.example.learningservice.services.ParentAccessService;
 import com.example.learningservice.services.VocabularyTrackingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -22,13 +23,17 @@ import java.util.Map;
 public class VocabStatsController {
 
     private final VocabularyTrackingService vocabularyTrackingService;
+    private final ParentAccessService parentAccessService;
 
     /**
      * Lấy thống kê từ vựng của user theo từng topic.
      * GET /api/vocab-stats?userId={userId}
      */
     @GetMapping
-    public ResponseEntity<VocabStatsResponse> getVocabStats(@RequestParam Long userId) {
+    public ResponseEntity<VocabStatsResponse> getVocabStats(
+            @RequestHeader(value = "X-User-Id", required = false) Long requesterId,
+            @RequestParam Long userId) {
+        parentAccessService.verifyAccess(requesterId, userId);
         return ResponseEntity.ok(vocabularyTrackingService.getVocabStats(userId));
     }
 
