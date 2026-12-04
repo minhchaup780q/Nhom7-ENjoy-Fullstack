@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CheckBadgeIcon, ArrowTrendingDownIcon, BookOpenIcon, ArrowPathIcon, ClipboardDocumentListIcon, CheckIcon, PlayIcon, Squares2X2Icon, MusicalNoteIcon } from '@heroicons/react/24/solid';
+import { CheckBadgeIcon, ArrowTrendingDownIcon, BookOpenIcon, ArrowPathIcon, ClipboardDocumentListIcon, CheckIcon, PlayIcon, Squares2X2Icon, MusicalNoteIcon, SparklesIcon } from '@heroicons/react/24/solid';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
@@ -352,65 +352,77 @@ export const PracticePage: React.FC = () => {
 
       {/* 3. BOTTOM BANNER - AI PERSONALIZATION (CHỈ HIỆN ĐẦY ĐỦ KHI CÓ LỖI SAI TỪ BÀI THI) */}
       {vocabStats?.topics?.some((t) => t.weakCount > 0) ? (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-500 via-sky-600 to-indigo-500 p-6 sm:p-8 text-white shadow-lg border border-sky-400/40">
-          {/* Glow accents */}
-          <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/15 blur-3xl pointer-events-none" />
-          <div className="absolute left-1/3 -top-12 w-72 h-72 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none" />
-
-          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-            <div className="flex flex-col gap-2 max-w-3xl">
-              <div className="flex items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full bg-white/20 border border-white/30 text-white font-bold text-[10px] tracking-wider uppercase">
-                  AI PERSONALIZATION
-                </span>
-                <span className="text-xs text-sky-50 font-medium">
-                  Lộ trình thích ứng thông minh
-                </span>
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/70 p-6 sm:p-7 shadow-xs border border-sky-200/90 space-y-5">
+          {/* Hàng trên: Tiêu đề + Mô tả + Nút Bắt đầu */}
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+            <div className="flex items-start gap-4 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-sky-500/20">
+                <SparklesIcon className="w-6 h-6" />
               </div>
 
-              <h3 className="font-display font-bold text-xl sm:text-2xl text-white tracking-tight">
-                Luyện tập cá nhân hoá theo lỗi sai bài thi
-              </h3>
-              <p className="text-xs sm:text-sm text-sky-50/95 leading-relaxed">
-                Vòng 1: Đọc đục lỗ Cambridge Part 4 • Vòng 2: Nghe hội thoại tương tác AI
-              </p>
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="px-2.5 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-sky-700 font-extrabold text-[10px] tracking-wider uppercase">
+                    AI PERSONALIZATION
+                  </span>
+                  <span className="text-xs text-slate-500 font-semibold">
+                    Lộ trình thích ứng thông minh
+                  </span>
+                </div>
 
-              {/* List of tags to improve */}
-              <div className="mt-2 text-[11px] leading-relaxed text-white bg-white/15 border border-white/25 rounded-xl p-3">
-                <span className="font-semibold text-white mr-1.5">Chủ đề cần cải thiện:</span>
-                <span className="space-x-1.5">
-                  {vocabStats.topics
-                    .filter((t) => t.weakCount > 0)
-                    .map((t) => (
-                      <button
-                        key={t.topicName}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(
-                            `/practice/personalization?topic=${encodeURIComponent(t.topicName)}`
-                          );
-                        }}
-                        className="hover:underline text-sky-50 hover:text-white font-semibold cursor-pointer"
-                      >
-                        {t.topicName} ({t.weakCount}),
-                      </button>
-                    ))}
-                </span>
+                <h3 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight">
+                  Luyện tập cá nhân hoá theo lỗi sai bài thi
+                </h3>
+
+                <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-xs font-semibold text-slate-600">
+                    <BookOpenIcon className="w-3.5 h-3.5 text-sky-600 shrink-0" />
+                    <span>Vòng 1: Đọc đục lỗ Part 4</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-xs font-semibold text-slate-600">
+                    <MusicalNoteIcon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                    <span>Vòng 2: Nghe hội thoại AI</span>
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* CTA Button */}
-            <div className="w-full lg:w-auto shrink-0 flex flex-col items-stretch lg:items-end">
-              <button
-                onClick={() => navigate('/practice/personalization?topic=ALL')}
-                className="px-6 py-3.5 rounded-2xl bg-white text-sky-700 hover:bg-sky-50 font-display font-extrabold text-sm tracking-wide shadow-md active:scale-95 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-              >
-                <div className="flex items-center -space-x-1">
-                  <BookOpenIcon className="w-[20px] h-[20px] text-sky-600" />
-                  <MusicalNoteIcon className="w-[20px] h-[20px] text-indigo-600" />
-                </div>
-                <span>BẮT ĐẦU NGAY</span>
-              </button>
+            <button
+              type="button"
+              onClick={() => navigate('/practice/personalization?topic=ALL')}
+              className="w-full lg:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-sm tracking-wide shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <PlayIcon className="w-4 h-4 shrink-0" />
+              <span>BẮT ĐẦU NGAY</span>
+            </button>
+          </div>
+
+          {/* Hàng dưới: Các chủ đề cần cải thiện dạng chip dễ nhìn */}
+          <div className="pt-4 border-t border-sky-100 space-y-2.5">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              Chủ đề cần cải thiện ({vocabStats.topics.filter((t) => t.weakCount > 0).length})
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {vocabStats.topics
+                .filter((t) => t.weakCount > 0)
+                .map((t) => (
+                  <button
+                    key={t.topicName}
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      navigate(
+                        `/practice/personalization?topic=${encodeURIComponent(t.topicName)}`
+                      );
+                    }}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:border-sky-400 hover:bg-sky-50 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-2xs"
+                  >
+                    <span>{t.topicName}</span>
+                    <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/80 text-[11px] font-bold">
+                      {t.weakCount}
+                    </span>
+                  </button>
+                ))}
             </div>
           </div>
         </div>
