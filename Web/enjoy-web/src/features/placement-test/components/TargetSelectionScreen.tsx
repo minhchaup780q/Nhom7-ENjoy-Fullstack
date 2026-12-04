@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { RocketLaunchIcon } from '@heroicons/react/24/solid';
 import { ShieldCheckIcon, SpeakerWaveIcon, BookOpenIcon, SparklesIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import {
   learningApi,
@@ -226,7 +227,8 @@ export const TargetSelectionScreen: React.FC<TargetSelectionScreenProps> = ({
             </>
           ) : (
             <>
-              🚀 Xác nhận &amp; Vào lộ trình học
+              <RocketLaunchIcon className="w-5 h-5 shrink-0" />
+              <span>Xác nhận &amp; Vào lộ trình học</span>
             </>
           )}
         </button>

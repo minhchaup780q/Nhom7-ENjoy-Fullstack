@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { SpeakerWaveIcon, ArrowRightIcon, RocketLaunchIcon } from '@heroicons/react/24/solid';
 import type {
   Round1Question,
   Round2Question,
@@ -121,7 +122,7 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
           onClick={handlePlayAudio}
           title="Nhấn để nghe lại"
         >
-          <span className="text-2xl">🔊</span>
+          <SpeakerWaveIcon className="w-6 h-6 shrink-0" />
           <span>{isPlaying ? 'Đang phát...' : 'Nghe lại phát âm'}</span>
         </button>
       </div>
@@ -465,7 +466,17 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
         disabled={userOrder[currentIdx].length === 0}
         onClick={handleSubmitSentence}
       >
-        {currentIdx + 1 < questions.length ? 'Tiếp tục →' : 'Hoàn thành & Nộp bài kiểm tra 🚀'}
+        {currentIdx + 1 < questions.length ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span>Tiếp tục</span>
+            <ArrowRightIcon className="w-4 h-4" />
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1.5">
+            <span>Hoàn thành &amp; Nộp bài kiểm tra</span>
+            <RocketLaunchIcon className="w-4 h-4" />
+          </span>
+        )}
       </button>
     </div>
   );

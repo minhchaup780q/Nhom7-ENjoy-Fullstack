@@ -1,80 +1,152 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
+import {
+  AcademicCapIcon as AcademicCapOutline,
+  GlobeAltIcon as GlobeAltOutline,
+  MicrophoneIcon as MicrophoneOutline,
+  TrophyIcon as TrophyOutline,
+  BoltIcon as BoltOutline,
+  ClipboardDocumentListIcon as ClipboardOutline,
+  ChartBarIcon as ChartBarOutline,
+  UserIcon as UserOutline,
+  XMarkIcon,
+} from '@heroicons/react/24/outline';
+import {
+  AcademicCapIcon as AcademicCapSolid,
+  GlobeAltIcon as GlobeAltSolid,
+  MicrophoneIcon as MicrophoneSolid,
+  TrophyIcon as TrophySolid,
+  BoltIcon as BoltSolid,
+  ClipboardDocumentListIcon as ClipboardSolid,
+  ChartBarIcon as ChartBarSolid,
+  UserIcon as UserSolid,
+} from '@heroicons/react/24/solid';
 
 interface MenuItem {
   id: string;
   label: string;
-  iconName: string;
   path: string;
+  OutlineIcon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  SolidIcon: React.ComponentType<React.SVGProps<SVGSVGElement>>;
 }
 
-export const SidebarLeft: React.FC = () => {
+interface SidebarLeftProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClose }) => {
   const menuItems: MenuItem[] = [
-    { id: 'learn', label: 'Học', iconName: 'school', path: '/learn' },
-    { id: 'explore', label: 'Khám phá', iconName: 'explore', path: '/explore' },
-    { id: 'pronunciation', label: 'Phát âm', iconName: 'record_voice_over', path: '/pronunciation' },
-    { id: 'leaderboard', label: 'Bảng xếp hạng', iconName: 'military_tech', path: '/leaderboard' },
-    { id: 'practice', label: 'Luyện tập', iconName: 'fitness_center', path: '/practice' },
-    { id: 'exam', label: 'Đề thi', iconName: 'assignment', path: '/exams' },
-    { id: 'stats', label: 'Thống kê', iconName: 'trending_up', path: '/stats' },
-    { id: 'profile', label: 'Hồ sơ', iconName: 'person', path: '/profile' },
+    { id: 'learn', label: 'Học', path: '/learn', OutlineIcon: AcademicCapOutline, SolidIcon: AcademicCapSolid },
+    { id: 'explore', label: 'Khám phá', path: '/explore', OutlineIcon: GlobeAltOutline, SolidIcon: GlobeAltSolid },
+    { id: 'pronunciation', label: 'Phát âm', path: '/pronunciation', OutlineIcon: MicrophoneOutline, SolidIcon: MicrophoneSolid },
+    { id: 'leaderboard', label: 'Bảng xếp hạng', path: '/leaderboard', OutlineIcon: TrophyOutline, SolidIcon: TrophySolid },
+    { id: 'practice', label: 'Luyện tập', path: '/practice', OutlineIcon: BoltOutline, SolidIcon: BoltSolid },
+    { id: 'exam', label: 'Đề thi', path: '/exams', OutlineIcon: ClipboardOutline, SolidIcon: ClipboardSolid },
+    { id: 'stats', label: 'Thống kê', path: '/stats', OutlineIcon: ChartBarOutline, SolidIcon: ChartBarSolid },
+    { id: 'profile', label: 'Hồ sơ', path: '/profile', OutlineIcon: UserOutline, SolidIcon: UserSolid },
   ];
 
-  return (
-    <aside className="w-64 border-r border-slate-200/90 min-h-svh p-4 flex flex-col fixed left-0 top-0 bg-white z-20 select-none">
-      {/* Brand logo */}
-      <div className="px-3 py-5 mb-2 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-500/20">
-          <span className="material-symbols-outlined text-[24px]">school</span>
-        </div>
-        <div>
-          <h1 className="font-display font-black text-2xl text-slate-900 leading-none tracking-tight">
-            ENjoy
-          </h1>
-          <span className="text-[10px] font-black uppercase tracking-wider text-sky-600">
-            TIẾNG ANH
-          </span>
-        </div>
-      </div>
+  const bottomNavItems = menuItems.filter((item) =>
+    ['learn', 'explore', 'practice', 'exam', 'profile'].includes(item.id)
+  );
 
-      {/* Menu items */}
-      <nav className="flex-1 space-y-1">
-        {menuItems.map((item) => (
+  return (
+    <>
+      <aside
+        className={`app-sidebar border-r border-slate-200/90 p-4 flex flex-col bg-white select-none ${
+          isOpen ? 'is-open' : ''
+        }`}
+      >
+        {/* Brand logo */}
+        <div className="px-3 py-5 mb-2 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-500/20">
+              <AcademicCapSolid className="w-6 h-6" />
+            </div>
+            <div>
+              <h1 className="font-display font-black text-2xl text-slate-900 leading-none tracking-tight">
+                ENjoy
+              </h1>
+              <span className="text-[10px] font-black uppercase tracking-wider text-sky-600">
+                TIẾNG ANH
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="sidebar-close-btn w-9 h-9 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
+            aria-label="Đóng menu"
+          >
+            <XMarkIcon className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Menu items */}
+        <nav className="flex-1 space-y-1">
+          {menuItems.map((item) => (
+            <NavLink
+              key={item.id}
+              to={item.path}
+              onClick={onClose}
+              className={({ isActive }) =>
+                `nav-menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-display font-bold text-sm tracking-tight ${
+                  isActive ? 'is-active' : 'text-slate-600'
+                }`
+              }
+            >
+              {({ isActive }) => {
+                const Icon = isActive ? item.SolidIcon : item.OutlineIcon;
+                return (
+                  <>
+                    <Icon
+                      className={`nav-menu-icon w-[22px] h-[22px] shrink-0 ${
+                        isActive ? 'text-sky-600' : 'text-slate-400'
+                      }`}
+                    />
+                    <span>{item.label}</span>
+                  </>
+                );
+              }}
+            </NavLink>
+          ))}
+        </nav>
+
+        {/* Footer copyright */}
+        <div className="p-3 border-t border-slate-200/80 text-[11px] font-medium text-slate-400 text-left tracking-tight">
+          <p className="hover:text-sky-600 transition-colors cursor-pointer">
+            Giới thiệu • Điều khoản
+          </p>
+          <p className="mt-0.5 text-slate-300">© 2026 ENJOY TEAM</p>
+        </div>
+      </aside>
+
+      {/* Bottom Navigation Bar cho Mobile dọc */}
+      <nav className="app-bottom-nav" aria-label="Điều hướng nhanh">
+        {bottomNavItems.map((item) => (
           <NavLink
             key={item.id}
             to={item.path}
             className={({ isActive }) =>
-              `w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-display font-bold text-sm tracking-tight transition-all duration-150 ${
-                isActive
-                  ? 'bg-sky-50 text-sky-700 shadow-xs'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-              }`
+              `app-bottom-nav-item ${isActive ? 'is-active' : ''}`
             }
           >
-            {({ isActive }) => (
-              <>
-                <span
-                  className={`material-symbols-outlined text-[22px] ${
-                    isActive ? 'text-sky-600' : 'text-slate-400'
-                  }`}
-                  style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
-                >
-                  {item.iconName}
-                </span>
-                <span>{item.label}</span>
-              </>
-            )}
+            {({ isActive }) => {
+              const Icon = isActive ? item.SolidIcon : item.OutlineIcon;
+              return (
+                <>
+                  <span className="nav-icon-pill">
+                    <Icon className="w-[21px] h-[21px]" />
+                  </span>
+                  <span className="nav-label">{item.label}</span>
+                </>
+              );
+            }}
           </NavLink>
         ))}
       </nav>
-
-      {/* Footer copyright */}
-      <div className="p-3 border-t border-slate-200/80 text-[11px] font-medium text-slate-400 text-left tracking-tight">
-        <p className="hover:text-sky-600 transition-colors cursor-pointer">
-          Giới thiệu • Điều khoản
-        </p>
-        <p className="mt-0.5 text-slate-300">© 2026 ENJOY TEAM</p>
-      </div>
-    </aside>
+    </>
   );
 };

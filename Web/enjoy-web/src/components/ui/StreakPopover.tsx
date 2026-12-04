@@ -32,7 +32,7 @@ export const StreakPopover: React.FC<StreakPopoverProps> = ({
       />
 
       {/* Popover Card */}
-      <div className="absolute top-full right-0 mt-3 w-80 sm:w-96 bg-[#ff9600] text-white rounded-3xl p-5 shadow-2xl z-50 animate-fade-in-up border-2 border-[#e68500]">
+      <div className="streak-popover-panel absolute top-full right-0 mt-3 w-80 sm:w-96 bg-[#ff9600] text-white rounded-3xl p-5 shadow-2xl z-50 animate-fade-in-up border-2 border-[#e68500]">
         {/* Tooltip arrow pointer pointing to top streak icon */}
         <div className="absolute -top-2.5 right-24 w-0 h-0 border-x-8 border-x-transparent border-b-[10px] border-b-[#ff9600]" />
 

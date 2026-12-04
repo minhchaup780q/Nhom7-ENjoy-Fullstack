@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AcademicCapIcon, UserPlusIcon, HandRaisedIcon, ExclamationCircleIcon, EnvelopeIcon, LockClosedIcon, ArrowPathIcon, ArrowRightIcon, EyeSlashIcon, EyeIcon } from '@heroicons/react/24/solid';
 import { useNavigate, Link } from 'react-router-dom';
 import { useGoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
@@ -152,7 +153,7 @@ export const LoginPage: React.FC = () => {
       <header className="w-full max-w-5xl flex justify-between items-center py-2 relative z-10">
         <Link to="/" className="flex items-center gap-2.5 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
-            <span className="material-symbols-outlined text-[24px]">school</span>
+            <AcademicCapIcon className="w-[24px] h-[24px]" />
           </div>
           <div>
             <span className="font-display font-black text-2xl text-slate-900 leading-none tracking-tight block">
@@ -168,7 +169,7 @@ export const LoginPage: React.FC = () => {
           to="/register"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/90 hover:bg-white border border-sky-200/80 hover:border-sky-300 text-sky-700 font-bold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm active:scale-95 transition-all"
         >
-          <span className="material-symbols-outlined text-[18px]">person_add</span>
+          <UserPlusIcon className="w-[18px] h-[18px]" />
           <span>ĐĂNG KÝ</span>
         </Link>
       </header>
@@ -177,7 +178,7 @@ export const LoginPage: React.FC = () => {
       <main className="w-full max-w-md my-auto relative z-10 bg-white/95 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-slate-200/80 shadow-xl shadow-sky-950/5 flex flex-col items-center">
         {/* Card Header Icon & Title */}
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-500/25 mb-4">
-          <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>waving_hand</span>
+          <HandRaisedIcon className="w-[28px] h-[28px]" />
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display text-center">
@@ -189,7 +190,7 @@ export const LoginPage: React.FC = () => {
 
         {errorMsg && (
           <div className="w-full mt-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-shake">
-            <span className="material-symbols-outlined text-[20px] text-rose-500 shrink-0">error</span>
+            <ExclamationCircleIcon className="w-[20px] h-[20px] text-rose-500 shrink-0" />
             <span className="flex-1">{errorMsg}</span>
           </div>
         )}
@@ -201,9 +202,7 @@ export const LoginPage: React.FC = () => {
               Email đăng nhập
             </label>
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
-                mail
-              </span>
+              <EnvelopeIcon className="w-[20px] h-[20px] absolute left-3.5 top-1/2 -translate-y-1/2  text-slate-400" />
               <input
                 type="email"
                 placeholder="nhapemail@gmail.com"
@@ -229,9 +228,7 @@ export const LoginPage: React.FC = () => {
               </button>
             </div>
             <div className="relative">
-              <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
-                lock
-              </span>
+              <LockClosedIcon className="w-[20px] h-[20px] absolute left-3.5 top-1/2 -translate-y-1/2  text-slate-400" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 placeholder="Nhập mật khẩu"
@@ -245,9 +242,7 @@ export const LoginPage: React.FC = () => {
                 className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer p-0.5 flex items-center justify-center"
                 title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
               >
-                <span className="material-symbols-outlined text-[20px]">
-                  {showPassword ? 'visibility_off' : 'visibility'}
-                </span>
+                {showPassword ? <EyeSlashIcon className="w-[20px] h-[20px]" /> : <EyeIcon className="w-[20px] h-[20px]" />}
               </button>
             </div>
           </div>
@@ -260,13 +255,13 @@ export const LoginPage: React.FC = () => {
           >
             {loading ? (
               <>
-                <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
+                <ArrowPathIcon className="w-[20px] h-[20px] animate-spin" />
                 <span>ĐANG XỬ LÝ...</span>
               </>
             ) : (
               <>
                 <span>ĐĂNG NHẬP</span>
-                <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                <ArrowRightIcon className="w-[18px] h-[18px]" />
               </>
             )}
           </button>

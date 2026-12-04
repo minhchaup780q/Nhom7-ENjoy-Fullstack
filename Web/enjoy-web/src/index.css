@@ -1099,3 +1099,5 @@ body {
   border: 1px solid #bbf7d0;
 }
 
+@import "./styles/responsive.css";
+

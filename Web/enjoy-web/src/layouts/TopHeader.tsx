@@ -1,6 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
-import { HeartIcon } from '@heroicons/react/24/solid';
+import { FireIcon } from '@heroicons/react/24/solid';
+import {
+  Bars3Icon,
+  BellIcon,
+  UserIcon,
+  UserGroupIcon,
+  KeyIcon,
+  ArrowRightOnRectangleIcon,
+  GlobeAltIcon,
+} from '@heroicons/react/24/outline';
 import { StreakPopover } from '../components/ui/StreakPopover';
 import { ChangePasswordModal } from '../features/auth/components/ChangePasswordModal';
 import { LogoutConfirmModal } from '../features/auth/components/LogoutConfirmModal';
@@ -8,20 +17,20 @@ import { FamilyManagementModal } from '../features/profile/components/FamilyMana
 import { apiClient } from '../services/apiClient';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { profileApi, type UserProfile } from '../features/profile/services/profileApi';
+import { useLearningStore } from '../features/learning/store/useLearningStore';
 import type { StreakInfo } from '../features/leaderboard/types';
 
 interface TopHeaderProps {
   courseLevel?: string;
-  gems?: number;
-  hearts?: number;
+  onOpenMenu?: () => void;
 }
 
 export const TopHeader: React.FC<TopHeaderProps> = ({
-  courseLevel = 'Cấp độ 2 (US 2)',
-  gems = 1250,
-  hearts = 5,
+  courseLevel,
+  onOpenMenu,
 }) => {
   const { user, logout, accessToken, setAuth } = useAuthStore();
+  const { levels, activeLevel, fetchLevels } = useLearningStore();
   const navigate = useNavigate();
 
   const [streakInfo, setStreakInfo] = useState<StreakInfo | null>(null);
@@ -66,6 +75,9 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
     fetchStreak();
     fetchProfile();
+    if (levels.length === 0) {
+      fetchLevels();
+    }
   }, []);
 
   // Đóng dropdown khi click ra ngoài
@@ -91,6 +103,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     navigate('/login');
   };
 
+  const currentLevelObj = activeLevel || levels[0];
+  const displayCourseLevel = courseLevel || currentLevelObj?.name || 'Pre A1 - Beginner';
   const displayStreak = streakInfo?.currentStreak ?? 0;
   const avatarUrl = profile?.avatarUrl;
   const displayName = profile?.username || user?.username || 'Học viên ENjoy';
@@ -106,35 +120,46 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   return (
     <>
-      <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 sm:px-8 flex items-center justify-between sticky top-0 z-30 select-none">
-        {/* Bên trái: Selector khóa học / Cờ US */}
-        <div className="flex items-center gap-3">
+      <header className="app-topbar bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-6 sm:px-8 flex items-center justify-between sticky top-0 z-30 select-none">
+        {/* Bên trái: Nút Menu Mobile/Tablet + Selector khóa học / Cờ US */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
           <button
             type="button"
-            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors text-xs font-bold text-slate-700 cursor-pointer shadow-xs"
+            onClick={onOpenMenu}
+            className="mobile-menu-btn w-9 h-9 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer shrink-0"
+            aria-label="Mở menu điều hướng"
           >
-            <span className="text-base leading-none">🇺🇸</span>
-            <span>{courseLevel}</span>
-            <span className="material-symbols-outlined text-[16px] text-slate-400">expand_more</span>
+            <Bars3Icon className="w-5 h-5" />
           </button>
+
+          <div
+            className="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-bold text-slate-700 shadow-xs min-w-0"
+            title={`Cấp độ hiện tại: ${displayCourseLevel}`}
+          >
+            <GlobeAltIcon className="w-4 h-4 text-sky-600 shrink-0" />
+            <span className="header-course-label">{displayCourseLevel}</span>
+          </div>
         </div>
 
         {/* Bên phải: Streak, Gems, Hearts, Notification & User Avatar with Dropdown */}
-        <div className="flex items-center gap-2.5 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Streak Flame Pill with Interactive Popover */}
           <div className="relative">
             <button
               type="button"
               onClick={() => setShowStreakPopover(!showStreakPopover)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-display font-extrabold text-xs transition-all cursor-pointer shadow-xs border ${
+              className={`header-stat-pill inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-display font-extrabold text-xs transition-all cursor-pointer shadow-xs border ${
                 showStreakPopover
                   ? 'bg-amber-100/90 border-amber-300 text-amber-800 ring-2 ring-amber-300/40'
                   : 'bg-amber-50/80 border-amber-200/90 text-amber-700 hover:bg-amber-100/80'
               }`}
               title="Chuỗi ngày streak của bạn"
             >
-              <span className="text-base leading-none">🔥</span>
-              <span>{displayStreak} ngày</span>
+              <FireIcon className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>
+                {displayStreak}
+                <span className="header-streak-unit"> ngày</span>
+              </span>
             </button>
 
             <StreakPopover
@@ -147,31 +172,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             />
           </div>
 
-          {/* Gems / Đá quý */}
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-indigo-50/80 border border-indigo-200/80 text-indigo-600 font-display font-extrabold text-xs shadow-xs"
-            title="Đá quý"
-          >
-            <span className="text-base leading-none">💎</span>
-            <span>{gems.toLocaleString()}</span>
-          </div>
-
-          {/* Hearts / Trái tim */}
-          <div
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-rose-50/80 border border-rose-200/80 text-rose-600 font-display font-extrabold text-xs shadow-xs"
-            title="Năng lượng trái tim"
-          >
-            <HeartIcon className="w-4 h-4 text-rose-500 fill-current animate-pulse" />
-            <span>{hearts}/5</span>
-          </div>
-
           {/* Thông báo */}
           <button
             type="button"
             className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors relative cursor-pointer"
             title="Thông báo"
           >
-            <span className="material-symbols-outlined text-[22px]">notifications</span>
+            <BellIcon className="w-5 h-5" />
             <span className="absolute top-2 right-2 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
           </button>
 
@@ -196,7 +203,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
             {/* Dropdown Menu */}
             {isUserMenuOpen && (
-              <div className="absolute right-0 top-full mt-2 w-72 bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 space-y-1 text-left select-none">
+              <div className="user-dropdown-panel absolute right-0 top-full mt-2 w-72 bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-2.5 z-50 animate-in fade-in zoom-in-95 space-y-1 text-left select-none">
                 {/* User Info Header */}
                 <div className="p-3 bg-gradient-to-br from-slate-50 to-sky-50/60 rounded-2xl border border-slate-100 mb-2">
                   <div className="flex items-center gap-3">
@@ -238,7 +245,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-display font-bold text-xs text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors"
                 >
                   <div className="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">person</span>
+                    <UserIcon className="w-4 h-4" />
                   </div>
                   <span>Hồ sơ cá nhân</span>
                 </NavLink>
@@ -253,7 +260,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-display font-bold text-xs text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">family_restroom</span>
+                    <UserGroupIcon className="w-4 h-4" />
                   </div>
                   <span>{isParent ? 'Quản lý gia đình' : 'Liên kết gia đình'}</span>
                 </button>
@@ -268,7 +275,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-display font-bold text-xs text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">key</span>
+                    <KeyIcon className="w-4 h-4" />
                   </div>
                   <span>Đổi mật khẩu</span>
                 </button>
@@ -286,7 +293,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-display font-bold text-xs text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                 >
                   <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-500 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">logout</span>
+                    <ArrowRightOnRectangleIcon className="w-4 h-4" />
                   </div>
                   <span>Đăng xuất</span>
                 </button>

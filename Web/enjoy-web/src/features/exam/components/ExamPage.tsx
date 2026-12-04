@@ -7,6 +7,17 @@ import { ExamTakingPage } from './ExamTakingPage';
 import { ExamResultPage } from './ExamResultPage';
 import type { ExamSummary, VocabStatsResponse } from '../types';
 import { useAuthStore } from '../../auth/store/useAuthStore';
+import {
+  AcademicCapIcon,
+  LockClosedIcon,
+  PlayIcon,
+  ArrowPathIcon,
+  BookOpenIcon,
+  MusicalNoteIcon,
+  ArrowRightIcon,
+  FunnelIcon,
+  ExclamationTriangleIcon,
+} from '@heroicons/react/24/solid';
 
 export const ExamPage: React.FC = () => {
   const { examId } = useParams<{ examId: string }>();
@@ -137,9 +148,7 @@ export const ExamPage: React.FC = () => {
       {/* Page Title & Header (Matching IMAGE_23) */}
       <div className="flex items-start gap-4 mb-8">
         <div className="w-12 h-12 rounded-2xl bg-[#fee2e2] flex items-center justify-center text-[#ef4444] shrink-0 shadow-sm border border-[#fecaca]/60">
-          <span className="material-symbols-outlined text-[28px] text-[#f43f5e]">
-            school
-          </span>
+          <AcademicCapIcon className="w-7 h-7 text-[#f43f5e]" />
         </div>
         <div className="flex flex-col gap-1 text-left">
           <h1 className="text-2xl lg:text-3xl font-display font-extrabold text-[#0f172a] tracking-tight">
@@ -178,7 +187,7 @@ export const ExamPage: React.FC = () => {
         <div className="mb-8 p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/90 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[24px]">lock_clock</span>
+              <LockClosedIcon className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
@@ -198,7 +207,7 @@ export const ExamPage: React.FC = () => {
             onClick={() => navigate('/practice/personalization?topic=ALL')}
             className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
-            <span className="material-symbols-outlined text-[18px]">play_arrow</span>
+            <PlayIcon className="w-4 h-4 shrink-0" />
             <span>Luyện tập ngay</span>
           </button>
         </div>
@@ -207,16 +216,12 @@ export const ExamPage: React.FC = () => {
       {/* Danh sách đề thi */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-400 text-xs">
-          <span className="material-symbols-outlined text-[32px] animate-spin text-[#0284c7]">
-            progress_activity
-          </span>
+          <ArrowPathIcon className="w-8 h-8 animate-spin text-[#0284c7]" />
           <span>Đang tải danh sách đề thi...</span>
         </div>
       ) : exams.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
-          <span className="material-symbols-outlined text-slate-300 text-[48px]">
-            menu_book
-          </span>
+          <BookOpenIcon className="w-12 h-12 text-slate-300" />
           <p className="text-slate-500 font-semibold text-sm">
             Chưa có đề thi nào trong danh sách.
           </p>
@@ -243,7 +248,7 @@ export const ExamPage: React.FC = () => {
                     {getExamTypeBadge(exam.examType)}
                     {locked ? (
                       <span className="px-2.5 py-0.5 rounded-md text-[12px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
-                        <span className="material-symbols-outlined text-[14px]">lock</span>
+                        <LockClosedIcon className="w-3.5 h-3.5" />
                         Khóa
                       </span>
                     ) : (
@@ -270,25 +275,19 @@ export const ExamPage: React.FC = () => {
                 <div className="mt-5 pt-4 border-t border-[#f1f5f9] flex items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2.5 flex-wrap">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-[12px] text-[#475569] font-medium">
-                      <span className="material-symbols-outlined text-[15px] text-sky-600">headphones</span> Nghe: {exam.totalListeningQuestions} câu
+                      <MusicalNoteIcon className="w-4 h-4 text-sky-600" /> Nghe: {exam.totalListeningQuestions} câu
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] text-[12px] text-[#475569] font-medium">
-                      <span className="material-symbols-outlined text-[15px] text-sky-600">menu_book</span> Đọc: {exam.totalReadingQuestions} câu
+                      <BookOpenIcon className="w-4 h-4 text-sky-600" /> Đọc: {exam.totalReadingQuestions} câu
                     </span>
                   </div>
 
                   {loadingExamId === exam.id ? (
-                    <span className="material-symbols-outlined text-[20px] text-[#0284c7] animate-spin">
-                      progress_activity
-                    </span>
+                    <ArrowPathIcon className="w-5 h-5 text-[#0284c7] animate-spin" />
                   ) : locked ? (
-                    <span className="material-symbols-outlined text-[20px] text-amber-500 group-hover:scale-110 transition-transform">
-                      lock
-                    </span>
+                    <LockClosedIcon className="w-5 h-5 text-amber-500 group-hover:scale-110 transition-transform" />
                   ) : (
-                    <span className="material-symbols-outlined text-[20px] text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all">
-                      arrow_forward
-                    </span>
+                    <ArrowRightIcon className="w-5 h-5 text-slate-300 group-hover:text-[#0284c7] group-hover:translate-x-0.5 transition-all" />
                   )}
                 </div>
               </div>
@@ -297,9 +296,7 @@ export const ExamPage: React.FC = () => {
 
           {filteredExams.length === 0 && (
             <div className="col-span-1 md:col-span-2 flex flex-col items-center justify-center py-16 gap-3 text-center">
-              <span className="material-symbols-outlined text-slate-300 text-[40px]">
-                filter_alt_off
-              </span>
+              <FunnelIcon className="w-10 h-10 text-slate-300" />
               <p className="text-slate-500 font-medium text-sm">
                 Không tìm thấy đề thi nào thuộc danh mục này.
               </p>
@@ -313,7 +310,7 @@ export const ExamPage: React.FC = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 text-center flex flex-col items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center shadow-xs">
-              <span className="material-symbols-outlined text-[32px]">lock_clock</span>
+              <LockClosedIcon className="w-8 h-8" />
             </div>
             <div>
               <h3 className="text-xl font-display font-extrabold text-slate-900">
@@ -336,7 +333,7 @@ export const ExamPage: React.FC = () => {
                 }}
                 className="flex-1 py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
               >
-                <span className="material-symbols-outlined text-[18px]">play_arrow</span>
+                <PlayIcon className="w-4 h-4 shrink-0" />
                 <span>Luyện tập cá nhân hoá ngay</span>
               </button>
               <button
@@ -371,9 +368,7 @@ const ExamIntroPage: React.FC = () => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center p-6 sm:p-8 max-w-lg mx-auto text-center gap-6 select-none">
       <div className="w-20 h-20 rounded-3xl bg-sky-50 border border-sky-200 flex items-center justify-center shadow-md shadow-sky-500/10">
-        <span className="material-symbols-outlined text-[40px] text-sky-600">
-          school
-        </span>
+        <AcademicCapIcon className="w-10 h-10 text-sky-600" />
       </div>
 
       <div>
@@ -388,7 +383,7 @@ const ExamIntroPage: React.FC = () => {
       <div className="w-full bg-slate-50 rounded-3xl p-5 text-sm grid grid-cols-2 gap-4 border border-slate-200/80 shadow-xs">
         <div className="text-center p-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs">
           <div className="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto mb-2">
-            <span className="material-symbols-outlined text-[24px]">headphones</span>
+            <MusicalNoteIcon className="w-6 h-6" />
           </div>
           <p className="font-bold text-slate-800 text-sm mb-0.5">Phần Nghe</p>
           <p className="text-slate-500 text-xs font-medium">
@@ -397,7 +392,7 @@ const ExamIntroPage: React.FC = () => {
         </div>
         <div className="text-center p-4 bg-white rounded-2xl border border-slate-200/80 shadow-xs">
           <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto mb-2">
-            <span className="material-symbols-outlined text-[24px]">menu_book</span>
+            <BookOpenIcon className="w-6 h-6" />
           </div>
           <p className="font-bold text-slate-800 text-sm mb-0.5">Phần Đọc &amp; Viết</p>
           <p className="text-slate-500 text-xs font-medium">
@@ -407,9 +402,7 @@ const ExamIntroPage: React.FC = () => {
       </div>
 
       <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 text-left flex gap-3 shadow-xs">
-        <span className="material-symbols-outlined text-amber-600 text-[20px] shrink-0 mt-0.5">
-          warning
-        </span>
+        <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
         <p className="font-medium leading-relaxed">
           Sau khi hoàn thành phần Nghe, bạn <strong className="text-amber-950 font-bold">không thể quay lại</strong> để chỉnh sửa. Hãy kiểm tra kỹ trước khi chuyển sang phần Đọc &amp; Viết.
         </p>
@@ -427,7 +420,7 @@ const ExamIntroPage: React.FC = () => {
           className="flex-1 py-3 rounded-xl font-bold text-xs uppercase bg-sky-600 hover:bg-sky-700 text-white shadow-md shadow-sky-600/25 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-1.5"
         >
           <span>Bắt đầu thi</span>
-          <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+          <ArrowRightIcon className="w-4 h-4 shrink-0" />
         </button>
       </div>
     </div>

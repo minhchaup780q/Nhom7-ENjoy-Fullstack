@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { TrophyIcon, ArrowPathIcon, ClockIcon, UserIcon, CheckBadgeIcon, ChevronDoubleUpIcon } from '@heroicons/react/24/solid';
 import { RankShieldBar } from './RankShieldBar';
 import { LeaderboardItem } from './LeaderboardItem';
 import type { LeaderboardResponse, RankTierType, LeaderboardUser } from '../types';
@@ -73,7 +74,7 @@ export const LeaderboardPage: React.FC = () => {
     return (
       <div className="flex-1 p-8 flex flex-col items-center justify-center max-w-md mx-auto text-center space-y-4 select-none">
         <div className="w-16 h-16 rounded-2xl bg-rose-50 text-rose-500 flex items-center justify-center shadow-inner">
-          <span className="material-symbols-outlined text-[32px]">trophy</span>
+          <TrophyIcon className="w-[32px] h-[32px]" />
         </div>
         <h3 className="text-xl font-display font-extrabold text-slate-800">
           Bảng xếp hạng đang cập nhật
@@ -85,7 +86,7 @@ export const LeaderboardPage: React.FC = () => {
           onClick={fetchLeaderboard}
           className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition-all flex items-center gap-2 cursor-pointer active:scale-95"
         >
-          <span className="material-symbols-outlined text-[18px]">refresh</span>
+          <ArrowPathIcon className="w-[18px] h-[18px]" />
           THỬ LẠI
         </button>
       </div>
@@ -138,7 +139,7 @@ export const LeaderboardPage: React.FC = () => {
               Giải đấu {currentRankName}
             </h1>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-300 text-amber-700 font-bold text-xs shadow-xs">
-              <span className="material-symbols-outlined text-[15px] animate-pulse">timer</span>
+              <ClockIcon className="w-[15px] h-[15px] animate-pulse" />
               Còn {daysRemaining} ngày kết thúc
             </span>
           </div>
@@ -166,7 +167,7 @@ export const LeaderboardPage: React.FC = () => {
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                   />
                 ) : (
-                  <span className="material-symbols-outlined text-[36px] text-slate-300">person</span>
+                  <UserIcon className="w-[36px] h-[36px] text-slate-300" />
                 )}
               </div>
               <div className="text-center px-1 mb-2">
@@ -199,12 +200,7 @@ export const LeaderboardPage: React.FC = () => {
             <div className="flex flex-col items-center order-2 relative z-20 group">
               <div className="absolute -top-12 inset-x-0 w-36 sm:w-44 h-36 sm:h-44 mx-auto bg-amber-400/20 blur-2xl rounded-full pointer-events-none animate-glow" />
               <div className="animate-float z-10 flex flex-col items-center mb-1">
-                <span
-                  className="material-symbols-outlined text-[32px] sm:text-[36px] text-amber-500 drop-shadow-[0_4px_8px_rgba(245,158,11,0.5)]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  emoji_events
-                </span>
+                <TrophyIcon className="w-[32px] h-[32px] sm: text-amber-500 drop-shadow-[0_4px_8px_rgba(245,158,11,0.5)]" />
               </div>
               <div className="w-24 h-24 sm:w-28 sm:h-28 bg-white rounded-3xl border-4 border-amber-400 shadow-xl shadow-amber-400/25 flex items-center justify-center p-2.5 sm:p-3 relative mb-2.5">
                 {top1 ? (
@@ -214,7 +210,7 @@ export const LeaderboardPage: React.FC = () => {
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                   />
                 ) : (
-                  <span className="material-symbols-outlined text-[44px] text-amber-500">person</span>
+                  <UserIcon className="w-[44px] h-[44px] text-amber-500" />
                 )}
                 {/* Badge 1 at bottom center */}
                 <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-b from-amber-400 to-amber-600 text-white font-black text-xs sm:text-sm flex items-center justify-center shadow-md border-2 border-white">
@@ -229,12 +225,7 @@ export const LeaderboardPage: React.FC = () => {
                   >
                     {top1?.username || '---'}
                   </h2>
-                  <span
-                    className="material-symbols-outlined text-amber-500 text-[16px] shrink-0"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    verified
-                  </span>
+                  <CheckBadgeIcon className="w-[16px] h-[16px] text-amber-500  shrink-0" />
                 </div>
                 <div className="flex items-center justify-center gap-1 mt-1">
                   <span className="inline-flex items-center gap-1 bg-amber-500 text-white font-display font-black text-xs sm:text-sm px-3 py-0.5 rounded-full shadow-xs">
@@ -268,7 +259,7 @@ export const LeaderboardPage: React.FC = () => {
                     className="w-full h-full object-contain group-hover:scale-105 transition-transform"
                   />
                 ) : (
-                  <span className="material-symbols-outlined text-[36px] text-amber-600">person</span>
+                  <UserIcon className="w-[36px] h-[36px] text-amber-600" />
                 )}
                 {/* Green online indicator */}
                 <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 rounded-full border-2 border-white" />
@@ -308,7 +299,7 @@ export const LeaderboardPage: React.FC = () => {
         <div className="bg-emerald-50/70 px-6 py-3.5 border-b border-emerald-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-lg bg-emerald-500 text-white flex items-center justify-center shadow-xs">
-              <span className="material-symbols-outlined text-[16px] font-bold">keyboard_double_arrow_up</span>
+              <ChevronDoubleUpIcon className="w-[16px] h-[16px] font-bold" />
             </span>
             <span className="font-display font-black text-emerald-800 text-xs sm:text-sm uppercase tracking-wider">
               VÙNG THĂNG HẠNG GIẢI {nextRankName.toUpperCase()}

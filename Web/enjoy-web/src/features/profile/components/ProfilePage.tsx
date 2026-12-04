@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { PencilIcon, CameraIcon, CheckBadgeIcon, AcademicCapIcon, BuildingLibraryIcon, CalculatorIcon, CpuChipIcon, UserGroupIcon, ShieldCheckIcon, SparklesIcon, TrophyIcon, UserPlusIcon, MagnifyingGlassIcon, EnvelopeIcon, XMarkIcon, UserIcon, CheckCircleIcon, ArrowPathIcon, BookmarkSquareIcon } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { profileApi, type UserProfile } from '../services/profileApi';
 import { FamilyManagementModal } from './FamilyManagementModal';
@@ -163,7 +164,7 @@ export const ProfilePage: React.FC = () => {
                 className="absolute top-4 right-4 px-3 py-1.5 rounded-xl bg-white/95 backdrop-blur text-slate-800 shadow-md flex items-center gap-1.5 hover:bg-white transition-all hover:scale-105 active:scale-95 font-semibold text-xs cursor-pointer"
                 title="Chỉnh sửa thông tin hồ sơ"
               >
-                <span className="material-symbols-outlined text-[18px] text-sky-600">edit</span>
+                <PencilIcon className="w-[18px] h-[18px] text-sky-600" />
                 <span>Chỉnh sửa</span>
               </button>
             </div>
@@ -190,7 +191,7 @@ export const ProfilePage: React.FC = () => {
                     className="absolute bottom-0.5 right-0.5 w-9 h-9 rounded-full bg-gradient-to-tr from-rose-500 to-orange-400 text-white shadow-md shadow-rose-500/30 flex items-center justify-center hover:scale-110 active:scale-95 ring-3 ring-white transition-all cursor-pointer"
                     title="Đổi ảnh đại diện"
                   >
-                    <span className="material-symbols-outlined text-[18px]">photo_camera</span>
+                    <CameraIcon className="w-[18px] h-[18px]" />
                   </button>
                 </div>
               </div>
@@ -203,12 +204,12 @@ export const ProfilePage: React.FC = () => {
                   </h1>
                   {isParent ? (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-400 text-white font-bold text-xs tracking-wider shadow-sm uppercase">
-                      <span className="material-symbols-outlined text-[15px]">verified</span>
+                      <CheckBadgeIcon className="w-[15px] h-[15px]" />
                       Phụ Huynh
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-sky-500 to-indigo-600 text-white font-bold text-xs tracking-wider shadow-sm uppercase">
-                      <span className="material-symbols-outlined text-[15px]">school</span>
+                      <AcademicCapIcon className="w-[15px] h-[15px]" />
                       Học Sinh
                     </span>
                   )}
@@ -228,19 +229,19 @@ export const ProfilePage: React.FC = () => {
                     className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shadow-xs border border-emerald-200/60"
                     title="Lịch sử học tập"
                   >
-                    <span className="material-symbols-outlined text-[19px]">account_balance</span>
+                    <BuildingLibraryIcon className="w-[19px] h-[19px]" />
                   </div>
                   <div
                     className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shadow-xs border border-indigo-200/60"
                     title="Kỹ năng tính toán"
                   >
-                    <span className="material-symbols-outlined text-[19px]">calculate</span>
+                    <CalculatorIcon className="w-[19px] h-[19px]" />
                   </div>
                   <div
                     className="w-8 h-8 rounded-xl bg-rose-100 text-rose-500 flex items-center justify-center shadow-xs border border-rose-200/60"
                     title="Phản xạ ngôn ngữ"
                   >
-                    <span className="material-symbols-outlined text-[19px]">psychology</span>
+                    <CpuChipIcon className="w-[19px] h-[19px]" />
                   </div>
                 </div>
 
@@ -275,7 +276,7 @@ export const ProfilePage: React.FC = () => {
               <div className="flex flex-col md:flex-row items-center justify-between gap-5 relative z-10">
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-500/30 transform hover:scale-105 transition-transform">
-                    <span className="material-symbols-outlined text-[34px]">family_restroom</span>
+                    <UserGroupIcon className="w-[34px] h-[34px]" />
                   </div>
                   <div className="flex flex-col text-left">
                     <div className="inline-flex self-start">
@@ -297,7 +298,7 @@ export const ProfilePage: React.FC = () => {
                   onClick={() => setShowParentModal(true)}
                   className="w-full md:w-auto shrink-0 flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-rose-600 to-orange-500 hover:from-rose-600 hover:to-orange-600 text-white font-bold text-xs uppercase tracking-wider shadow-md shadow-rose-500/30 hover:shadow-lg hover:shadow-rose-500/40 active:scale-95 transition-all cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+                  <ShieldCheckIcon className="w-[20px] h-[20px]" />
                   <span>QUẢN LÝ TRẺ EM</span>
                 </button>
               </div>
@@ -316,12 +317,7 @@ export const ProfilePage: React.FC = () => {
               {/* Stat 1: Ngày streak */}
               <div className="bg-gradient-to-br from-orange-50 to-amber-50 border border-orange-200/70 rounded-2xl p-5 shadow-xs flex items-center gap-4 hover:shadow-md hover:scale-[1.01] transition-all group">
                 <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-400 text-white flex items-center justify-center shrink-0 shadow-md shadow-orange-500/25 group-hover:scale-110 transition-transform">
-                  <span
-                    className="material-symbols-outlined text-[30px]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    local_fire_department
-                  </span>
+                  <SparklesIcon className="w-[30px] h-[30px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="font-display text-2xl font-black text-orange-600 leading-tight">
@@ -336,12 +332,7 @@ export const ProfilePage: React.FC = () => {
               {/* Stat 2: Tổng điểm KN */}
               <div className="bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-200/70 rounded-2xl p-5 shadow-xs flex items-center gap-4 hover:shadow-md hover:scale-[1.01] transition-all group">
                 <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-amber-400/25 group-hover:scale-110 transition-transform">
-                  <span
-                    className="material-symbols-outlined text-[30px]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    bolt
-                  </span>
+                  <SparklesIcon className="w-[30px] h-[30px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="font-display text-2xl font-black text-amber-600 leading-tight">
@@ -357,12 +348,7 @@ export const ProfilePage: React.FC = () => {
               <div className="bg-gradient-to-br from-indigo-50 to-sky-50 border border-indigo-200/70 rounded-2xl p-5 shadow-xs flex items-center justify-between gap-3 hover:shadow-md hover:scale-[1.01] transition-all group">
                 <div className="flex items-center gap-4 min-w-0">
                   <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-indigo-500 to-sky-500 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-500/25 group-hover:scale-110 transition-transform">
-                    <span
-                      className="material-symbols-outlined text-[30px]"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      shield
-                    </span>
+                    <ShieldCheckIcon className="w-[30px] h-[30px]" />
                   </div>
                   <div className="flex flex-col min-w-0">
                     <span className="font-display text-2xl font-black text-indigo-700 leading-tight">
@@ -381,12 +367,7 @@ export const ProfilePage: React.FC = () => {
               {/* Stat 4: Số lần đạt top 3 */}
               <div className="bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200/70 rounded-2xl p-5 shadow-xs flex items-center gap-4 hover:shadow-md hover:scale-[1.01] transition-all group">
                 <div className="w-13 h-13 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-400 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-500/25 group-hover:scale-110 transition-transform">
-                  <span
-                    className="material-symbols-outlined text-[30px]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    military_tech
-                  </span>
+                  <TrophyIcon className="w-[30px] h-[30px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="font-display text-2xl font-black text-emerald-700 leading-tight">
@@ -459,7 +440,7 @@ export const ProfilePage: React.FC = () => {
           {/* Add Friends Widget */}
           <div className="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs flex flex-col gap-4 text-left">
             <h3 className="font-display text-base font-extrabold text-slate-900 px-1 flex items-center gap-2">
-              <span className="material-symbols-outlined text-sky-500 text-[20px]">group_add</span>
+              <UserPlusIcon className="w-[20px] h-[20px] text-sky-500" />
               Thêm bạn bè
             </h3>
 
@@ -469,13 +450,11 @@ export const ProfilePage: React.FC = () => {
             >
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                  <span className="material-symbols-outlined text-[22px]">search</span>
+                  <MagnifyingGlassIcon className="w-[22px] h-[22px]" />
                 </div>
                 <span className="font-bold text-sm text-slate-800">Tìm bạn bè</span>
               </div>
-              <span className="material-symbols-outlined text-sky-400 group-hover:text-sky-600 group-hover:translate-x-0.5 transition-all">
-                chevron_right
-              </span>
+              <SparklesIcon className="w-5 h-5 text-sky-400 group-hover:text-sky-600 group-hover:translate-x-0.5 transition-all" />
             </button>
 
             <button
@@ -484,13 +463,11 @@ export const ProfilePage: React.FC = () => {
             >
               <div className="flex items-center gap-3.5">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-400 to-orange-500 text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                  <span className="material-symbols-outlined text-[22px]">mail</span>
+                  <EnvelopeIcon className="w-[22px] h-[22px]" />
                 </div>
                 <span className="font-bold text-sm text-slate-800">Mời bạn bè</span>
               </div>
-              <span className="material-symbols-outlined text-amber-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all">
-                chevron_right
-              </span>
+              <SparklesIcon className="w-5 h-5 text-amber-400 group-hover:text-amber-600 group-hover:translate-x-0.5 transition-all" />
             </button>
           </div>
         </aside>
@@ -505,12 +482,12 @@ export const ProfilePage: React.FC = () => {
               onClick={() => setShowEditModal(false)}
               className="absolute top-4 right-4 p-2 rounded-xl text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[22px]">close</span>
+              <XMarkIcon className="w-[22px] h-[22px]" />
             </button>
 
             <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
               <div className="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[24px]">manage_accounts</span>
+                <UserIcon className="w-[24px] h-[24px]" />
               </div>
               <div>
                 <h3 className="text-lg font-display font-extrabold text-slate-900 uppercase">
@@ -530,7 +507,7 @@ export const ProfilePage: React.FC = () => {
 
             {saveSuccess && (
               <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs font-bold text-emerald-700 flex items-center gap-2">
-                <span className="material-symbols-outlined text-[18px]">check_circle</span>
+                <CheckCircleIcon className="w-[18px] h-[18px]" />
                 Cập nhật thông tin thành công!
               </div>
             )}
@@ -550,9 +527,7 @@ export const ProfilePage: React.FC = () => {
                     className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-900 focus:border-sky-500 focus:bg-white outline-none transition-all"
                     required
                   />
-                  <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-3.5">
-                    person
-                  </span>
+                  <UserIcon className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
@@ -568,9 +543,7 @@ export const ProfilePage: React.FC = () => {
                     onChange={(e) => setBirthday(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold text-slate-900 focus:border-sky-500 focus:bg-white outline-none transition-all"
                   />
-                  <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-3.5">
-                    calendar_today
-                  </span>
+                  <SparklesIcon className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
@@ -586,9 +559,7 @@ export const ProfilePage: React.FC = () => {
                     disabled
                     className="w-full pl-10 pr-4 py-3 bg-slate-100 border border-slate-200 rounded-2xl text-sm font-medium text-slate-500 cursor-not-allowed outline-none"
                   />
-                  <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-3.5">
-                    mail
-                  </span>
+                  <EnvelopeIcon className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
@@ -604,9 +575,7 @@ export const ProfilePage: React.FC = () => {
                     disabled
                     className="w-full pl-10 pr-4 py-3 bg-slate-100 border border-slate-200 rounded-2xl text-sm font-bold text-slate-500 cursor-not-allowed outline-none"
                   />
-                  <span className="material-symbols-outlined text-[18px] text-slate-400 absolute left-3.5 top-3.5">
-                    verified_user
-                  </span>
+                  <SparklesIcon className="w-[18px] h-[18px] text-slate-400 absolute left-3.5 top-3.5" />
                 </div>
               </div>
 
@@ -626,14 +595,12 @@ export const ProfilePage: React.FC = () => {
                 >
                   {saving ? (
                     <>
-                      <span className="material-symbols-outlined text-[18px] animate-spin">
-                        progress_activity
-                      </span>
+                      <ArrowPathIcon className="w-[18px] h-[18px] animate-spin" />
                       <span>ĐANG LƯU...</span>
                     </>
                   ) : (
                     <>
-                      <span className="material-symbols-outlined text-[18px]">save</span>
+                      <BookmarkSquareIcon className="w-[18px] h-[18px]" />
                       <span>LƯU THAY ĐỔI</span>
                     </>
                   )}
@@ -657,7 +624,7 @@ export const ProfilePage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid grid-cols-4 gap-3">
+            <div className="responsive-grid-4 grid grid-cols-4 gap-3">
               {AVATAR_PRESETS.map((preset, idx) => (
                 <button
                   key={idx}
