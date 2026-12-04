@@ -98,4 +98,17 @@ export const parentApi = {
       ],
     };
   },
+
+  sendWeeklyReportEmail: (payload: {
+    recipientEmail: string;
+    parentName: string;
+    childName: string;
+    currentStreak: number;
+    weeklyMinutes: number;
+    completedSessions: number;
+    weakTopics: string;
+    latestExamSummary: string;
+    aiAdvice: string;
+  }): Promise<{ message: string }> =>
+    apiClient.post<{ message: string }>('/api/auth/parent/weekly-report', payload),
 };

@@ -29,6 +29,12 @@ public class AuthenController {
         return ResponseEntity.ok().build();
     }
 
+    @PostMapping("/parent/weekly-report")
+    public ResponseEntity<Map<String, String>> sendWeeklyParentReport(@RequestBody WeeklyParentReportRequest request) {
+        emailService.sendWeeklyParentReport(request);
+        return ResponseEntity.ok(Map.of("message", "Đã gửi báo cáo tuần về email phụ huynh thành công!"));
+    }
+
     @GetMapping("/internal/active-stats")
     public ResponseEntity<ActiveStatsResponse> getActiveStats() {
         return ResponseEntity.ok(activeUserService.getActiveStats());

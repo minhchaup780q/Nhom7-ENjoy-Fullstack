@@ -15,6 +15,8 @@ import {
   BookOpenIcon,
   LightBulbIcon,
   ArrowPathIcon,
+  EnvelopeIcon,
+  AdjustmentsHorizontalIcon,
 } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { familyApi, type FamilyMember } from '../../profile/services/familyApi';
@@ -47,6 +49,14 @@ export const ParentDashboardPage: React.FC = () => {
   const [aiInsight, setAiInsight] = useState<ParentWeeklyInsight | null>(null);
   const [loadingInsight, setLoadingInsight] = useState(false);
 
+  // Cài đặt mục tiêu & Báo cáo email
+  const [editListeningShields, setEditListeningShields] = useState(4);
+  const [editReadingShields, setEditReadingShields] = useState(4);
+  const [savingTarget, setSavingTarget] = useState(false);
+  const [targetSavedMsg, setTargetSavedMsg] = useState<string | null>(null);
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailReportMsg, setEmailReportMsg] = useState<string | null>(null);
+
   const loadChildren = async () => {
     setLoadingChildren(true);
     try {
@@ -76,9 +86,17 @@ export const ParentDashboardPage: React.FC = () => {
     if (!selectedChildId) return;
     setLoadingSummary(true);
     setAiInsight(null);
+    setTargetSavedMsg(null);
+    setEmailReportMsg(null);
     parentApi
       .getChildSummary(selectedChildId)
-      .then(setSummary)
+      .then((data) => {
+        setSummary(data);
+        if (data.examTarget) {
+          setEditListeningShields(data.examTarget.listeningShields ?? 4);
+          setEditReadingShields(data.examTarget.readingShields ?? 4);
+        }
+      })
       .catch(() => setSummary(null))
       .finally(() => setLoadingSummary(false));
   }, [selectedChildId]);
@@ -106,6 +124,56 @@ export const ParentDashboardPage: React.FC = () => {
       setAiInsight(insight);
     } finally {
       setLoadingInsight(false);
+    }
+  };
+
+  const handleSaveTarget = async () => {
+    if (!selectedChildId) return;
+    setSavingTarget(true);
+    setTargetSavedMsg(null);
+    try {
+      const updated = await parentApi.updateChildTarget(
+        selectedChildId,
+        editListeningShields,
+        editReadingShields
+      );
+      setSummary((prev) => (prev ? { ...prev, examTarget: updated } : prev));
+      setTargetSavedMsg('Đã cập nhật mục tiêu cho bé!');
+    } catch {
+      setTargetSavedMsg('Không thể lưu mục tiêu lúc này.');
+    } finally {
+      setSavingTarget(false);
+    }
+  };
+
+  const handleSendWeeklyEmail = async () => {
+    if (!summary || !selectedChild || !user?.email) {
+      setEmailReportMsg('Tài khoản phụ huynh chưa có email để gửi báo cáo.');
+      return;
+    }
+    setSendingEmail(true);
+    setEmailReportMsg(null);
+    try {
+      const res = await parentApi.sendWeeklyReportEmail({
+        recipientEmail: user.email,
+        parentName: user.username || 'Phụ huynh',
+        childName: selectedChild.studentName || 'Bé',
+        currentStreak: summary.currentStreak,
+        weeklyMinutes: Math.round((summary.weeklyStudySeconds || 0) / 60),
+        completedSessions: summary.completedSessionsCount,
+        weakTopics: weakTopics.map((t) => `${t.topicName} (${t.weakCount})`).join(', '),
+        latestExamSummary: latestExam
+          ? `${latestExam.examTitle} (Nghe ${latestExam.listeningScore}/20, Đọc ${latestExam.readingScore}/25)`
+          : '',
+        aiAdvice: aiInsight
+          ? `${aiInsight.improvements} ${aiInsight.homeActivities.join(' ')}`
+          : '',
+      });
+      setEmailReportMsg(res?.message || `Đã gửi báo cáo về ${user.email}`);
+    } catch {
+      setEmailReportMsg('Không thể gửi email báo cáo lúc này (kiểm tra auth-service).');
+    } finally {
+      setSendingEmail(false);
     }
   };
 
@@ -341,6 +409,53 @@ export const ParentDashboardPage: React.FC = () => {
                         Bé chưa làm bài thi thử Cambridge Pre-A1 nào.
                       </div>
                     )}
+
+                    {/* Điều chỉnh mục tiêu của con */}
+                    <div className="pt-3 border-t border-slate-100 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                          <AdjustmentsHorizontalIcon className="w-4 h-4 text-sky-600" />
+                          <span>Điều chỉnh mục tiêu khiên của con</span>
+                        </span>
+                        {targetSavedMsg && (
+                          <span className="text-[11px] font-bold text-emerald-600">{targetSavedMsg}</span>
+                        )}
+                      </div>
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                        <label className="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
+                          <span>Listening:</span>
+                          <select
+                            value={editListeningShields}
+                            onChange={(e) => setEditListeningShields(Number(e.target.value))}
+                            className="bg-transparent font-bold text-sky-700 outline-none cursor-pointer"
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>{n} khiên</option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className="flex-1 flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700">
+                          <span>Reading:</span>
+                          <select
+                            value={editReadingShields}
+                            onChange={(e) => setEditReadingShields(Number(e.target.value))}
+                            className="bg-transparent font-bold text-indigo-700 outline-none cursor-pointer"
+                          >
+                            {[1, 2, 3, 4, 5].map((n) => (
+                              <option key={n} value={n}>{n} khiên</option>
+                            ))}
+                          </select>
+                        </label>
+                        <button
+                          type="button"
+                          onClick={handleSaveTarget}
+                          disabled={savingTarget}
+                          className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white text-xs font-bold cursor-pointer shrink-0"
+                        >
+                          {savingTarget ? 'Đang lưu...' : 'Lưu mục tiêu'}
+                        </button>
+                      </div>
+                    </div>
                   </div>
 
                   {/* Cột phải: Cảnh báo điểm yếu & từ vựng hay sai */}
@@ -422,16 +537,32 @@ export const ParentDashboardPage: React.FC = () => {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={handleGenerateInsight}
-                      disabled={loadingInsight}
-                      className="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-display font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <ArrowPathIcon className={`w-4 h-4 ${loadingInsight ? 'animate-spin' : ''}`} />
-                      <span>{aiInsight ? 'Cập nhật nhận xét' : 'Tạo nhận xét AI'}</span>
-                    </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleGenerateInsight}
+                        disabled={loadingInsight}
+                        className="flex-1 sm:flex-none shrink-0 px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-display font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <ArrowPathIcon className={`w-4 h-4 ${loadingInsight ? 'animate-spin' : ''}`} />
+                        <span>{aiInsight ? 'Cập nhật nhận xét' : 'Tạo nhận xét AI'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleSendWeeklyEmail}
+                        disabled={sendingEmail}
+                        className="flex-1 sm:flex-none shrink-0 px-4 py-2.5 rounded-2xl bg-white hover:bg-sky-50 disabled:opacity-60 text-sky-700 border border-sky-200 font-display font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                      >
+                        <EnvelopeIcon className="w-4 h-4" />
+                        <span>{sendingEmail ? 'Đang gửi...' : 'Gửi báo cáo Email'}</span>
+                      </button>
+                    </div>
                   </div>
+                  {emailReportMsg && (
+                    <div className="px-4 py-2.5 rounded-xl bg-white border border-sky-200 text-xs font-semibold text-sky-800">
+                      {emailReportMsg}
+                    </div>
+                  )}
 
                   {aiInsight ? (
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">

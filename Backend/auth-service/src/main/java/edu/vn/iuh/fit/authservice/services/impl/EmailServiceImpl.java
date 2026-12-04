@@ -1,6 +1,7 @@
 package edu.vn.iuh.fit.authservice.services.impl;
 
 import edu.vn.iuh.fit.authservice.dto.request.EmailDetails;
+import edu.vn.iuh.fit.authservice.dto.request.WeeklyParentReportRequest;
 import edu.vn.iuh.fit.authservice.services.EmailService;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
@@ -201,6 +202,56 @@ public class EmailServiceImpl implements EmailService {
             System.err.println("❌ [auth-service] Lỗi khi gửi email lời mời: " + e.getMessage());
             e.printStackTrace();
             throw new RuntimeException("Lỗi gửi email: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public void sendWeeklyParentReport(WeeklyParentReportRequest request) {
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+
+            helper.setFrom(sender, "ENjoy - Báo Cáo Học Tập");
+            helper.setTo(request.getRecipientEmail());
+            helper.setSubject("Báo cáo học tập tuần của " + (request.getChildName() != null ? request.getChildName() : "bé") + " - ENjoy");
+
+            String parentName = request.getParentName() != null ? request.getParentName() : "Phụ huynh";
+            String childName = request.getChildName() != null ? request.getChildName() : "Bé";
+            int streak = request.getCurrentStreak() != null ? request.getCurrentStreak() : 0;
+            long mins = request.getWeeklyMinutes() != null ? request.getWeeklyMinutes() : 0L;
+            long sessions = request.getCompletedSessions() != null ? request.getCompletedSessions() : 0L;
+            String weakTopics = (request.getWeakTopics() != null && !request.getWeakTopics().isBlank())
+                    ? request.getWeakTopics() : "Không có chủ đề yếu";
+            String exam = (request.getLatestExamSummary() != null && !request.getLatestExamSummary().isBlank())
+                    ? request.getLatestExamSummary() : "Chưa có bài thi gần đây";
+            String advice = (request.getAiAdvice() != null && !request.getAiAdvice().isBlank())
+                    ? request.getAiAdvice() : "Hãy khuyến khích bé duy trì thói quen học 10–15 phút mỗi ngày.";
+
+            String html = String.format("""
+                <html><body style="font-family: Arial, sans-serif; background:#f8fafc; padding:24px; color:#1e293b;">
+                  <div style="max-width:600px; margin:0 auto; background:#ffffff; border-radius:16px; padding:24px; border:1px solid #e2e8f0;">
+                    <h2 style="color:#0284c7; margin-top:0;">Báo cáo học tập tuần - ENjoy</h2>
+                    <p>Xin chào <strong>%s</strong>,</p>
+                    <p>Dưới đây là tổng hợp kết quả học tập 7 ngày qua của <strong>%s</strong>:</p>
+                    <ul style="line-height:1.8;">
+                      <li><strong>Chuỗi ngày Streak:</strong> %d ngày</li>
+                      <li><strong>Thời gian học 7 ngày qua:</strong> %d phút</li>
+                      <li><strong>Số vòng học đã hoàn thành:</strong> %d vòng</li>
+                      <li><strong>Chủ đề cần ôn thêm:</strong> %s</li>
+                      <li><strong>Bài thi gần nhất:</strong> %s</li>
+                    </ul>
+                    <div style="background:#f0f9ff; border-left:4px solid #0284c7; padding:12px 16px; border-radius:8px; margin-top:16px;">
+                      <strong>Gợi ý đồng hành cùng con:</strong>
+                      <p style="margin:6px 0 0 0;">%s</p>
+                    </div>
+                  </div>
+                </body></html>
+                """, parentName, childName, streak, mins, sessions, weakTopics, exam, advice);
+
+            helper.setText(html, true);
+            mailSender.send(mimeMessage);
+        } catch (Exception e) {
+            throw new RuntimeException("Không thể gửi email báo cáo tuần: " + e.getMessage());
         }
     }
 }
