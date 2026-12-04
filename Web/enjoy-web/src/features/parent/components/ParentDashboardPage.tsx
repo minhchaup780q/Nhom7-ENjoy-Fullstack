@@ -13,11 +13,17 @@ import {
   ArrowRightIcon,
   UserPlusIcon,
   BookOpenIcon,
+  LightBulbIcon,
+  ArrowPathIcon,
 } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { familyApi, type FamilyMember } from '../../profile/services/familyApi';
 import { FamilyManagementModal } from '../../profile/components/FamilyManagementModal';
-import { parentApi, type ParentChildSummary } from '../services/parentApi';
+import {
+  parentApi,
+  type ParentChildSummary,
+  type ParentWeeklyInsight,
+} from '../services/parentApi';
 
 const formatDuration = (seconds: number): string => {
   if (!seconds || seconds <= 0) return '0 phút';
@@ -38,6 +44,8 @@ export const ParentDashboardPage: React.FC = () => {
   const [loadingChildren, setLoadingChildren] = useState(true);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
+  const [aiInsight, setAiInsight] = useState<ParentWeeklyInsight | null>(null);
+  const [loadingInsight, setLoadingInsight] = useState(false);
 
   const loadChildren = async () => {
     setLoadingChildren(true);
@@ -67,6 +75,7 @@ export const ParentDashboardPage: React.FC = () => {
   useEffect(() => {
     if (!selectedChildId) return;
     setLoadingSummary(true);
+    setAiInsight(null);
     parentApi
       .getChildSummary(selectedChildId)
       .then(setSummary)
@@ -78,6 +87,27 @@ export const ParentDashboardPage: React.FC = () => {
   const recentExams = summary?.vocabStats?.examHistories || [];
   const latestExam = recentExams.length > 0 ? recentExams[recentExams.length - 1] : null;
   const weakTopics = (summary?.vocabStats?.topics || []).filter((t) => t.weakCount > 0);
+
+  const handleGenerateInsight = async () => {
+    if (!summary || !selectedChild) return;
+    setLoadingInsight(true);
+    try {
+      const insight = await parentApi.getAiWeeklyInsight({
+        childName: selectedChild.studentName || 'Bé',
+        currentStreak: summary.currentStreak,
+        weeklyStudyMinutes: Math.round((summary.weeklyStudySeconds || 0) / 60),
+        completedSessionsCount: summary.completedSessionsCount,
+        weakTopics: weakTopics.map((t) => t.topicName),
+        weakWords: (summary.weakWords || []).map((w) => w.word),
+        latestExamSummary: latestExam
+          ? `${latestExam.examTitle} (Nghe ${latestExam.listeningScore}/20, Đọc ${latestExam.readingScore}/25)`
+          : '',
+      });
+      setAiInsight(insight);
+    } finally {
+      setLoadingInsight(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#f8fafc] pb-16">
@@ -373,6 +403,75 @@ export const ParentDashboardPage: React.FC = () => {
                       </div>
                     )}
                   </div>
+                </div>
+
+                {/* Nhận xét & Gợi ý đồng hành từ AI */}
+                <div className="bg-gradient-to-br from-sky-50 via-white to-indigo-50/70 rounded-3xl border border-sky-200/90 p-6 shadow-xs space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-2xl bg-sky-600 text-white flex items-center justify-center shrink-0 shadow-xs">
+                        <SparklesIcon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h2 className="text-lg font-display font-bold text-slate-900">
+                          Nhận xét tuần &amp; Gợi ý đồng hành cùng con
+                        </h2>
+                        <p className="text-xs text-slate-500">
+                          AI tổng hợp từ dữ liệu học, điểm thi và từ vựng yếu của {selectedChild?.studentName}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={handleGenerateInsight}
+                      disabled={loadingInsight}
+                      className="w-full sm:w-auto shrink-0 px-4 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-display font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <ArrowPathIcon className={`w-4 h-4 ${loadingInsight ? 'animate-spin' : ''}`} />
+                      <span>{aiInsight ? 'Cập nhật nhận xét' : 'Tạo nhận xét AI'}</span>
+                    </button>
+                  </div>
+
+                  {aiInsight ? (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                      <div className="bg-white rounded-2xl border border-emerald-200/80 p-4 space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700 uppercase">
+                          <CheckCircleIcon className="w-4 h-4" />
+                          Điểm làm tốt
+                        </span>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                          {aiInsight.strengths}
+                        </p>
+                      </div>
+
+                      <div className="bg-white rounded-2xl border border-amber-200/80 p-4 space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-700 uppercase">
+                          <ExclamationTriangleIcon className="w-4 h-4" />
+                          Cần chú ý thêm
+                        </span>
+                        <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                          {aiInsight.improvements}
+                        </p>
+                      </div>
+
+                      <div className="bg-white rounded-2xl border border-sky-200/80 p-4 space-y-1.5">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-sky-700 uppercase">
+                          <LightBulbIcon className="w-4 h-4" />
+                          Gợi ý tại nhà
+                        </span>
+                        <ul className="space-y-1 text-xs sm:text-sm text-slate-700 list-disc pl-4">
+                          {aiInsight.homeActivities.map((act, i) => (
+                            <li key={i}>{act}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="text-xs sm:text-sm text-slate-500">
+                      Nhấn <strong>"Tạo nhận xét AI"</strong> để xem tóm tắt tuần và gợi ý bài tập 5–10 phút ba mẹ có thể cùng bé luyện tập.
+                    </p>
+                  )}
                 </div>
               </>
             )}
