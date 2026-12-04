@@ -55,15 +55,17 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
 
   const parentMenuItems: MenuItem[] = [
     { id: 'parent-dashboard', label: 'Góc Phụ Huynh', path: '/parent/dashboard', OutlineIcon: UserGroupOutline, SolidIcon: UserGroupSolid },
-    { id: 'stats', label: 'Báo cáo của con', path: '/stats', OutlineIcon: ChartBarOutline, SolidIcon: ChartBarSolid },
-    { id: 'leaderboard', label: 'Bảng xếp hạng', path: '/leaderboard', OutlineIcon: TrophyOutline, SolidIcon: TrophySolid },
-    { id: 'profile', label: 'Hồ sơ & Gia đình', path: '/profile', OutlineIcon: UserOutline, SolidIcon: UserSolid },
+    { id: 'parent-stats', label: 'Báo cáo của con', path: '/parent/stats', OutlineIcon: ChartBarOutline, SolidIcon: ChartBarSolid },
   ];
 
-  const menuItems = isParent ? parentMenuItems : studentMenuItems;
-
   const bottomNavItems = isParent
-    ? parentMenuItems
+    ? [
+        studentMenuItems[0], // Học
+        studentMenuItems[4], // Luyện tập
+        studentMenuItems[5], // Đề thi
+        parentMenuItems[0],  // Góc Phụ Huynh
+        studentMenuItems[7], // Hồ sơ
+      ]
     : studentMenuItems.filter((item) =>
         ['learn', 'explore', 'practice', 'exam', 'profile'].includes(item.id)
       );
@@ -103,7 +105,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
 
         {/* Menu items */}
         <nav className="flex-1 space-y-1">
-          {menuItems.map((item) => (
+          {studentMenuItems.map((item) => (
             <NavLink
               key={item.id}
               to={item.path}
@@ -129,6 +131,42 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
               }}
             </NavLink>
           ))}
+
+          {/* Khu riêng cho Phụ Huynh */}
+          {isParent && (
+            <div className="pt-3 mt-3 border-t border-slate-200/80 space-y-1">
+              <div className="px-4 py-1 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-600">
+                <UserGroupSolid className="w-3.5 h-3.5" />
+                <span>Khu Phụ Huynh</span>
+              </div>
+              {parentMenuItems.map((item) => (
+                <NavLink
+                  key={item.id}
+                  to={item.path}
+                  onClick={onClose}
+                  className={({ isActive }) =>
+                    `nav-menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-display font-bold text-sm tracking-tight ${
+                      isActive ? 'is-active' : 'text-slate-600'
+                    }`
+                  }
+                >
+                  {({ isActive }) => {
+                    const Icon = isActive ? item.SolidIcon : item.OutlineIcon;
+                    return (
+                      <>
+                        <Icon
+                          className={`nav-menu-icon w-[22px] h-[22px] shrink-0 ${
+                            isActive ? 'text-sky-600' : 'text-slate-400'
+                          }`}
+                        />
+                        <span>{item.label}</span>
+                      </>
+                    );
+                  }}
+                </NavLink>
+              ))}
+            </div>
+          )}
         </nav>
 
         {/* Footer copyright */}

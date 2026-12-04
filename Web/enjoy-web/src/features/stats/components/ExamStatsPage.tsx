@@ -406,12 +406,17 @@ export const calculateConsistencyStats = (
 // ──────────────────────────────────────────────
 // Main Component
 // ──────────────────────────────────────────────
-export const ExamStatsPage: React.FC = () => {
+interface ExamStatsPageProps {
+  parentMode?: boolean;
+}
+
+export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false }) => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const isParent = user?.role === 'ROLE_PARENT';
   const childIdParam = searchParams.get('childId');
+  // Chỉ vào chế độ xem báo cáo của con khi đi từ Khu Phụ Huynh (/parent/stats) hoặc có ?childId=
+  const isParent = user?.role === 'ROLE_PARENT' && (parentMode || Boolean(childIdParam));
 
   const [linkedChildren, setLinkedChildren] = useState<FamilyMember[]>([]);
   const [loadingChildren, setLoadingChildren] = useState<boolean>(isParent);

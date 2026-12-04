@@ -83,6 +83,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/leaderboard" element={<LeaderboardPage />} />
         <Route path="/stats" element={<ExamStatsPage />} />
         <Route path="/parent/dashboard" element={<ParentDashboardPage />} />
+        <Route path="/parent/stats" element={<ExamStatsPage parentMode />} />
         <Route path="/practice/personalization" element={<PersonalizedPracticePage />} />
         <Route path="/practice/supplementary" element={<PersonalizedPracticePage />} />
         <Route path="/pronunciation" element={<PronunciationGuidePage />} />
@@ -109,8 +110,6 @@ export const AppRoutes: React.FC = () => {
               isAuthenticated
                 ? isAdminRole(user?.role)
                   ? '/admin/dashboard'
-                  : user?.role === 'ROLE_PARENT'
-                  ? '/parent/dashboard'
                   : '/learn'
                 : '/login'
             }
@@ -126,8 +125,6 @@ export const AppRoutes: React.FC = () => {
               isAuthenticated
                 ? isAdminRole(user?.role)
                   ? '/admin/dashboard'
-                  : user?.role === 'ROLE_PARENT'
-                  ? '/parent/dashboard'
                   : '/learn'
                 : '/login'
             }

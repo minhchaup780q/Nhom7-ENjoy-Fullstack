@@ -371,7 +371,7 @@ export const ParentDashboardPage: React.FC = () => {
                       </div>
                       <button
                         type="button"
-                        onClick={() => navigate(`/stats?childId=${selectedChildId}`)}
+                        onClick={() => navigate(`/parent/stats?childId=${selectedChildId}`)}
                         className="text-xs font-bold text-sky-600 hover:text-sky-700 inline-flex items-center gap-1 cursor-pointer"
                       >
                         <span>Xem chi tiết</span>
@@ -496,7 +496,7 @@ export const ParentDashboardPage: React.FC = () => {
                       </div>
                       <button
                         type="button"
-                        onClick={() => navigate(`/stats?childId=${selectedChildId}`)}
+                        onClick={() => navigate(`/parent/stats?childId=${selectedChildId}`)}
                         className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-sky-600 cursor-pointer"
                       >
                         <ChartBarIcon className="w-4 h-4" />
