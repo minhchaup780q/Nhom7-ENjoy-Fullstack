@@ -1,7 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useExamStore } from '../store/useExamStore';
-import { ShieldCheckIcon, ArrowPathIcon, BookmarkIcon, SparklesIcon } from '@heroicons/react/24/solid';
+import { ShieldCheckIcon, ArrowPathIcon, BookmarkIcon, SparklesIcon, TrophyIcon, HandThumbUpIcon, FireIcon, LightBulbIcon, LockClosedIcon } from '@heroicons/react/24/solid';
 import { SpeakerWaveIcon, BookOpenIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
 
 const Shield: React.FC<{ filled: boolean }> = ({ filled }) => (
@@ -24,10 +24,10 @@ export const ExamResultPage: React.FC = () => {
   const pct = Math.round((result.totalCorrect / result.totalQuestions) * 100);
 
   const getEmoji = () => {
-    if (pct >= 90) return '🏆';
-    if (pct >= 70) return '🎉';
-    if (pct >= 50) return '👍';
-    return '💪';
+    if (pct >= 90) return <TrophyIcon className="w-12 h-12 text-amber-500 mx-auto" />;
+    if (pct >= 70) return <SparklesIcon className="w-12 h-12 text-sky-500 mx-auto" />;
+    if (pct >= 50) return <HandThumbUpIcon className="w-12 h-12 text-emerald-500 mx-auto" />;
+    return <FireIcon className="w-12 h-12 text-orange-500 mx-auto" />;
   };
 
   const getMessage = () => {
@@ -149,8 +149,9 @@ export const ExamResultPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <p className="text-xs text-amber-600 mt-3 pl-1">
-            💡 Xem chi tiết tiến trình ôn tập tại trang <strong>Thống kê</strong>.
+          <p className="text-xs text-amber-600 mt-3 pl-1 flex items-center gap-1.5">
+            <LightBulbIcon className="w-4 h-4 text-amber-500 shrink-0" />
+            <span>Xem chi tiết tiến trình ôn tập tại trang <strong>Thống kê</strong>.</span>
           </p>
         </div>
       )}
@@ -160,7 +161,7 @@ export const ExamResultPage: React.FC = () => {
         {hasWrongVocab ? (
           <>
             <div className="p-3 bg-amber-100/70 border border-amber-300 rounded-2xl flex items-center gap-2.5 text-xs text-amber-900 font-semibold">
-              <span className="material-symbols-outlined text-[20px] text-amber-600 shrink-0">lock_clock</span>
+              <LockClosedIcon className="w-5 h-5 text-amber-600 shrink-0" />
               <span>
                 Cần hoàn thành bài luyện tập cá nhân hoá để mở khóa các bài thi và tránh làm loãng biểu đồ.
               </span>

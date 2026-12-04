@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { AcademicCapIcon, ArrowRightOnRectangleIcon, ExclamationCircleIcon, CheckCircleIcon, UserIcon, EnvelopeIcon, LockClosedIcon, SparklesIcon, ArrowPathIcon, ArrowRightIcon, ClockIcon, CheckBadgeIcon, ArrowLeftIcon, EyeSlashIcon, EyeIcon, UserPlusIcon } from '@heroicons/react/24/solid';
 import { useNavigate, Link } from 'react-router-dom';
 import { authApi } from '../api/authApi';
 import { ApiError } from '../../../services/apiClient';
@@ -144,7 +145,7 @@ export const RegisterPage: React.FC = () => {
       <header className="w-full max-w-5xl flex justify-between items-center py-2 relative z-10">
         <Link to="/" className="flex items-center gap-2.5 group">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-500/20 group-hover:scale-105 transition-transform">
-            <span className="material-symbols-outlined text-[24px]">school</span>
+            <AcademicCapIcon className="w-[24px] h-[24px]" />
           </div>
           <div>
             <span className="font-display font-black text-2xl text-slate-900 leading-none tracking-tight block">
@@ -160,7 +161,7 @@ export const RegisterPage: React.FC = () => {
           to="/login"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-white/90 hover:bg-white border border-sky-200/80 hover:border-sky-300 text-sky-700 font-bold text-xs uppercase tracking-wider shadow-xs hover:shadow-sm active:scale-95 transition-all"
         >
-          <span className="material-symbols-outlined text-[18px]">login</span>
+          <ArrowRightOnRectangleIcon className="w-[18px] h-[18px]" />
           <span>ĐĂNG NHẬP</span>
         </Link>
       </header>
@@ -169,9 +170,7 @@ export const RegisterPage: React.FC = () => {
       <main className="w-full max-w-md my-auto relative z-10 bg-white/95 backdrop-blur-xl rounded-3xl p-7 sm:p-9 border border-slate-200/80 shadow-xl shadow-sky-950/5 flex flex-col items-center">
         {/* Card Header Icon & Title */}
         <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-sky-600 to-sky-400 text-white flex items-center justify-center shadow-md shadow-sky-500/25 mb-4">
-          <span className="material-symbols-outlined text-[28px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            {step === 'REGISTER' ? 'person_add' : 'mark_email_read'}
-          </span>
+          {step === 'REGISTER' ? <UserPlusIcon className="w-[28px] h-[28px]" /> : <EnvelopeIcon className="w-[28px] h-[28px]" />}
         </div>
 
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-display text-center">
@@ -186,14 +185,14 @@ export const RegisterPage: React.FC = () => {
         {/* Feedback Alerts */}
         {errorMsg && (
           <div className="w-full mt-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-shake">
-            <span className="material-symbols-outlined text-[20px] text-rose-500 shrink-0">error</span>
+            <ExclamationCircleIcon className="w-[20px] h-[20px] text-rose-500 shrink-0" />
             <span className="flex-1">{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
           <div className="w-full mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs sm:text-sm font-semibold flex items-center gap-2.5">
-            <span className="material-symbols-outlined text-[20px] text-emerald-500 shrink-0">check_circle</span>
+            <CheckCircleIcon className="w-[20px] h-[20px] text-emerald-500 shrink-0" />
             <span className="flex-1">{successMsg}</span>
           </div>
         )}
@@ -207,9 +206,7 @@ export const RegisterPage: React.FC = () => {
                 Tên hiển thị *
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
-                  person
-                </span>
+                <UserIcon className="w-[20px] h-[20px] absolute left-3.5 top-1/2 -translate-y-1/2  text-slate-400" />
                 <input
                   type="text"
                   placeholder="Ví dụ: Alex Nguyen"
@@ -226,9 +223,7 @@ export const RegisterPage: React.FC = () => {
                 Địa chỉ Email *
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
-                  mail
-                </span>
+                <EnvelopeIcon className="w-[20px] h-[20px] absolute left-3.5 top-1/2 -translate-y-1/2  text-slate-400" />
                 <input
                   type="email"
                   placeholder="nhapemail@gmail.com"
@@ -245,9 +240,7 @@ export const RegisterPage: React.FC = () => {
                 Mật khẩu *
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
-                  lock
-                </span>
+                <LockClosedIcon className="w-[20px] h-[20px] absolute left-3.5 top-1/2 -translate-y-1/2  text-slate-400" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Tối thiểu 6 ký tự"
@@ -261,9 +254,7 @@ export const RegisterPage: React.FC = () => {
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer p-0.5 flex items-center justify-center"
                   title={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {showPassword ? 'visibility_off' : 'visibility'}
-                  </span>
+                  {showPassword ? <EyeSlashIcon className="w-[20px] h-[20px]" /> : <EyeIcon className="w-[20px] h-[20px]" />}
                 </button>
               </div>
             </div>
@@ -274,9 +265,7 @@ export const RegisterPage: React.FC = () => {
                 Ngày sinh của bé / bạn *
               </label>
               <div className="relative">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-slate-400">
-                  calendar_today
-                </span>
+                <SparklesIcon className="w-[20px] h-[20px] absolute left-3.5 top-1/2 -translate-y-1/2  text-slate-400" />
                 <input
                   type="date"
                   value={birthday}
@@ -294,13 +283,13 @@ export const RegisterPage: React.FC = () => {
             >
               {loading ? (
                 <>
-                  <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
+                  <ArrowPathIcon className="w-[20px] h-[20px] animate-spin" />
                   <span>ĐANG XỬ LÝ...</span>
                 </>
               ) : (
                 <>
                   <span>TẠO TÀI KHOẢN</span>
-                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                  <ArrowRightIcon className="w-[18px] h-[18px]" />
                 </>
               )}
             </button>
@@ -334,7 +323,7 @@ export const RegisterPage: React.FC = () => {
             {/* Countdown Timer & Resend */}
             <div className="flex justify-between items-center text-xs px-2 py-1">
               <span className="text-slate-500 font-medium flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[16px] text-amber-500">timer</span>
+                <ClockIcon className="w-[16px] h-[16px] text-amber-500" />
                 <span>Hạn mã:</span>
                 <strong className="text-amber-600 font-bold">{formatTime(timeLeft)}</strong>
               </span>
@@ -361,12 +350,12 @@ export const RegisterPage: React.FC = () => {
             >
               {loading ? (
                 <>
-                  <span className="material-symbols-outlined text-[20px] animate-spin">progress_activity</span>
+                  <ArrowPathIcon className="w-[20px] h-[20px] animate-spin" />
                   <span>ĐANG XÁC THỰC...</span>
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-[18px]">verified</span>
+                  <CheckBadgeIcon className="w-[18px] h-[18px]" />
                   <span>XÁC NHẬN OTP</span>
                 </>
               )}
@@ -381,7 +370,7 @@ export const RegisterPage: React.FC = () => {
               }}
               className="w-full py-2.5 text-xs font-bold text-slate-500 hover:text-slate-800 uppercase tracking-wider text-center transition-colors flex items-center justify-center gap-1 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+              <ArrowLeftIcon className="w-[16px] h-[16px]" />
               <span>Quay lại chỉnh sửa thông tin</span>
             </button>
           </form>

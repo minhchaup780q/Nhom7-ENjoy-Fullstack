@@ -10,6 +10,7 @@ import {
   AcademicCapIcon,
   ClipboardDocumentCheckIcon,
   ChevronDownIcon,
+  XMarkIcon,
 } from '@heroicons/react/24/outline';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { LogoutConfirmModal } from '../features/auth/components/LogoutConfirmModal';
@@ -29,7 +30,12 @@ interface MenuItem {
   children?: MenuChild[];
 }
 
-export const SidebarAdmin: React.FC = () => {
+interface SidebarAdminProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const SidebarAdmin: React.FC<SidebarAdminProps> = ({ isOpen = false, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const logout = useAuthStore((state) => state.logout);
@@ -79,16 +85,24 @@ export const SidebarAdmin: React.FC = () => {
   };
 
   const parentBaseClass =
-    'w-full flex items-center gap-4 px-4 py-3 rounded-2xl font-display font-extrabold text-sm tracking-wider select-none transition-all duration-100 border-2';
+    'nav-menu-item w-full flex items-center gap-4 px-4 py-3 rounded-2xl font-display font-extrabold text-sm tracking-wider select-none border-2';
 
   return (
-    <aside className="w-64 border-r-2 border-border-main min-h-svh p-4 flex flex-col fixed left-0 top-0 bg-white z-20">
+    <aside className={`admin-sidebar border-r-2 border-border-main p-4 flex flex-col bg-white ${isOpen ? 'is-open' : ''}`}>
       {/* Brand logo */}
       <div className="px-4 py-6 mb-4 flex items-center justify-between">
         <h1 className="text-3xl font-extrabold tracking-wide text-primary m-0 font-display flex items-center gap-2 select-none">
           Admin
           <span className="w-2.5 h-2.5 rounded-full bg-primary-dark inline-block animate-pulse" />
         </h1>
+        <button
+          type="button"
+          onClick={onClose}
+          className="sidebar-close-btn w-9 h-9 rounded-xl text-slate-500 hover:bg-slate-100 cursor-pointer"
+          aria-label="Đóng menu"
+        >
+          <XMarkIcon className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Menu items */}
@@ -123,11 +137,12 @@ export const SidebarAdmin: React.FC = () => {
                       <NavLink
                         key={child.id}
                         to={child.path}
+                        onClick={onClose}
                         className={({ isActive }) =>
-                          `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-display font-bold text-[13px] tracking-wide select-none transition-all duration-100 border-2 ${
+                          `nav-menu-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-display font-bold text-[13px] tracking-wide select-none border-2 ${
                             isActive
-                              ? 'bg-primary-soft text-primary border-primary/20'
-                              : 'text-[#5c5c5c] border-transparent hover:bg-bg-light'
+                              ? 'is-active border-primary/20'
+                              : 'text-[#5c5c5c] border-transparent'
                           }`
                         }
                       >
@@ -145,11 +160,12 @@ export const SidebarAdmin: React.FC = () => {
             <NavLink
               key={item.id}
               to={item.path!}
+              onClick={onClose}
               className={({ isActive }) =>
                 `${parentBaseClass} ${
                   isActive
-                    ? 'bg-primary-soft text-primary border-primary/20'
-                    : 'text-[#5c5c5c] border-transparent hover:bg-bg-light'
+                    ? 'is-active border-primary/20'
+                    : 'text-[#5c5c5c] border-transparent'
                 }`
               }
             >

@@ -1,17 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { 
-  ArrowLeftIcon, 
-  CameraIcon, 
-  ArrowPathIcon, 
-  CheckCircleIcon, 
-  SpeakerWaveIcon, 
-  SparklesIcon, 
-  ClockIcon, 
-  ForwardIcon, 
-  PlayIcon, 
-  TrophyIcon, 
-  XCircleIcon 
-} from '@heroicons/react/24/solid';
+import { ArrowLeftIcon, CameraIcon, ArrowPathIcon, CheckCircleIcon, SpeakerWaveIcon, SparklesIcon, ClockIcon, ForwardIcon, PlayIcon, TrophyIcon, XCircleIcon, InformationCircleIcon } from '@heroicons/react/24/solid';
 import { exploreApi } from '../services/exploreApi';
 import { Mascot } from '../../../components/ui/Mascot';
 
@@ -348,12 +336,12 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
           onClick={onBack}
           className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-sky-600 rounded-xl text-xs font-display font-bold shadow-2xs transition-all active:scale-95 cursor-pointer"
         >
-          <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+          <ArrowLeftIcon className="w-[18px] h-[18px]" />
           <span>QUAY LẠI</span>
         </button>
         <div className="text-right">
           <h2 className="text-xl font-display font-bold text-slate-900 tracking-tight flex items-center gap-2 justify-end">
-            <span className="material-symbols-outlined text-sky-600 text-[22px]">photo_camera</span>
+            <CameraIcon className="w-[22px] h-[22px] text-sky-600" />
             <span>Khám Phá Thế Giới Thực</span>
           </h2>
           <p className="text-xs font-medium text-slate-500">
@@ -366,7 +354,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
       {gameState === 'START' && (
         <div className="bg-white rounded-3xl border border-slate-200/90 p-8 md:p-12 text-center max-w-2xl mx-auto shadow-xs flex flex-col items-center gap-6 my-auto">
           <div className="w-20 h-20 bg-sky-50 text-sky-600 border border-sky-100 rounded-3xl flex items-center justify-center shadow-xs">
-            <span className="material-symbols-outlined text-[40px]">military_tech</span>
+            <TrophyIcon className="w-[40px] h-[40px]" />
           </div>
 
           <div className="space-y-2">
@@ -380,7 +368,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
 
           <div className="bg-slate-50 rounded-2xl border border-slate-200 p-5 w-full text-left space-y-3 text-xs text-slate-600">
             <div className="flex items-center gap-2 text-sm font-display font-bold text-slate-800">
-              <span className="material-symbols-outlined text-[18px] text-sky-600">info</span>
+              <InformationCircleIcon className="w-[18px] h-[18px] text-sky-600" />
               <span>LUẬT CHƠI DÀNH CHO BÉ:</span>
             </div>
             <div className="flex items-center gap-3">
@@ -409,7 +397,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
             onClick={initNewGame}
             className="w-full max-w-xs py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold rounded-2xl text-sm uppercase tracking-wider shadow-sm transition-all active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[20px]">play_arrow</span>
+            <PlayIcon className="w-[20px] h-[20px]" />
             <span>BẮT ĐẦU KHÁM PHÁ</span>
           </button>
         </div>
@@ -419,9 +407,9 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
       {gameState === 'PLAYING' && currentTarget && (
         <div className="flex flex-col gap-6">
           {/* Top Progress Tracker */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2.5 w-full md:w-auto">
-              <span className="text-xs font-display font-bold text-slate-500 uppercase tracking-wider">Tiến trình:</span>
+          <div className="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full md:w-auto min-w-0">
+              <span className="text-xs font-display font-bold text-slate-500 uppercase tracking-wider shrink-0 whitespace-nowrap">Tiến trình:</span>
               <div className="flex items-center gap-2 flex-1 flex-wrap">
                 {questList.map((item, idx) => {
                   const isCurrent = idx === currentIndex;
@@ -440,11 +428,11 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                           : 'bg-slate-50 border-slate-200 text-slate-400 opacity-70'
                       }`}
                     >
-                      {item.status === 'found' && <span className="material-symbols-outlined text-[14px]">check_circle</span>}
-                      {item.status === 'skipped' && <span className="material-symbols-outlined text-[14px]">fast_forward</span>}
-                      {item.status === 'timeout' && <span className="material-symbols-outlined text-[14px]">cancel</span>}
+                      {item.status === 'found' && <CheckCircleIcon className="w-[14px] h-[14px]" />}
+                      {item.status === 'skipped' && <ForwardIcon className="w-[14px] h-[14px]" />}
+                      {item.status === 'timeout' && <XCircleIcon className="w-[14px] h-[14px]" />}
                       {item.status === 'pending' && <span className="w-3.5 text-center">{idx + 1}</span>}
-                      <span>Món {idx + 1}</span>
+                      <span className="whitespace-nowrap">Món {idx + 1}</span>
                     </div>
                   );
                 })}
@@ -452,14 +440,14 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
             </div>
 
             {/* Timer Counter */}
-            <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border font-mono font-bold text-sm ${
+            <div className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-4 py-2 rounded-xl border font-mono font-bold text-sm ${
               timeLeft <= 20 
                 ? 'bg-rose-50 border-rose-200 text-rose-600 animate-pulse' 
                 : timeLeft <= 60 
                 ? 'bg-amber-50 border-amber-200 text-amber-600'
                 : 'bg-sky-50 border-sky-200 text-sky-700'
             }`}>
-              <span className="material-symbols-outlined text-[18px]">timer</span>
+              <ClockIcon className="w-[18px] h-[18px]" />
               <span>{formatTime(timeLeft)}</span>
             </div>
           </div>
@@ -468,16 +456,16 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
             {/* Left Side: Current Quest Target Card */}
             <div className="lg:col-span-5 space-y-4">
               <div className="bg-white rounded-3xl border border-slate-200/90 p-6 relative overflow-hidden shadow-xs">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="px-3 py-1 bg-sky-100 text-sky-700 border border-sky-200 rounded-full text-xs font-display font-bold uppercase tracking-wider">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="px-3 py-1 bg-sky-100 text-sky-700 border border-sky-200 rounded-full text-xs font-display font-bold uppercase tracking-wider whitespace-nowrap">
                     MỤC TIÊU {currentIndex + 1} / {TOTAL_QUEST_ITEMS}
                   </span>
                   <button
                     onClick={() => speakWord(currentTarget.key)}
-                    className="p-2 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl border border-sky-100 transition-colors flex items-center gap-1.5 text-xs font-display font-bold cursor-pointer"
+                    className="shrink-0 whitespace-nowrap p-2 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl border border-sky-100 transition-colors flex items-center gap-1.5 text-xs font-display font-bold cursor-pointer"
                     title="Nghe phát âm"
                   >
-                    <span className="material-symbols-outlined text-[16px]">volume_up</span>
+                    <SpeakerWaveIcon className="w-[16px] h-[16px]" />
                     <span>Nghe</span>
                   </button>
                 </div>
@@ -502,25 +490,25 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                   disabled={isSuccessTransition}
                   className="w-full py-3 bg-amber-50 hover:bg-amber-100 text-amber-700 font-display font-bold rounded-2xl text-xs uppercase tracking-wide border border-amber-200 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer active:scale-95"
                 >
-                  <span className="material-symbols-outlined text-[16px]">fast_forward</span>
+                  <ForwardIcon className="w-[16px] h-[16px]" />
                   <span>BỎ QUA MÓN NÀY (KHÔNG TÍNH ĐIỂM)</span>
                 </button>
               </div>
 
               {/* Mascot Assistant Feedback */}
-              <div className="bg-white rounded-3xl border border-slate-200/90 p-4 flex items-center gap-4 shadow-xs">
-                <Mascot 
-                  expression={isSuccessTransition ? "happy" : timeLeft <= 20 ? "thinking" : "normal"} 
+              <div className="bg-white rounded-3xl border border-slate-200/90 p-4 flex items-center justify-center shadow-xs">
+                <Mascot
+                  expression={isSuccessTransition ? "happy" : timeLeft <= 20 ? "thinking" : "normal"}
                   speechBubbleText={
-                    isSuccessTransition 
-                      ? `Tuyệt vời! Bé đã tìm đúng ${currentTarget.nameVi} (${currentTarget.nameEn}) rồi!` 
+                    isSuccessTransition
+                      ? `Tuyệt vời! Bé đã tìm đúng ${currentTarget.nameVi} (${currentTarget.nameEn}) rồi!`
                       : timeLeft <= 20
                       ? `Sắp hết 2 phút rồi bé ơi! Mau đưa ${currentTarget.nameVi} lên camera nào!`
                       : detectionResult && detectionResult.class_name !== currentTarget.key
                       ? `Enjoy nhìn thấy "${OBJECT_LABELS[detectionResult.class_name] || detectionResult.class_name}" rồi! Hãy tìm "${currentTarget.nameVi}" bé nhé!`
                       : `Bé ơi, cùng đi tìm "${currentTarget.nameVi}" nhé! Cố lên nào!`
                   }
-                  size={80}
+                  size={74}
                 />
               </div>
             </div>
@@ -562,7 +550,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                       <span className={`absolute -top-7 left-[-3px] text-white text-[11px] font-bold px-2 py-0.5 whitespace-nowrap rounded-t-md shadow-md flex items-center gap-1 ${
                         isMatchTarget ? 'bg-emerald-600' : 'bg-amber-500'
                       }`}>
-                        <span className="material-symbols-outlined text-[12px]">auto_awesome</span>
+                        <SparklesIcon className="w-[12px] h-[12px]" />
                         <span>{isMatchTarget ? `🎯 ${labelText}` : labelText} ({Math.round(det.confidence * 100)}%)</span>
                       </span>
                     </div>
@@ -573,7 +561,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                 {isSuccessTransition && (
                   <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm flex flex-col items-center justify-center text-white z-30 animate-in fade-in zoom-in-95 duration-200">
                     <div className="w-16 h-16 bg-emerald-500 rounded-full flex items-center justify-center text-white mb-2 shadow-lg animate-bounce">
-                      <span className="material-symbols-outlined text-[36px]">check_circle</span>
+                      <CheckCircleIcon className="w-[36px] h-[36px]" />
                     </div>
                     <h4 className="text-2xl font-display font-extrabold uppercase text-emerald-400">
                       CHÍNH XÁC!
@@ -587,7 +575,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                 {/* Camera Inactive Overlay */}
                 {!isCameraActive && (
                   <div className="text-center p-6 space-y-4 absolute inset-0 flex flex-col justify-center items-center bg-slate-900 text-white">
-                    <span className="material-symbols-outlined text-[48px] text-slate-500 animate-pulse">photo_camera</span>
+                    <CameraIcon className="w-[48px] h-[48px] text-slate-500 animate-pulse" />
                     <p className="text-sm font-medium text-slate-400">
                       {cameraError || "Camera chưa được bật"}
                     </p>
@@ -605,7 +593,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                   <div className="absolute top-4 left-4 right-4 md:right-auto md:max-w-md bg-slate-900/80 backdrop-blur-md px-4 py-2.5 rounded-2xl border border-white/10 text-white flex items-center gap-3 select-none z-20">
                     {isDetecting ? (
                       <div className="flex items-center gap-2 text-xs font-bold text-sky-400 animate-pulse">
-                        <span className="material-symbols-outlined text-[16px] animate-spin">sync</span>
+                        <ArrowPathIcon className="w-[16px] h-[16px] animate-spin" />
                         <span>ĐANG PHÂN TÍCH...</span>
                       </div>
                     ) : detectionResult && OBJECT_LABELS[detectionResult.class_name] ? (
@@ -687,7 +675,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
           {/* Header Summary Banner */}
           <div className="text-center space-y-2">
             <div className="inline-flex w-16 h-16 bg-sky-50 text-sky-600 border border-sky-100 rounded-3xl items-center justify-center shadow-xs mb-1">
-              <span className="material-symbols-outlined text-[36px]">emoji_events</span>
+              <TrophyIcon className="w-[36px] h-[36px]" />
             </div>
             <h2 className="text-2xl md:text-3xl font-display font-bold text-slate-900 tracking-tight">
               Tổng Kết Cuộc Khám Phá!
@@ -763,7 +751,7 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
                     className="p-2 bg-white hover:bg-slate-50 rounded-xl border border-slate-200 text-slate-600 hover:text-sky-600 transition-colors cursor-pointer shadow-2xs"
                     title="Nghe lại phát âm"
                   >
-                    <span className="material-symbols-outlined text-[16px]">volume_up</span>
+                    <SpeakerWaveIcon className="w-[16px] h-[16px]" />
                   </button>
                 </div>
               </div>
@@ -791,14 +779,14 @@ export const RealWorldExplorer: React.FC<RealWorldExplorerProps> = ({ onBack }) 
               onClick={initNewGame}
               className="w-full py-3.5 bg-sky-600 hover:bg-sky-700 text-white font-display font-bold rounded-2xl text-xs uppercase tracking-wider shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">replay</span>
+              <ArrowPathIcon className="w-[18px] h-[18px]" />
               <span>CHƠI LƯỢT MỚI (5 MÓN MỚI)</span>
             </button>
             <button
               onClick={onBack}
               className="w-full py-3.5 bg-white hover:bg-slate-50 text-slate-700 font-display font-bold rounded-2xl text-xs uppercase tracking-wider border border-slate-200 transition-colors flex items-center justify-center gap-2 active:scale-95 cursor-pointer shadow-2xs"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <ArrowLeftIcon className="w-[18px] h-[18px]" />
               <span>VỀ TRANG KHÁM PHÁ</span>
             </button>
           </div>

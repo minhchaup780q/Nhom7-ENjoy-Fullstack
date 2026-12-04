@@ -10,13 +10,7 @@ import type { TopicWeakWordDetail } from '../../exam/types';
 import { PersonalizedReadingPart } from './PersonalizedReadingPart';
 import { PersonalizedListeningPart } from './PersonalizedListeningPart';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
-import {
-  ArrowLeftIcon,
-  BookOpenIcon,
-  SpeakerWaveIcon,
-  TrophyIcon,
-  CheckBadgeIcon,
-} from '@heroicons/react/24/solid';
+import { ArrowLeftIcon, BookOpenIcon, SpeakerWaveIcon, TrophyIcon, CheckBadgeIcon, LockOpenIcon, AcademicCapIcon } from '@heroicons/react/24/solid';
 
 type PracticeRound = 'READING' | 'LISTENING' | 'SUMMARY';
 
@@ -318,7 +312,7 @@ export const PersonalizedPracticePage: React.FC = () => {
                 </div>
 
                 <div className="w-full bg-emerald-50 border border-emerald-200 rounded-2xl p-3 text-xs text-emerald-800 font-semibold flex items-center justify-center gap-2">
-                  <span className="material-symbols-outlined text-[18px] text-emerald-600">lock_open</span>
+                  <LockOpenIcon className="w-[18px] h-[18px] text-emerald-600" />
                   <span>Đã mở khóa các bài thi! Bạn có thể tiếp tục làm bài thi ngay bây giờ.</span>
                 </div>
 
@@ -327,7 +321,7 @@ export const PersonalizedPracticePage: React.FC = () => {
                     onClick={() => navigate('/exams')}
                     className="w-full sm:flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer uppercase text-xs tracking-wider flex items-center justify-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-[16px]">school</span>
+                    <AcademicCapIcon className="w-[16px] h-[16px]" />
                     <span>Tiếp tục làm bài thi</span>
                   </button>
                   <button

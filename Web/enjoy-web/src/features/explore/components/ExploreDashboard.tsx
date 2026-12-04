@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { SparklesIcon, CameraIcon, ArrowRightIcon, PencilSquareIcon } from '@heroicons/react/24/solid';
 import { RealWorldExplorer } from './RealWorldExplorer';
 
 export const ExploreDashboard: React.FC = () => {
@@ -13,9 +14,7 @@ export const ExploreDashboard: React.FC = () => {
       {/* Header Banner */}
       <div className="text-center space-y-3">
         <div className="inline-flex w-14 h-14 bg-sky-50 text-sky-600 border border-sky-100 rounded-2xl items-center justify-center shadow-xs mx-auto mb-1">
-          <span className="material-symbols-outlined text-[30px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-            explore
-          </span>
+          <SparklesIcon className="w-[30px] h-[30px]" />
         </div>
         <h1 className="text-3xl sm:text-4xl font-display font-extrabold text-slate-900 tracking-tight">
           Khám Phá Cùng ENjoy
@@ -33,7 +32,7 @@ export const ExploreDashboard: React.FC = () => {
           className="bg-white rounded-3xl border border-slate-200/90 hover:border-sky-300 p-8 flex flex-col items-center text-center cursor-pointer transition-all duration-200 hover:shadow-md shadow-xs group"
         >
           <div className="w-20 h-20 bg-sky-50 text-sky-600 border border-sky-100 rounded-3xl flex items-center justify-center mb-5 group-hover:scale-105 transition-transform duration-200 shadow-xs">
-            <span className="material-symbols-outlined text-[40px]">photo_camera</span>
+            <CameraIcon className="w-[40px] h-[40px]" />
           </div>
 
           <div className="mb-2">
@@ -52,7 +51,7 @@ export const ExploreDashboard: React.FC = () => {
 
           <button className="mt-7 px-7 py-3 bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold rounded-2xl text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-2">
             <span>KHÁM PHÁ NGAY</span>
-            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+            <ArrowRightIcon className="w-[16px] h-[16px]" />
           </button>
         </div>
 
@@ -66,7 +65,7 @@ export const ExploreDashboard: React.FC = () => {
           </div>
 
           <div className="w-20 h-20 bg-slate-100 text-slate-400 rounded-3xl flex items-center justify-center mb-5 group-hover:rotate-6 transition-transform duration-200 border border-slate-200">
-            <span className="material-symbols-outlined text-[40px]">draw</span>
+            <PencilSquareIcon className="w-[40px] h-[40px]" />
           </div>
 
           <div className="mb-2">

@@ -10,22 +10,7 @@ import { Button3D } from '../../../components/ui/Button3D';
 import { Mascot } from '../../../components/ui/Mascot';
 import mascotImg from '../../../assets/mascot.png';
 import topic1Bg from '../../../assets/topic1.png';
-import { 
-  AcademicCapIcon, 
-  TrophyIcon, 
-  SparklesIcon, 
-  StarIcon, 
-  LockClosedIcon, 
-  ArrowLeftIcon,
-  DocumentTextIcon,
-  PuzzlePieceIcon,
-  MicrophoneIcon,
-  Bars3BottomLeftIcon,
-  CursorArrowRaysIcon,
-  BookOpenIcon,
-  PencilSquareIcon,
-  ChatBubbleLeftRightIcon
-} from '@heroicons/react/24/solid';
+import { AcademicCapIcon, TrophyIcon, SparklesIcon, StarIcon, LockClosedIcon, ArrowLeftIcon, DocumentTextIcon, PuzzlePieceIcon, MicrophoneIcon, Bars3BottomLeftIcon, CursorArrowRaysIcon, BookOpenIcon, PencilSquareIcon, ChatBubbleLeftRightIcon, PlayIcon, BookmarkIcon, CheckCircleIcon, LightBulbIcon, PlayCircleIcon } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { TargetSelectionScreen } from '../../placement-test/components/TargetSelectionScreen';
 import type { UserExamTarget } from '../services/learningApi';
@@ -677,12 +662,7 @@ export const LearningMap: React.FC = () => {
                   <div className="flex flex-col sm:flex-row items-start justify-between gap-5">
                     <div className="flex items-start gap-4">
                       <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-xs">
-                        <span
-                          className="material-symbols-outlined text-[36px]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
-                        >
-                          school
-                        </span>
+                        <AcademicCapIcon className="w-[36px] h-[36px]" />
                       </div>
                       <div className="flex flex-col">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -708,7 +688,7 @@ export const LearningMap: React.FC = () => {
                       className="w-full sm:w-auto shrink-0 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
                     >
                       <span>VÀO HỌC</span>
-                      <span className="material-symbols-outlined text-[18px]">play_arrow</span>
+                      <PlayIcon className="w-[18px] h-[18px]" />
                     </button>
                   </div>
 
@@ -731,26 +711,27 @@ export const LearningMap: React.FC = () => {
               );
             })()}
 
-            {/* Level Card 2: A1 - MOVERS (Next in path) */}
+            {/* Level Card 2: A1 - MOVERS (Coming Soon / Locked) */}
             {(() => {
               const lvl2 = currentLevels[1] || { id: 2, name: 'A1 - Movers', code: 'A1_MOVERS' };
-              const isLvl1Done = userProgress.filter((p) => p.status === SessionStatus.FINISH).length >= 8;
 
               return (
-                <div className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs hover:border-slate-300 transition-all text-left">
+                <div className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs opacity-75 transition-all text-left select-none">
                   <div className="flex flex-col sm:flex-row items-start justify-between gap-5">
                     <div className="flex items-start gap-4">
-                      <div className="w-16 h-16 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0 shadow-xs">
-                        <span className="material-symbols-outlined text-[36px]">auto_stories</span>
+                      <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center shrink-0">
+                        <BookmarkIcon className="w-[36px] h-[36px]" />
                       </div>
                       <div className="flex flex-col">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-sky-100 text-sky-700">
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600">
                             {lvl2.code || 'A1_MOVERS'}
                           </span>
-                          <span className="text-xs text-slate-400 font-medium">Cambridge A1</span>
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-200">
+                            Coming Soon
+                          </span>
                         </div>
-                        <h2 className="font-display font-bold text-xl sm:text-2xl text-slate-900">
+                        <h2 className="font-display font-bold text-xl sm:text-2xl text-slate-700">
                           {lvl2.name || 'A1 - Movers'}
                         </h2>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-2xl">
@@ -759,44 +740,36 @@ export const LearningMap: React.FC = () => {
                       </div>
                     </div>
 
-                    {isLvl1Done ? (
-                      <button
-                        onClick={() => handleLevelClick(lvl2)}
-                        className="w-full sm:w-auto shrink-0 px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-sm shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95 cursor-pointer"
-                      >
-                        <span>VÀO HỌC</span>
-                        <span className="material-symbols-outlined text-[18px]">play_arrow</span>
-                      </button>
-                    ) : (
-                      <div className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-500 text-xs font-bold">
-                        <span className="material-symbols-outlined text-[18px]">lock</span>
-                        <span>MỞ SAU PRE-A1</span>
-                      </div>
-                    )}
+                    <div className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-500 text-xs font-bold">
+                      <LockClosedIcon className="w-[18px] h-[18px]" />
+                      <span>COMING SOON</span>
+                    </div>
                   </div>
                 </div>
               );
             })()}
 
-            {/* Level Card 3: A2 - FLYERS (Locked) */}
+            {/* Level Card 3: A2 - FLYERS (Coming Soon / Locked) */}
             {(() => {
               const lvl3 = currentLevels[2] || { id: 3, name: 'A2 - Flyers', code: 'A2_FLYERS' };
 
               return (
-                <div className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs opacity-75 hover:opacity-90 transition-all text-left">
+                <div className="relative bg-white rounded-3xl border border-slate-200/90 p-6 sm:p-7 shadow-xs opacity-75 transition-all text-left select-none">
                   <div className="flex flex-col sm:flex-row items-start justify-between gap-5">
                     <div className="flex items-start gap-4">
                       <div className="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 flex items-center justify-center shrink-0">
-                        <span className="material-symbols-outlined text-[36px]">military_tech</span>
+                        <TrophyIcon className="w-[36px] h-[36px]" />
                       </div>
                       <div className="flex flex-col">
                         <div className="flex items-center gap-2 mb-1 flex-wrap">
                           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600">
                             {lvl3.code || 'A2_FLYERS'}
                           </span>
-                          <span className="text-xs text-slate-400 font-medium">Cambridge A2</span>
+                          <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-600 border border-amber-200">
+                            Coming Soon
+                          </span>
                         </div>
-                        <h2 className="font-display font-bold text-xl sm:text-2xl text-slate-900">
+                        <h2 className="font-display font-bold text-xl sm:text-2xl text-slate-700">
                           {lvl3.name || 'A2 - Flyers'}
                         </h2>
                         <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-2xl">
@@ -805,9 +778,9 @@ export const LearningMap: React.FC = () => {
                       </div>
                     </div>
 
-                    <div className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-400 text-xs font-bold">
-                      <span className="material-symbols-outlined text-[18px]">lock</span>
-                      <span>ĐANG KHÓA</span>
+                    <div className="shrink-0 flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 text-slate-500 text-xs font-bold">
+                      <LockClosedIcon className="w-[18px] h-[18px]" />
+                      <span>COMING SOON</span>
                     </div>
                   </div>
                 </div>
@@ -820,16 +793,16 @@ export const LearningMap: React.FC = () => {
       {/* 2. MÀN HÌNH CHỌN CHỦ ĐỀ (TOPICS VIEW) */}
       {currentView === 'topics' && (
         <div className="max-w-2xl mx-auto space-y-6 animate-fade-in-up">
-          <div className="sticky top-16 z-20 flex items-center justify-between gap-2 rounded-b-2xl border border-slate-200/90 bg-white/95 p-3 shadow-sm backdrop-blur-md">
+          <div className="sticky top-[var(--header-height)] z-20 flex items-center justify-between gap-2 rounded-b-2xl border border-slate-200/90 bg-white/95 p-3 shadow-sm backdrop-blur-md">
             <button
               onClick={handleBackToLevels}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-sky-600 font-display font-bold text-xs shadow-2xs transition-all active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              <ArrowLeftIcon className="w-[18px] h-[18px]" />
               <span>QUAY LẠI TRÌNH ĐỘ</span>
             </button>
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-100 text-sky-700 text-xs font-bold font-display">
-              <span className="material-symbols-outlined text-[16px]">school</span>
+              <AcademicCapIcon className="w-[16px] h-[16px]" />
               <span>Trình độ: {currentLevel?.name}</span>
             </div>
           </div>
@@ -954,7 +927,7 @@ export const LearningMap: React.FC = () => {
 
                     <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
                       {/* Left information */}
-                      <div className="flex-1 space-y-3 w-full">
+                      <div className="flex-1 min-w-0 space-y-3 w-full">
                         {/* Status badge row */}
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-white/85 backdrop-blur-xs text-slate-800 border border-white/60 shadow-2xs">
@@ -963,7 +936,7 @@ export const LearningMap: React.FC = () => {
                           {isUnlocked ? (
                             progress >= 100 ? (
                               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 bg-white/90 backdrop-blur-xs border border-emerald-200/80 px-2.5 py-0.5 rounded-full shadow-2xs">
-                                <span className="material-symbols-outlined text-[14px] text-emerald-600">check_circle</span>
+                                <CheckCircleIcon className="w-[14px] h-[14px] text-emerald-600" />
                                 Đã hoàn thành
                               </span>
                             ) : (
@@ -974,7 +947,7 @@ export const LearningMap: React.FC = () => {
                             )
                           ) : (
                             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 bg-white/80 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-slate-200 shadow-2xs">
-                              <span className="material-symbols-outlined text-[14px]">lock</span>
+                              <LockClosedIcon className="w-[14px] h-[14px]" />
                               Chưa mở khóa
                             </span>
                           )}
@@ -996,8 +969,8 @@ export const LearningMap: React.FC = () => {
                                   ? 'bg-white/90 backdrop-blur-xs border border-indigo-200 text-indigo-700'
                                   : 'bg-white/80 text-slate-600 border border-slate-200'
                               }`}>
-                                <span className="material-symbols-outlined text-[16px] text-indigo-600">menu_book</span>
-                                <span>{grammarTitle}</span>
+                                <BookOpenIcon className="w-[16px] h-[16px] text-indigo-600 shrink-0" />
+                                <span className="break-words">{grammarTitle}</span>
                               </span>
                             </div>
                           )}
@@ -1029,12 +1002,12 @@ export const LearningMap: React.FC = () => {
                               className="px-7 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-xs shadow-md transition-all inline-flex items-center gap-2 active:scale-95 cursor-pointer"
                             >
                               <span>{progress > 0 ? 'TIẾP TỤC HỌC' : 'BẮT ĐẦU CHỦ ĐỀ'}</span>
-                              <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                              <PlayIcon className="w-[16px] h-[16px]" />
                             </button>
                           ) : (
                             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/80 backdrop-blur-xs text-slate-500 text-xs font-bold border border-slate-200 cursor-not-allowed shadow-2xs">
-                              <span className="material-symbols-outlined text-[16px]">lock</span>
-                              <span>HOÀN THÀNH CHỦ ĐỀ TRƯỚC ĐỂ MỞ</span>
+                              <LockClosedIcon className="w-[16px] h-[16px] shrink-0" />
+                              <span className="leading-snug">HOÀN THÀNH CHỦ ĐỀ TRƯỚC ĐỂ MỞ</span>
                             </div>
                           )}
                         </div>
@@ -1042,14 +1015,14 @@ export const LearningMap: React.FC = () => {
 
                       {/* Right side mascot with cute speech bubble */}
                       {isUnlocked && (
-                        <div className="shrink-0 flex md:flex-col items-center gap-3 relative">
-                          <div className="relative bg-white/95 backdrop-blur-xs border border-slate-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm max-w-[190px] text-center leading-snug">
+                        <div className="w-full md:w-auto shrink-0 flex flex-row md:flex-col items-center justify-center gap-3 pt-2 md:pt-0">
+                          <div className="relative bg-white/95 backdrop-blur-xs border border-slate-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-sm max-w-[220px] text-center leading-relaxed break-words">
                             {bubbleText}
                           </div>
                           <img
                             src={mascotImg}
                             alt="ENjoy Mascot"
-                            className="w-16 h-16 object-contain rounded-2xl select-none pointer-events-none drop-shadow-md animate-float"
+                            className="w-16 h-16 shrink-0 object-contain rounded-2xl select-none pointer-events-none drop-shadow-md animate-float"
                           />
                         </div>
                       )}
@@ -1071,29 +1044,29 @@ export const LearningMap: React.FC = () => {
         <div className="w-full space-y-6 animate-fade-in-up relative">
           
           {/* Sticky Header with Modern Sky Blue Theme */}
-          <div className="max-w-2xl mx-auto sticky top-16 z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-4 shadow-sm flex items-center justify-between">
-            <div className="flex items-center gap-3 text-left">
+          <div className="max-w-2xl mx-auto sticky top-[var(--header-height)] z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl p-3 sm:p-4 shadow-sm flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-left min-w-0">
               <button
                 onClick={handleBackToTopics}
-                className="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer text-slate-600"
+                className="w-9 h-9 shrink-0 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center transition-colors cursor-pointer text-slate-600"
                 title="Quay lại danh sách chủ đề"
               >
-                <span className="material-symbols-outlined text-[20px]">arrow_back</span>
+                <ArrowLeftIcon className="w-[20px] h-[20px]" />
               </button>
-              <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100 inline-block mb-1">
+              <div className="min-w-0">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-sky-600 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-100 inline-block mb-1 whitespace-nowrap">
                   Phần {activeSession ? activeSession.partIdx + 1 : 1} • Cửa {activeSession ? activeSession.sessionIdx + 1 : 1}
                 </span>
-                <h2 className="text-base font-display font-bold text-slate-900 m-0 leading-tight">
+                <h2 className="text-sm sm:text-base font-display font-bold text-slate-900 m-0 leading-tight truncate">
                   {currentTopic?.title}
                 </h2>
               </div>
             </div>
             <button
               onClick={() => alert("Mẹo học: Bé hãy ấn nút loa để nghe phát âm, sau đó luyện nói to theo linh vật nhé!")}
-              className="bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold text-xs px-3.5 py-2 rounded-xl transition-all cursor-pointer border border-sky-200 flex items-center gap-1.5"
+              className="shrink-0 whitespace-nowrap bg-sky-50 hover:bg-sky-100 text-sky-700 font-display font-bold text-xs px-3 sm:px-3.5 py-2 rounded-xl transition-all cursor-pointer border border-sky-200 flex items-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-[16px]">lightbulb</span>
+              <LightBulbIcon className="w-[16px] h-[16px] shrink-0" />
               <span>Hướng dẫn</span>
             </button>
           </div>
@@ -1145,12 +1118,12 @@ export const LearningMap: React.FC = () => {
                   const hasMascotRight = isGrammar && localIdx === 1;
 
                   return (
-                    <div key={session.id} className={`w-full max-w-2xl flex justify-center items-center relative py-6 ${isSelected ? 'z-20' : ''}`}>
+                    <div key={session.id} className={`w-full max-w-2xl flex flex-col items-center relative py-6 ${isSelected ? 'z-20' : ''}`}>
                       
-                      {/* Left mascot placement */}
+                      {/* Left mascot placement (Desktop: nổi bên trái; Mobile/Tablet: hiện gọn phía trên/dưới không đè node) */}
                       {hasMascotLeft && (
-                        <div className="absolute left-0 sm:left-4 md:left-12 top-1/2 -translate-y-1/2">
-                          <Mascot expression="happy" speechBubbleText="Bé học xuất sắc quá!" bubblePosition="right" size={90} />
+                        <div className="hidden lg:block absolute left-4 xl:left-10 top-1/2 -translate-y-1/2">
+                          <Mascot expression="happy" speechBubbleText="Bé học xuất sắc quá!" bubblePosition="right" layout="floating" size={86} />
                         </div>
                       )}
 
@@ -1188,7 +1161,7 @@ export const LearningMap: React.FC = () => {
                             className="absolute bottom-full mb-4 bg-white border border-slate-200/90 rounded-3xl p-5 shadow-2xl z-30 w-72 text-center animate-fade-in-up text-slate-800"
                           >
                             <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 mx-auto flex items-center justify-center mb-3">
-                              <span className="material-symbols-outlined text-[24px]">play_circle</span>
+                              <PlayCircleIcon className="w-[24px] h-[24px]" />
                             </div>
                             <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
                               {SESSION_TYPE_LABELS[session.sessionType]}
@@ -1218,10 +1191,22 @@ export const LearningMap: React.FC = () => {
                         )}
                       </div>
 
-                      {/* Right mascot placement */}
+                      {/* Right mascot placement (Desktop: nổi bên phải) */}
                       {hasMascotRight && (
-                        <div className="absolute right-0 sm:right-4 md:right-12 top-1/2 -translate-y-1/2">
-                          <Mascot expression="thinking" speechBubbleText="Cùng cố lên nào bé yêu!" bubblePosition="left" size={90} />
+                        <div className="hidden lg:block absolute right-4 xl:right-10 top-1/2 -translate-y-1/2">
+                          <Mascot expression="thinking" speechBubbleText="Cùng cố lên nào bé yêu!" bubblePosition="left" layout="floating" size={86} />
+                        </div>
+                      )}
+
+                      {/* Mascot hiển thị gọn đẹp trên Mobile & Tablet bên dưới node (không đè lên đường học) */}
+                      {(hasMascotLeft || hasMascotRight) && (
+                        <div className="flex lg:hidden justify-center mt-5 px-3 w-full">
+                          <Mascot
+                            expression={hasMascotLeft ? 'happy' : 'thinking'}
+                            speechBubbleText={hasMascotLeft ? 'Bé học xuất sắc quá!' : 'Cùng cố lên nào bé yêu!'}
+                            bubblePosition={hasMascotLeft ? 'right' : 'left'}
+                            size={68}
+                          />
                         </div>
                       )}
 
@@ -1252,7 +1237,7 @@ export const LearningMap: React.FC = () => {
                       <div className="w-full max-w-md my-8 flex items-center justify-center gap-3 relative z-10">
                         <div className="flex-1 h-px bg-gradient-to-r from-transparent via-indigo-300 to-transparent" />
                         <div className="px-4 py-1.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-display font-bold tracking-wider uppercase flex items-center gap-2 shadow-2xs">
-                          <span className="material-symbols-outlined text-[16px]">magic_button</span>
+                          <SparklesIcon className="w-[16px] h-[16px]" />
                           <span>Ngữ pháp & Luyện tập</span>
                         </div>
                         <div className="flex-1 h-px bg-gradient-to-l from-transparent via-indigo-300 to-transparent" />

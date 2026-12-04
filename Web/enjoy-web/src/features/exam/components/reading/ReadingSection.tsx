@@ -6,7 +6,7 @@ import { ReadingPart3 } from './ReadingPart3';
 import { ReadingPart4 } from './ReadingPart4';
 import { ReadingPart5 } from './ReadingPart5';
 import type { PartAnswer } from '../../types';
-import { ChevronLeftIcon, ChevronRightIcon, CheckIcon } from '@heroicons/react/24/solid';
+import { ChevronLeftIcon, ChevronRightIcon, CheckIcon, DocumentCheckIcon } from '@heroicons/react/24/solid';
 
 interface Props {
   onSubmit: () => void;
@@ -116,7 +116,9 @@ export const ReadingSection: React.FC<Props> = ({ onSubmit, submitting }) => {
       {showSubmitConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
           <div className="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-8 flex flex-col gap-5 animate-fade-in text-center">
-            <div className="text-5xl">📝</div>
+            <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center mx-auto">
+              <DocumentCheckIcon className="w-8 h-8" />
+            </div>
             <h2 className="text-xl font-display font-extrabold text-text-main">
               Nộp bài thi?
             </h2>

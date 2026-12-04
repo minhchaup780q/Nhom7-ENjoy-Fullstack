@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { SpeakerWaveIcon, SparklesIcon } from '@heroicons/react/24/solid';
+import { SpeakerWaveIcon, SparklesIcon, MicrophoneIcon } from '@heroicons/react/24/solid';
 import { Mascot } from '../../../components/ui/Mascot';
 import { PersonalizedSpeakingModal } from '../../stats/components/PersonalizedSpeakingModal';
 
@@ -163,7 +163,7 @@ export const PronunciationGuidePage: React.FC = () => {
         <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
           {availableVoices.length > 0 && (
             <div className="inline-flex items-center gap-2 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="material-symbols-outlined text-[16px] text-slate-400">record_voice_over</span>
+              <MicrophoneIcon className="w-[16px] h-[16px] text-slate-400" />
               <span className="text-xs font-bold text-slate-600">Giọng đọc:</span>
               <select
                 value={selectedVoiceURI}
@@ -184,7 +184,7 @@ export const PronunciationGuidePage: React.FC = () => {
             onClick={() => setShowPersonalizedModal(true)}
             className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-display font-extrabold flex items-center gap-2 shadow-sm transition-all active:scale-95 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]">magic_button</span>
+            <SparklesIcon className="w-[16px] h-[16px]" />
             <span>Cá nhân hoá Phát âm AI</span>
           </button>
         </div>
@@ -233,9 +233,7 @@ export const PronunciationGuidePage: React.FC = () => {
 
                 {/* Loa mini nhấp nháy khi đang phát */}
                 {isPlaying && (
-                  <span className="material-symbols-outlined text-[16px] text-sky-600 absolute top-2.5 right-2.5 animate-bounce">
-                    volume_up
-                  </span>
+                  <SpeakerWaveIcon className="w-[16px] h-[16px] text-sky-600 absolute top-2.5 right-2.5 animate-bounce" />
                 )}
               </button>
             );
@@ -286,9 +284,7 @@ export const PronunciationGuidePage: React.FC = () => {
 
                 {/* Loa mini nhấp nháy khi đang phát */}
                 {isPlaying && (
-                  <span className="material-symbols-outlined text-[16px] text-indigo-600 absolute top-2.5 right-2.5 animate-bounce">
-                    volume_up
-                  </span>
+                  <SpeakerWaveIcon className="w-[16px] h-[16px] text-indigo-600 absolute top-2.5 right-2.5 animate-bounce" />
                 )}
               </button>
             );

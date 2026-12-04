@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { TrophyIcon, ChartBarIcon, SparklesIcon, SpeakerWaveIcon, BookOpenIcon, ChartPieIcon, FlagIcon, CheckCircleIcon, ArrowTrendingUpIcon, CheckBadgeIcon, ShieldCheckIcon, ExclamationTriangleIcon, MusicalNoteIcon } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
 import type { VocabStatsResponse } from '../../exam/types';
@@ -582,7 +583,7 @@ export const ExamStatsPage: React.FC = () => {
               {/* Cúp vàng Cambridge Pre-A1 */}
               <div className="flex items-center gap-4 bg-gradient-to-r from-amber-400 to-amber-500 px-5 py-4 rounded-2xl shrink-0 shadow-md shadow-amber-500/20 text-white">
                 <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center text-white border border-white/30">
-                  <span className="material-symbols-outlined text-[30px]" style={{ fontVariationSettings: "'FILL' 1" }}>military_tech</span>
+                  <TrophyIcon className="w-[30px] h-[30px]" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-[11px] font-bold text-amber-100 uppercase tracking-wider">Mục tiêu hiện tại</span>
@@ -601,7 +602,7 @@ export const ExamStatsPage: React.FC = () => {
           {/* ══════════════════════════════════════════════════ */}
           <div className="flex items-center gap-3.5 px-1">
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-600/20">
-              <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>bar_chart</span>
+              <ChartBarIcon className="w-[24px] h-[24px]" />
             </div>
             <div className="flex flex-col">
               <h2 className="text-xl font-bold text-slate-900 font-display leading-tight">Đo lường</h2>
@@ -618,7 +619,7 @@ export const ExamStatsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-4 border-b border-amber-100/80">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center shadow-xs">
-                      <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>stars</span>
+                      <SparklesIcon className="w-[18px] h-[18px]" />
                     </div>
                     <span className="text-lg font-bold text-slate-900 font-display">Target</span>
                   </div>
@@ -643,20 +644,14 @@ export const ExamStatsPage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white/95 border border-amber-100 shadow-xs hover:border-amber-200 transition-colors">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[20px]">volume_up</span>
+                        <SpeakerWaveIcon className="w-[20px] h-[20px]" />
                       </div>
                       <span className="text-sm font-bold text-slate-800">Listening</span>
                     </div>
                     <div className="flex items-center gap-3 flex-wrap">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-xl border border-amber-200/60">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <span
-                            key={i}
-                            className={`material-symbols-outlined text-[22px] ${i < userTarget.listeningShields ? 'text-amber-500' : 'text-slate-300'}`}
-                            style={i < userTarget.listeningShields ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                          >
-                            {i < userTarget.listeningShields ? 'verified' : 'shield'}
-                          </span>
+                          i < userTarget.listeningShields ? <CheckBadgeIcon key={i} className="w-[22px] h-[22px] text-amber-500" /> : <ShieldCheckIcon key={i} className="w-[22px] h-[22px] text-slate-300" />
                         ))}
                       </div>
                       <span className="text-xs px-3 py-1.5 rounded-xl bg-amber-500 text-white font-bold whitespace-nowrap shadow-xs">
@@ -669,20 +664,14 @@ export const ExamStatsPage: React.FC = () => {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-white/95 border border-amber-100 shadow-xs hover:border-amber-200 transition-colors">
                     <div className="flex items-center gap-3">
                       <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                        <span className="material-symbols-outlined text-[20px]">menu_book</span>
+                        <BookOpenIcon className="w-[20px] h-[20px]" />
                       </div>
                       <span className="text-sm font-bold text-slate-800">Reading + Writing</span>
                     </div>
                     <div className="flex items-center gap-3 flex-wrap">
                       <div className="flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-xl border border-amber-200/60">
                         {Array.from({ length: 5 }).map((_, i) => (
-                          <span
-                            key={i}
-                            className={`material-symbols-outlined text-[22px] ${i < userTarget.readingShields ? 'text-amber-500' : 'text-slate-300'}`}
-                            style={i < userTarget.readingShields ? { fontVariationSettings: "'FILL' 1" } : undefined}
-                          >
-                            {i < userTarget.readingShields ? 'verified' : 'shield'}
-                          </span>
+                          i < userTarget.readingShields ? <CheckBadgeIcon key={i} className="w-[22px] h-[22px] text-amber-500" /> : <ShieldCheckIcon key={i} className="w-[22px] h-[22px] text-slate-300" />
                         ))}
                       </div>
                       <span className="text-xs px-3 py-1.5 rounded-xl bg-amber-500 text-white font-bold whitespace-nowrap shadow-xs">
@@ -700,12 +689,12 @@ export const ExamStatsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 border-b border-emerald-100/80">
                   <div className="flex items-center gap-2">
                     <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shadow-xs">
-                      <span className="material-symbols-outlined text-[18px]">donut_large</span>
+                      <ChartPieIcon className="w-[18px] h-[18px]" />
                     </div>
                     <span className="text-lg font-bold text-slate-900 font-display">Progress</span>
                   </div>
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs border border-emerald-200">
-                    <span className="material-symbols-outlined text-[16px] text-emerald-600" style={{ fontVariationSettings: "'FILL' 1" }}>auto_awesome</span>
+                    <SparklesIcon className="w-[16px] h-[16px] text-emerald-600" />
                     <span>
                       {topicProgress.loading
                         ? 'Đang tải...'
@@ -727,7 +716,7 @@ export const ExamStatsPage: React.FC = () => {
                 </div>
               </div>
               <div className="mt-6 pt-4 flex items-center gap-2.5 text-emerald-900 bg-white/95 px-4 py-3 rounded-2xl border border-emerald-100 shadow-xs">
-                <span className="material-symbols-outlined text-emerald-600 text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>sports_score</span>
+                <FlagIcon className="w-[22px] h-[22px] text-emerald-600" />
                 <span className="text-xs md:text-sm font-bold text-slate-800">
                   {topicProgress.totalTopics === 0 && !topicProgress.loading
                     ? 'Chưa có bài học nào trong lộ trình'
@@ -748,7 +737,7 @@ export const ExamStatsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-4 border-b border-indigo-100/70">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs">
-                      <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>task_alt</span>
+                      <CheckCircleIcon className="w-[22px] h-[22px]" />
                     </div>
                     <span className="text-lg font-bold text-slate-900 font-display">Target Achievement</span>
                   </div>
@@ -777,7 +766,7 @@ export const ExamStatsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 border-b border-purple-100/70">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-purple-600 text-white flex items-center justify-center shadow-xs">
-                      <span className="material-symbols-outlined text-[22px]">trending_up</span>
+                      <ArrowTrendingUpIcon className="w-[22px] h-[22px]" />
                     </div>
                     <div>
                       <span className="text-lg font-bold text-slate-900 block leading-tight font-display">Score Consistency</span>
@@ -797,7 +786,7 @@ export const ExamStatsPage: React.FC = () => {
               {/* Kết luận Box */}
               {consistencyStats.isReadyForRealExam ? (
                 <div className="rounded-2xl bg-gradient-to-r from-emerald-100/95 to-teal-50 p-4 flex items-start gap-3 mt-3 border border-emerald-300 shadow-xs">
-                  <span className="material-symbols-outlined text-emerald-600 text-[24px] shrink-0 mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+                  <CheckBadgeIcon className="w-[24px] h-[24px] text-emerald-600  shrink-0 mt-0.5" />
                   <div className="flex flex-col">
                     <span className="text-xs md:text-sm text-emerald-950 font-bold leading-snug">Đã sẵn sàng để Thử sức thi thật</span>
                     <span className="text-xs text-emerald-900 mt-0.5 font-medium">
@@ -807,7 +796,7 @@ export const ExamStatsPage: React.FC = () => {
                 </div>
               ) : (
                 <div className="rounded-2xl bg-gradient-to-r from-amber-100/95 to-amber-50 p-4 flex items-start gap-3 mt-3 border border-amber-300 shadow-xs">
-                  <span className="material-symbols-outlined text-amber-600 text-[24px] shrink-0 mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>warning</span>
+                  <ExclamationTriangleIcon className="w-[24px] h-[24px] text-amber-600  shrink-0 mt-0.5" />
                   <div className="flex flex-col">
                     <span className="text-xs md:text-sm text-amber-950 font-bold leading-snug">Chưa sẵn sàng, cần luyện tập thêm</span>
                     <span className="text-xs text-amber-900 mt-0.5 font-medium">
@@ -828,7 +817,7 @@ export const ExamStatsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[18px]">headphones</span>
+                      <MusicalNoteIcon className="w-[18px] h-[18px]" />
                     </div>
                     <span className="text-lg font-bold text-slate-900 font-display">Listening Growth</span>
                   </div>
@@ -901,7 +890,7 @@ export const ExamStatsPage: React.FC = () => {
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                   <div className="flex items-center gap-2.5">
                     <div className="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
-                      <span className="material-symbols-outlined text-[18px]">menu_book</span>
+                      <BookOpenIcon className="w-[18px] h-[18px]" />
                     </div>
                     <span className="text-lg font-bold text-slate-900 font-display">Reading &amp; Writing Growth</span>
                   </div>

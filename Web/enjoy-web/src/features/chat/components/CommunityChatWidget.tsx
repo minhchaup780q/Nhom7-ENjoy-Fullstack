@@ -1,4 +1,11 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import {
+  ChatBubbleLeftRightIcon,
+  XMarkIcon,
+  ExclamationTriangleIcon,
+  PaperAirplaneIcon,
+  ChatBubbleOvalLeftEllipsisIcon,
+} from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { getChatSocket } from '../services/chatSocket';
 import { apiClient } from '../../../services/apiClient';
@@ -250,15 +257,15 @@ export const CommunityChatWidget: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-40 select-none font-sans">
+    <div className="chat-widget-anchor select-none font-sans">
       {/* 1. CỬA SỔ CHAT MỞ RỘNG (TINH GỌN) */}
       {isOpen && (
-        <div className="w-[340px] sm:w-[350px] h-[460px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-4rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="chat-widget-panel w-[340px] sm:w-[350px] h-[460px] max-w-[calc(100vw-2rem)] max-h-[calc(100vh-4rem)] bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-3 duration-200">
           {/* HEADER TINH GỌN */}
           <div className="bg-gradient-to-r from-sky-600 via-sky-500 to-indigo-600 text-white px-3.5 py-2.5 flex items-center justify-between shadow-xs">
             <div className="flex items-center gap-2">
               <div className="w-7 h-7 rounded-xl bg-white/15 backdrop-blur-xs flex items-center justify-center text-white shadow-inner">
-                <span className="material-symbols-outlined text-[17px]">forum</span>
+                <ChatBubbleLeftRightIcon className="w-4 h-4" />
               </div>
               <div>
                 <h3 className="text-[13px] font-extrabold tracking-tight flex items-center gap-1.5 leading-none">
@@ -279,7 +286,7 @@ export const CommunityChatWidget: React.FC = () => {
                 className="w-7 h-7 rounded-lg hover:bg-white/20 active:bg-white/30 flex items-center justify-center text-white/90 hover:text-white transition-all cursor-pointer"
                 title="Đóng chat"
               >
-                <span className="material-symbols-outlined text-[18px]">close</span>
+                <XMarkIcon className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -398,7 +405,7 @@ export const CommunityChatWidget: React.FC = () => {
           {/* BANNER THÔNG BÁO LỖI / RATE LIMIT */}
           {errorMessage && (
             <div className="bg-rose-50 text-rose-600 text-[11px] font-bold px-3 py-1.5 border-t border-rose-100 flex items-center gap-1.5 animate-shake">
-              <span className="material-symbols-outlined text-[15px]">warning</span>
+              <ExclamationTriangleIcon className="w-4 h-4 shrink-0" />
               {errorMessage}
             </div>
           )}
@@ -424,7 +431,7 @@ export const CommunityChatWidget: React.FC = () => {
               {cooldown > 0 ? (
                 <span className="text-[10px] font-bold">{cooldown}s</span>
               ) : (
-                <span className="material-symbols-outlined text-[16px]">send</span>
+                <PaperAirplaneIcon className="w-4 h-4" />
               )}
             </button>
           </form>
@@ -438,9 +445,7 @@ export const CommunityChatWidget: React.FC = () => {
           className="w-13 h-13 rounded-full flex items-center justify-center text-white shadow-xl transition-all duration-300 cursor-pointer active:scale-90 bg-gradient-to-tr from-sky-600 via-sky-500 to-indigo-600 hover:shadow-sky-500/40 hover:scale-105 group relative"
           title="Chat cộng đồng ENjoy"
         >
-          <span className="material-symbols-outlined text-[26px] group-hover:scale-110 transition-transform">
-            chat_bubble
-          </span>
+          <ChatBubbleOvalLeftEllipsisIcon className="w-6 h-6 group-hover:scale-110 transition-transform" />
 
           {/* HUY HIỆU TIN NHẮN CHƯA ĐỌC */}
           {unreadCount > 0 && (

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CheckBadgeIcon, ArrowTrendingDownIcon, BookOpenIcon, ArrowPathIcon, ClipboardDocumentListIcon, CheckIcon, PlayIcon, Squares2X2Icon, MusicalNoteIcon } from '@heroicons/react/24/solid';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
@@ -58,12 +59,7 @@ export const PracticePage: React.FC = () => {
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex flex-col">
               <div className="flex items-center gap-2">
-                <span
-                  className="material-symbols-outlined text-sky-600 text-[22px]"
-                  style={{ fontVariationSettings: "'FILL' 1" }}
-                >
-                  verified
-                </span>
+                <CheckBadgeIcon className="w-[22px] h-[22px] text-sky-600" />
                 <h2 className="font-display font-bold text-lg text-slate-900">
                   Knowledge mastery
                 </h2>
@@ -100,7 +96,7 @@ export const PracticePage: React.FC = () => {
           <div className="bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[24px]">trending_down</span>
+                <ArrowTrendingDownIcon className="w-[24px] h-[24px]" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -125,7 +121,7 @@ export const PracticePage: React.FC = () => {
           {/* Card Header */}
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="material-symbols-outlined text-sky-600 text-[20px]">menu_book</span>
+              <BookOpenIcon className="w-[20px] h-[20px] text-sky-600" />
               <h3 className="font-display font-bold text-slate-900 text-base">
                 Topic ({vocabStats?.topics.length || 0} nội dung)
               </h3>
@@ -138,15 +134,13 @@ export const PracticePage: React.FC = () => {
           {/* Table Container */}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 text-slate-400 text-xs">
-              <span className="material-symbols-outlined text-[28px] animate-spin text-sky-600">
-                progress_activity
-              </span>
+              <ArrowPathIcon className="w-[28px] h-[28px] animate-spin text-sky-600" />
               <span>Đang tải dữ liệu tiến trình từ vựng...</span>
             </div>
           ) : vocabStats?.noExamHistory ? (
             <div className="flex flex-col items-center justify-center py-16 gap-3 px-6 text-center">
               <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
-                <span className="material-symbols-outlined text-[28px]">assignment</span>
+                <ClipboardDocumentListIcon className="w-[28px] h-[28px]" />
               </div>
               <p className="text-sm font-semibold text-slate-700">
                 Chưa có dữ liệu bài thi
@@ -214,7 +208,7 @@ export const PracticePage: React.FC = () => {
                           </button>
                         ) : (
                           <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700">
-                            <span className="material-symbols-outlined text-[16px]">check</span>
+                            <CheckIcon className="w-[16px] h-[16px]" />
                           </span>
                         )}
                       </td>
@@ -245,7 +239,7 @@ export const PracticePage: React.FC = () => {
                 onClick={() => setSelectedPracticeTopic('Tất cả các chủ đề')}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                <PlayIcon className="w-[16px] h-[16px]" />
                 <span>Luyện tập tất cả</span>
               </button>
             ) : (
@@ -253,7 +247,7 @@ export const PracticePage: React.FC = () => {
                 disabled
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-200 text-slate-400 text-xs font-bold cursor-not-allowed flex items-center justify-center gap-1.5"
               >
-                <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+                <PlayIcon className="w-[16px] h-[16px]" />
                 <span>Luyện tập tất cả</span>
               </button>
             )}
@@ -265,7 +259,7 @@ export const PracticePage: React.FC = () => {
           {/* Card Header */}
           <div className="p-5 border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <span className="material-symbols-outlined text-sky-600 text-[20px]">account_tree</span>
+              <Squares2X2Icon className="w-[20px] h-[20px] text-sky-600" />
               <h3 className="font-display font-bold text-slate-900 text-base">
                 Grammar ({GRAMMAR_DATA.length} nội dung)
               </h3>
@@ -319,7 +313,7 @@ export const PracticePage: React.FC = () => {
                         </button>
                       ) : (
                         <span className="inline-flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700">
-                          <span className="material-symbols-outlined text-[16px]">check</span>
+                          <CheckIcon className="w-[16px] h-[16px]" />
                         </span>
                       )}
                     </td>
@@ -347,7 +341,7 @@ export const PracticePage: React.FC = () => {
               onClick={() => setSelectedPracticeTopic('Tất cả các cấu trúc ngữ pháp')}
               className="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[16px]">play_arrow</span>
+              <PlayIcon className="w-[16px] h-[16px]" />
               <span>Luyện tập tất cả</span>
             </button>
           </div>
@@ -356,33 +350,33 @@ export const PracticePage: React.FC = () => {
     </div>
   )}
 
-      {/* 3. BOTTOM BANNER - AI PERSONALIZATION (VÒNG ĐỌC & VÒNG NGHE AI) */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-800 via-sky-900 to-slate-900 p-6 sm:p-8 text-white shadow-lg border border-sky-600/30">
-        {/* Glow accents */}
-        <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
-        <div className="absolute left-1/3 -top-12 w-72 h-72 rounded-full bg-sky-400/15 blur-3xl pointer-events-none" />
+      {/* 3. BOTTOM BANNER - AI PERSONALIZATION (CHỈ HIỆN ĐẦY ĐỦ KHI CÓ LỖI SAI TỪ BÀI THI) */}
+      {vocabStats?.topics?.some((t) => t.weakCount > 0) ? (
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-500 via-sky-600 to-indigo-500 p-6 sm:p-8 text-white shadow-lg border border-sky-400/40">
+          {/* Glow accents */}
+          <div className="absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/15 blur-3xl pointer-events-none" />
+          <div className="absolute left-1/3 -top-12 w-72 h-72 rounded-full bg-cyan-300/20 blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div className="flex flex-col gap-2 max-w-3xl">
-            <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-200 font-bold text-[10px] tracking-wider uppercase">
-                AI PERSONALIZATION
-              </span>
-              <span className="text-xs text-sky-200/90 font-medium">
-                Lộ trình thích ứng thông minh
-              </span>
-            </div>
+          <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className="flex flex-col gap-2 max-w-3xl">
+              <div className="flex items-center gap-2">
+                <span className="px-2.5 py-0.5 rounded-full bg-white/20 border border-white/30 text-white font-bold text-[10px] tracking-wider uppercase">
+                  AI PERSONALIZATION
+                </span>
+                <span className="text-xs text-sky-50 font-medium">
+                  Lộ trình thích ứng thông minh
+                </span>
+              </div>
 
-            <h3 className="font-display font-bold text-xl sm:text-2xl text-white tracking-tight">
-              Luyện tập cá nhân hoá theo lỗi sai bài thi
-            </h3>
-            <p className="text-xs sm:text-sm text-sky-100/80 leading-relaxed">
-              Vòng 1: Đọc đục lỗ Cambridge Part 4 • Vòng 2: Nghe hội thoại tương tác AI
-            </p>
+              <h3 className="font-display font-bold text-xl sm:text-2xl text-white tracking-tight">
+                Luyện tập cá nhân hoá theo lỗi sai bài thi
+              </h3>
+              <p className="text-xs sm:text-sm text-sky-50/95 leading-relaxed">
+                Vòng 1: Đọc đục lỗ Cambridge Part 4 • Vòng 2: Nghe hội thoại tương tác AI
+              </p>
 
-            {/* List of tags to improve */}
-            {vocabStats?.topics && vocabStats.topics.filter((t) => t.weakCount > 0).length > 0 && (
-              <div className="mt-2 text-[11px] leading-relaxed text-slate-200 bg-slate-950/40 border border-white/10 rounded-xl p-3">
+              {/* List of tags to improve */}
+              <div className="mt-2 text-[11px] leading-relaxed text-white bg-white/15 border border-white/25 rounded-xl p-3">
                 <span className="font-semibold text-white mr-1.5">Chủ đề cần cải thiện:</span>
                 <span className="space-x-1.5">
                   {vocabStats.topics
@@ -396,35 +390,35 @@ export const PracticePage: React.FC = () => {
                             `/practice/personalization?topic=${encodeURIComponent(t.topicName)}`
                           );
                         }}
-                        className="hover:underline hover:text-white font-medium cursor-pointer"
+                        className="hover:underline text-sky-50 hover:text-white font-semibold cursor-pointer"
                       >
                         {t.topicName} ({t.weakCount}),
                       </button>
                     ))}
                 </span>
               </div>
-            )}
-          </div>
+            </div>
 
-          {/* CTA Button */}
-          <div className="w-full lg:w-auto shrink-0 flex flex-col items-stretch lg:items-end">
-            <button
-              onClick={() => navigate('/practice/personalization?topic=ALL')}
-              className="px-6 py-3.5 rounded-2xl bg-white text-sky-900 hover:bg-sky-50 font-display font-extrabold text-sm tracking-wide shadow-md active:scale-95 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
-            >
-              <div className="flex items-center -space-x-1">
-                <span className="material-symbols-outlined text-[20px] text-sky-600">
-                  menu_book
-                </span>
-                <span className="material-symbols-outlined text-[20px] text-sky-700">
-                  headphones
-                </span>
-              </div>
-              <span>BẮT ĐẦU NGAY</span>
-            </button>
+            {/* CTA Button */}
+            <div className="w-full lg:w-auto shrink-0 flex flex-col items-stretch lg:items-end">
+              <button
+                onClick={() => navigate('/practice/personalization?topic=ALL')}
+                className="px-6 py-3.5 rounded-2xl bg-white text-sky-700 hover:bg-sky-50 font-display font-extrabold text-sm tracking-wide shadow-md active:scale-95 transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+              >
+                <div className="flex items-center -space-x-1">
+                  <BookOpenIcon className="w-[20px] h-[20px] text-sky-600" />
+                  <MusicalNoteIcon className="w-[20px] h-[20px] text-indigo-600" />
+                </div>
+                <span>BẮT ĐẦU NGAY</span>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      ) : (
+        <p className="text-center text-sm text-slate-400 py-8">
+          Bạn chưa có nội dung nào cần luyện tập.
+        </p>
+      )}
 
       {/* Modal Luyện tập từ vựng */}
       {selectedPracticeTopic && user?.id && (

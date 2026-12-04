@@ -5,7 +5,7 @@ import { useAuthStore } from '../../auth/store/useAuthStore';
 import { TransitionModal } from './TransitionModal';
 import { ListeningSection } from './listening/ListeningSection';
 import { ReadingSection } from './reading/ReadingSection';
-import { ClockIcon } from '@heroicons/react/24/outline';
+import { ClockIcon, SpeakerWaveIcon, BookOpenIcon } from '@heroicons/react/24/outline';
 
 export const ExamTakingPage: React.FC = () => {
   const {
@@ -85,8 +85,18 @@ export const ExamTakingPage: React.FC = () => {
       <div className="sticky top-0 z-20 bg-white border-b border-border px-4 py-2.5 flex items-center justify-between shadow-sm flex-shrink-0">
         <div className="flex flex-col">
           <span className="text-xs text-text-muted font-medium">{currentExam?.title}</span>
-          <span className="text-sm font-bold text-text-main">
-            {phase === 'LISTENING' ? '📢 Phần Nghe (Listening)' : '📖 Phần Đọc & Viết (Reading & Writing)'}
+          <span className="text-sm font-bold text-text-main inline-flex items-center gap-1.5">
+            {phase === 'LISTENING' ? (
+              <>
+                <SpeakerWaveIcon className="w-4 h-4 text-sky-600 shrink-0" />
+                <span>Phần Nghe (Listening)</span>
+              </>
+            ) : (
+              <>
+                <BookOpenIcon className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Phần Đọc &amp; Viết (Reading &amp; Writing)</span>
+              </>
+            )}
           </span>
         </div>
 
