@@ -144,8 +144,8 @@ export const PersonalizedWritingModal: React.FC<Props> = ({ skillScore, onClose 
           ) : (
             <div className="space-y-3">
               {filteredMistakes.map((m) => {
-                const mastery = m.masteryScore ?? 0;
                 const streak = m.correctStreakDays ?? 0;
+                const progress = m.status === 'MASTERED' ? 4 : streak;
 
                 return (
                   <div
@@ -176,12 +176,12 @@ export const PersonalizedWritingModal: React.FC<Props> = ({ skillScore, onClose 
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right hidden sm:block">
                         <span className="text-[11px] font-semibold text-slate-500 block">
-                          {streak >= 3 ? 'Đã nắm vững' : `Cần ôn ${3 - streak} ngày`}
+                          {m.status === 'MASTERED' ? 'Đã nắm vững' : `Tiến độ ôn ${streak}/4`}
                         </span>
                         <div className="w-16 bg-slate-200 h-1.5 rounded-full mt-1 overflow-hidden">
                           <div
                             className="bg-sky-600 h-full rounded-full transition-all"
-                            style={{ width: `${Math.round(mastery * 100)}%` }}
+                            style={{ width: `${Math.round((progress / 4) * 100)}%` }}
                           />
                         </div>
                       </div>

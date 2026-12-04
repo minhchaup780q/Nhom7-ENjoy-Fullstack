@@ -12,7 +12,8 @@ public class MistakeStatsResponse {
     private long needsReviewCount;
     private long reviewedCount;
     private long masteredCount;
-    private long dueTodayCount; // Các câu cần ôn hôm nay (streak 0 hoặc đã đủ 24h)
-    private long waiting1DayCount; // Đã đúng 1 lần, chờ ngày mai
-    private long waiting2DaysCount; // Đã đúng 2 lần, chờ ngày kia
+    private long dueTodayCount;
+    private long waiting1DayCount;
+    private long waiting3DaysCount;
+    private long waiting7DaysCount;
 }

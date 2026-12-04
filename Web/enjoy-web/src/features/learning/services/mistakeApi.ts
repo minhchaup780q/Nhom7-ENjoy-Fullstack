@@ -18,7 +18,7 @@ export interface MistakeItem {
   durationSeconds?: number;
   aiExplanationCache?: string | null;
   status: MistakeStatus;
-  correctStreakDays?: number; // 0, 1, 2, 3
+  correctStreakDays?: number; // 0, 1, 2, 3; final mastery review is represented by status
   partId?: number;
   sessionPayload?: any;
   lastPracticedAt?: string | null;
@@ -52,7 +52,8 @@ export interface MistakeStats {
   masteredCount: number;
   dueTodayCount?: number;
   waiting1DayCount?: number;
-  waiting2DaysCount?: number;
+  waiting3DaysCount?: number;
+  waiting7DaysCount?: number;
 }
 
 export const mistakeApi = {
@@ -109,7 +110,7 @@ export const mistakeApi = {
     return apiClient.post<MistakeItem>(`/api/mistakes/${id}/practice-step`, { isCorrect });
   },
 
-  // Lấy toàn bộ danh sách câu hỏi để hiển thị Lộ trình nhắc nhở (1-2-3 Ngày)
+  // Lấy toàn bộ danh sách câu hỏi để hiển thị Lộ trình nhắc nhở (1-3-7 Ngày)
   getRoadmapMistakes: () => {
     return apiClient.get<MistakeItem[]>('/api/mistakes/roadmap');
   },

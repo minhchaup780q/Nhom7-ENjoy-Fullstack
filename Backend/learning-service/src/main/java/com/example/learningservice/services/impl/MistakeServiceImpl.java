@@ -23,7 +23,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -262,15 +261,14 @@ public class MistakeServiceImpl implements MistakeService {
     @Transactional(readOnly = true)
     public PageResponse<MistakeResponse> getUserMistakesPaged(Long userId, MistakeStatus status, Integer roundType, int page, int size) {
         Pageable pageable = PageRequest.of(Math.max(0, page), Math.max(1, size), Sort.by(Sort.Direction.DESC, "createdAt"));
-        LocalDateTime todayStart = LocalDate.now().atStartOfDay();
+        LocalDateTime now = LocalDateTime.now();
         
         Page<Mistake> mistakePage;
         if (status == MistakeStatus.NEEDS_REVIEW) {
-            // Khi xem danh sách CẦN ÔN TẬP: Chỉ hiển thị các câu đến hạn ôn hôm nay (câu nào ôn rồi hôm nay sẽ ẩn đi)
             if (roundType != null) {
-                mistakePage = mistakeRepository.findDueMistakesByUserIdAndRoundType(userId, roundType, todayStart, pageable);
+                mistakePage = mistakeRepository.findDueMistakesByUserIdAndRoundType(userId, roundType, now, pageable);
             } else {
-                mistakePage = mistakeRepository.findDueMistakesByUserId(userId, todayStart, pageable);
+                mistakePage = mistakeRepository.findDueMistakesByUserId(userId, now, pageable);
             }
         } else if (status != null && roundType != null) {
             mistakePage = mistakeRepository.findByUserIdAndStatusAndRoundType(userId, status, roundType, pageable);
@@ -291,12 +289,12 @@ public class MistakeServiceImpl implements MistakeService {
     @Transactional(readOnly = true)
     public List<MistakeResponse> getPracticeQueue(Long userId, Integer roundType, int limit) {
         Pageable pageable = PageRequest.of(0, Math.max(1, limit), Sort.by(Sort.Direction.DESC, "createdAt"));
-        LocalDateTime todayStart = LocalDate.now().atStartOfDay();
+        LocalDateTime now = LocalDateTime.now();
         Page<Mistake> mistakePage;
         if (roundType != null) {
-            mistakePage = mistakeRepository.findDueMistakesByUserIdAndRoundType(userId, roundType, todayStart, pageable);
+            mistakePage = mistakeRepository.findDueMistakesByUserIdAndRoundType(userId, roundType, now, pageable);
         } else {
-            mistakePage = mistakeRepository.findDueMistakesByUserId(userId, todayStart, pageable);
+            mistakePage = mistakeRepository.findDueMistakesByUserId(userId, now, pageable);
         }
         List<MistakeResponse> list = mistakePage.getContent().stream()
                 .map(MistakeResponse::fromEntity)
@@ -340,33 +338,39 @@ public class MistakeServiceImpl implements MistakeService {
             throw new IllegalArgumentException("Unauthorized to modify this mistake.");
         }
 
-        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
         int currentStreak = mistake.getCorrectStreakDays() != null ? mistake.getCorrectStreakDays() : 0;
 
         if (isCorrect) {
-            // Nếu currentStreak == 0: Luôn cho phép thăng cấp lên streak 1 (bắt đầu chu kỳ ôn tập)
-            // Nếu currentStreak >= 1: Chỉ cho phép thăng cấp tiếp nếu lần ôn tập trước đó diễn ra vào ngày trước đó
-            boolean canAdvance = (currentStreak == 0) || (mistake.getLastPracticedAt() == null || mistake.getLastPracticedAt().toLocalDate().isBefore(today));
-            
-            if (canAdvance) {
-                int newStreak = Math.min(3, currentStreak + 1);
-                mistake.setCorrectStreakDays(newStreak);
-                mistake.setLastPracticedAt(LocalDateTime.now());
-                mistake.setNextReviewAt(today.plusDays(1).atStartOfDay());
+            if (mistake.getStatus() == MistakeStatus.MASTERED) {
+                return enrichMistakeResponse(MistakeResponse.fromEntity(mistake));
+            }
 
-                if (newStreak >= 3) {
-                    mistake.setMasteryScore(1.0);
-                    mistake.setStatus(MistakeStatus.MASTERED);
-                } else {
-                    mistake.setMasteryScore(0.0);
-                    mistake.setStatus(MistakeStatus.REVIEWED);
-                }
+            LocalDateTime nextReviewAt = mistake.getNextReviewAt();
+            if (nextReviewAt != null && nextReviewAt.isAfter(now)) {
+                return enrichMistakeResponse(MistakeResponse.fromEntity(mistake));
+            }
+
+            if (currentStreak >= 3) {
+                mistake.setStatus(MistakeStatus.MASTERED);
+                mistake.setMasteryScore(1.0);
+                mistake.setLastPracticedAt(now);
+                mistake.setNextReviewAt(null);
             } else {
-                // Đã hoàn thành mục tiêu ngày hôm nay cho câu này, chỉ cập nhật timestamp
-                mistake.setLastPracticedAt(LocalDateTime.now());
+                int newStreak = currentStreak + 1;
+                long intervalDays = switch (newStreak) {
+                    case 1 -> 1;
+                    case 2 -> 3;
+                    case 3 -> 7;
+                    default -> throw new IllegalStateException("Unsupported review streak: " + newStreak);
+                };
+                mistake.setCorrectStreakDays(newStreak);
+                mistake.setLastPracticedAt(now);
+                mistake.setNextReviewAt(now.plusDays(intervalDays));
+                mistake.setMasteryScore(newStreak / 4.0);
+                mistake.setStatus(MistakeStatus.REVIEWED);
             }
         } else {
-            // Làm sai -> reset về cần ôn tập từ đầu
             mistake.setStatus(MistakeStatus.NEEDS_REVIEW);
             mistake.setCorrectStreakDays(0);
             mistake.setMasteryScore(0.0);
@@ -392,31 +396,35 @@ public class MistakeServiceImpl implements MistakeService {
     @Transactional(readOnly = true)
     public MistakeStatsResponse getUserMistakeStats(Long userId) {
         List<Mistake> mistakes = mistakeRepository.findByUserId(userId);
-        LocalDate today = LocalDate.now();
+        LocalDateTime now = LocalDateTime.now();
 
         long needsReview = 0;
         long reviewed = 0;
         long mastered = 0;
         long dueToday = 0;
         long waiting1Day = 0;
-        long waiting2Days = 0;
+        long waiting3Days = 0;
+        long waiting7Days = 0;
 
         for (Mistake m : mistakes) {
             MistakeStatus st = m.getStatus() != null ? m.getStatus() : MistakeStatus.NEEDS_REVIEW;
             int streak = m.getCorrectStreakDays() != null ? m.getCorrectStreakDays() : 0;
-            boolean isDueToday = (m.getLastPracticedAt() == null || m.getLastPracticedAt().toLocalDate().isBefore(today));
+            LocalDateTime nextReviewAt = m.getNextReviewAt();
+            boolean isDue = nextReviewAt == null || !nextReviewAt.isAfter(now);
 
-            if (st == MistakeStatus.MASTERED || streak >= 3) {
+            if (st == MistakeStatus.MASTERED) {
                 mastered++;
-            } else if (isDueToday) {
+            } else if (isDue) {
                 dueToday++;
-                needsReview++; // Số câu cần ôn tập hôm nay
+                needsReview++;
             } else {
-                reviewed++; // Đang trong lịch chờ ngày tiếp theo
+                reviewed++;
                 if (streak == 1) {
                     waiting1Day++;
                 } else if (streak == 2) {
-                    waiting2Days++;
+                    waiting3Days++;
+                } else if (streak == 3) {
+                    waiting7Days++;
                 }
             }
         }
@@ -428,7 +436,8 @@ public class MistakeServiceImpl implements MistakeService {
                 .masteredCount(mastered)
                 .dueTodayCount(dueToday)
                 .waiting1DayCount(waiting1Day)
-                .waiting2DaysCount(waiting2Days)
+                .waiting3DaysCount(waiting3Days)
+                .waiting7DaysCount(waiting7Days)
                 .build();
     }
 
