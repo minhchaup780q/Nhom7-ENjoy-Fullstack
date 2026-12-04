@@ -321,53 +321,29 @@ VALUES
       'sentence', '[] any giraffes under the tree? - No, [].',
       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+giraffes+under+the+tree%3F+-+No%2C+there+aren%27t.&type=2',
-      'answer', 'Are there | there aren''t',
+      'answer', JSON_ARRAY('Are there', 'there aren''t'),
       'distractors', JSON_ARRAY('there are')
     ),
     JSON_OBJECT(
       'order', 7,
-      'sentence', '[] there a lizard on the motorbike? - Yes, there is.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_7.webp',
-      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+lizard+on+the+motorbike%3F+-+Yes%2C+there+is.&type=2',
-      'answer', 'Is',
-      'distractors', JSON_ARRAY('Are')
-    ),
-    JSON_OBJECT(
-      'order', 8,
-      'sentence', 'Are there any hippos in the garden? - No, there aren''t. [] two crocodiles.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_8.webp',
-      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+hippos+in+the+garden%3F+-+No%2C+there+aren%27t.+There+are+two+crocodiles.&type=2',
-      'answer', 'There are',
-      'distractors', JSON_ARRAY('There is')
-    ),
-    JSON_OBJECT(
-      'order', 9,
-      'sentence', 'Is there a tiger next to the bus stop? - Yes, there [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_9.webp',
-      'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+tiger+next+to+the+bus+stop%3F+-+Yes%2C+there+is.&type=2',
-      'answer', 'is',
-      'distractors', JSON_ARRAY('are')
-    ),
-    JSON_OBJECT(
-      'order', 10,
       'sentence', 'Is there a zebra next to the car? - No, there []. There is a snake.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_10.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+zebra+next+to+the+car%3F+-+No%2C+there+isn%27t.+There+is+a+snake.&type=2',
       'answer', 'isn''t',
       'distractors', JSON_ARRAY('aren''t')
     ),
     JSON_OBJECT(
-      'order', 11,
+      'order', 8,
       'sentence', '[] an elephant on the train? - Yes, there is.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_11.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+an+elephant+on+the+train%3F+-+Yes%2C+there+is.&type=2',
       'answer', 'Is there',
       'distractors', JSON_ARRAY('Are there')
     ),
     JSON_OBJECT(
-      'order', 12,
+      'order', 9,
       'sentence', 'Are there any snakes []? - No, there aren''t. There are three monkeys.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_12.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/fill_in_blank_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+snakes+under+the+car%3F+-+No%2C+there+aren%27t.+There+are+three+monkeys.&type=2',
       'answer', 'under the car',
       'distractors', JSON_ARRAY('on the car')

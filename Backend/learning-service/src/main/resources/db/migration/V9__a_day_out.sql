@@ -317,7 +317,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'There is [] park.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+is+a+park.&type=2',
       'answer', 'a',
       'distractors', JSON_ARRAY('an', 'the')
@@ -325,7 +325,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'There [] big flowers.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+are+big+flowers.&type=2',
       'answer', 'are',
       'distractors', JSON_ARRAY('is', 'isn''t')
@@ -333,7 +333,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'There [] any animals.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+aren%27t+any+animals.&type=2',
       'answer', 'aren''t',
       'distractors', JSON_ARRAY('are', 'isn''t')
@@ -341,7 +341,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', '[] any trees? - Yes, there are green trees.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_4.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+trees%3F+-+Yes%2C+there+are+green+trees.&type=2',
       'answer', 'Are there',
       'distractors', JSON_ARRAY('Is there', 'There are')
@@ -349,7 +349,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', '[] a lorry? - No, there isn''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_5.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+lorry%3F+-+No%2C+there+isn%27t.&type=2',
       'answer', 'Is there',
       'distractors', JSON_ARRAY('Are there', 'Is this')
@@ -357,7 +357,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Are there any cars? - Yes, [] three cars.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_6.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+cars%3F+-+Yes%2C+there+are+three+cars.&type=2',
       'answer', 'there are',
       'distractors', JSON_ARRAY('there is', 'this is')
@@ -365,7 +365,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'Is there a shop? - Yes, [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_7.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+shop%3F+-+Yes%2C+there+is.&type=2',
       'answer', 'there is',
       'distractors', JSON_ARRAY('there are', 'there')
@@ -373,7 +373,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'Are there [] cars? - No, there aren''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/re_order_8.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ADayOut/fill_in_blank_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+there+any+cars%3F+-+No%2C+there+aren%27t.&type=2',
       'answer', 'any',
       'distractors', JSON_ARRAY('a', 'the')

@@ -306,7 +306,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'The cow has got a [] face.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_sad.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+cow+has+got+a+sad+face.&type=2',
       'answer', 'sad',
       'distractors', JSON_ARRAY('happy', 'funny')
@@ -314,7 +314,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'The horse [] white hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_has_got.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+horse+has+got+white+hair.&type=2',
       'answer', 'has got',
       'distractors', JSON_ARRAY('have got', 'hasn''t got')
@@ -322,7 +322,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Has the donkey [] short ears? - No, it hasn''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_got_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Has+the+donkey+got+short+ears%3F+-+No%2C+it+hasn%27t.&type=2',
       'answer', 'got',
       'distractors', JSON_ARRAY('get', 'have')
@@ -330,7 +330,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', 'The small goat has got [] eyes.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_angry.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+small+goat+has+got+angry+eyes.&type=2',
       'answer', 'angry',
       'distractors', JSON_ARRAY('small', 'ugly')
@@ -338,7 +338,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', 'The spider [] a big head.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_s_got.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+spider+%27s+got+a+big+head.&type=2',
       'answer', '''s got',
       'distractors', JSON_ARRAY('have', 'had')
@@ -346,7 +346,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'The cat has got [] feet.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_big.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+cat+has+got+big+feet.&type=2',
       'answer', 'big',
       'distractors', JSON_ARRAY('ugly', 'blue')
@@ -354,7 +354,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'It''s [] long hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_got_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+got+long+hair.&type=2',
       'answer', 'got',
       'distractors', JSON_ARRAY('get', 'has')
@@ -362,7 +362,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'It''s got a [] face.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_funny.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It%27s+got+a+funny+face.&type=2',
       'answer', 'funny',
       'distractors', JSON_ARRAY('sad', 'nice')
@@ -370,7 +370,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', 'It [] a big body.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_hasnt_got_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It+hasn%27t+got+a+big+body.&type=2',
       'answer', 'hasn''t got',
       'distractors', JSON_ARRAY('haven''t got', 'don''t got')
@@ -378,7 +378,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', '[] the cat got a long face? - No, it hasn''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_has.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Has+the+cat+got+a+long+face%3F+-+No%2C+it+hasn%27t.&type=2',
       'answer', 'Has',
       'distractors', JSON_ARRAY('Have', 'Had')
@@ -386,7 +386,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'Has the donkey [] small feet?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_got_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Has+the+donkey+got+small+feet%3F&type=2',
       'answer', 'got',
       'distractors', JSON_ARRAY('get', 'has')
@@ -394,7 +394,7 @@ VALUES
     JSON_OBJECT(
       'order', 12,
       'sentence', 'The horse [] short legs.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_hasnt_got_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/fill_in_blank_part2_12.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+horse+hasn%27t+got+short+legs.&type=2',
       'answer', 'hasn''t got',
       'distractors', JSON_ARRAY('haven''t got', 'has got')
@@ -429,7 +429,7 @@ VALUES
     ),
     JSON_OBJECT(
       'order', 3,
-      'sentence', 'Has the donkey got short ears? - No, it hasn''t.',
+      'sentence', 'Has the donkey got short ears?',
       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part2_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Has+the+donkey+got+short+ears%3F+-+No%2C+it+hasn%27t.&type=2'
     ),
@@ -470,37 +470,37 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'It has got a black tail.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_9.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part2_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=It+has+got+a+black+tail.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'Has she got a happy dog?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_10.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part2_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Has+she+got+a+happy+dog%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Have you got a funny sheep?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_11.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part2_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+a+funny+sheep%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'He has got a beautiful goat.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_12.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part2_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He+has+got+a+beautiful+goat.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'She''s got a grey cat and he''s got a brown dog.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_13.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part2_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+got+a+grey+cat+and+he%27s+got+a+brown+dog.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'John hasn''t got cows on the farm.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_14.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/speaking_part2_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=John+hasn%27t+got+cows+on+the+farm.&type=2'
     )
   )

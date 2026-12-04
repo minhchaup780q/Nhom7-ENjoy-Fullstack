@@ -258,7 +258,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', '[] you like some lemonade? - No, thank you.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_would_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+some+lemonade%3F+-+No%2C+thank+you.&type=2',
       'answer', 'Would',
       'distractors', JSON_ARRAY('Have')
@@ -266,7 +266,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', '[] I have an apple, please? - Yes, here you are.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_can_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+an+apple%2C+please%3F+-+Yes%2C+here+you+are.&type=2',
       'answer', 'Can',
       'distractors', JSON_ARRAY('Would')
@@ -274,7 +274,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Would you [] some grapes? - No, thank you.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_like_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+some+grapes%3F+-+No%2C+thank+you.&type=2',
       'answer', 'like',
       'distractors', JSON_ARRAY('have')
@@ -282,7 +282,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', '[] a mango, please? - Here you are.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_can_i_have_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+a+mango%2C+please%3F+-+Here+you+are.&type=2',
       'answer', 'Can I have',
       'distractors', JSON_ARRAY('Do you like')
@@ -290,7 +290,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', 'Can I have some bread, please? []',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_sorry_we_havent_got_any_bread.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+some+bread%2C+please%3F+-+Sorry%2C+we+haven%27t+got+any+bread.&type=2',
       'answer', 'Sorry, we haven''t got any bread.',
       'distractors', JSON_ARRAY('Yes, thank you.')
@@ -298,7 +298,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Would you [] some meatballs? - No, thank you.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_like_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+some+meatballs%3F+-+No%2C+thank+you.&type=2',
       'answer', 'like',
       'distractors', JSON_ARRAY('have')
@@ -306,7 +306,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'Can I have some [], please? - Yes, here you are.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_beans.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+some+beans%2C+please%3F+-+Yes%2C+here+you+are.&type=2',
       'answer', 'beans',
       'distractors', JSON_ARRAY('salad')
@@ -314,7 +314,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', '[] you like some meat? - Yes, please.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_would_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+some+meat%3F+-+Yes%2C+please.&type=2',
       'answer', 'Would',
       'distractors', JSON_ARRAY('Can')
@@ -322,7 +322,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', 'Would you like a banana? - []',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_no_thank_you.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+a+banana%3F+-+No%2C+thank+you.&type=2',
       'answer', 'No, thank you.',
       'distractors', JSON_ARRAY('No, please.')
@@ -330,7 +330,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', '[] I have some water, please?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_can_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+some+water%2C+please%3F&type=2',
       'answer', 'Can',
       'distractors', JSON_ARRAY('Would')
@@ -338,7 +338,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'I''ve got mangoes here. - Great, [] one mango?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_can_i_have_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=I%27ve+got+mangoes+here.+-+Great%2C+can+I+have+one+mango%3F&type=2',
       'answer', 'can I have',
       'distractors', JSON_ARRAY('would I like')
@@ -346,7 +346,7 @@ VALUES
     JSON_OBJECT(
       'order', 12,
       'sentence', 'Have you got some fruit? - Yes, I have. [] some grapes or oranges?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_would_you_like.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/fill_in_blank_part2_12.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+some+fruit%3F+-+Yes%2C+I+have.+Would+you+like+some+grapes+or+oranges%3F&type=2',
       'answer', 'Would you like',
       'distractors', JSON_ARRAY('Can I have')
@@ -370,43 +370,42 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Would you like some lemonade?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part3_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+some+lemonade%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'Do you like mangoes?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part3_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Do+you+like+mangoes%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'Can I have some chocolate, please?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part3_3.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+some+chocolate%2C+please%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Does Grandpa like grapes?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part3_4.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Grandpa+like+grapes%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'What do you like?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part3_5.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+do+you+like%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Can I have some beans, please?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part3_6.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+have+some+beans%2C+please%3F&type=2'
     )
   )
 ),
  'Re-order Sentence: Food & Drink Questions', @part_food_drink_2);
-
 -- ============================================================
 -- SESSION 9: SPEAKING_SENTENCE  (order_index = 9)
 -- ============================================================

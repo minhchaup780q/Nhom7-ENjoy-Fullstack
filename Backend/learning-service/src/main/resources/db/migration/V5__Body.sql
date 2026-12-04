@@ -319,7 +319,7 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Have you got brown []? - Yes, I have.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hair_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+brown+hair%3F+-+Yes%2C+I+have.&type=2',
       'answer', 'hair',
       'distractors', JSON_ARRAY('ears', 'eyes')
@@ -327,7 +327,7 @@ VALUES
     JSON_OBJECT(
       'order', 2,
       'sentence', 'He''s got blue eyes. He [] got brown eyes.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hasnt.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+got+blue+eyes.+He+hasn%27t+got+brown+eyes.&type=2',
       'answer', 'hasn''t',
       'distractors', JSON_ARRAY('has', 'not')
@@ -335,7 +335,7 @@ VALUES
     JSON_OBJECT(
       'order', 3,
       'sentence', 'She''s got yellow []. She hasn''t got black hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hair_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+got+yellow+hair.+She+hasn%27t+got+black+hair.&type=2',
       'answer', 'hair',
       'distractors', JSON_ARRAY('body', 'ears')
@@ -343,7 +343,7 @@ VALUES
     JSON_OBJECT(
       'order', 4,
       'sentence', 'They''ve got [] hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_black.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They%27ve+got+black+hair.&type=2',
       'answer', 'black',
       'distractors', JSON_ARRAY('green', 'blue')
@@ -351,7 +351,7 @@ VALUES
     JSON_OBJECT(
       'order', 5,
       'sentence', 'They [] got red tails.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_havent.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+haven%27t+got+red+tails.&type=2',
       'answer', 'haven''t',
       'distractors', JSON_ARRAY('have', 'has')
@@ -359,7 +359,7 @@ VALUES
     JSON_OBJECT(
       'order', 6,
       'sentence', '[] they got blue hands? - No, they haven''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_have.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+they+got+blue+hands%3F+-+No%2C+they+haven%27t.&type=2',
       'answer', 'Have',
       'distractors', JSON_ARRAY('Has', 'Do')
@@ -367,7 +367,7 @@ VALUES
     JSON_OBJECT(
       'order', 7,
       'sentence', 'Have they got [] eyes? Yes, they have.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_blue.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+they+got+blue+eyes%3F+Yes%2C+they+have.&type=2',
       'answer', 'blue',
       'distractors', JSON_ARRAY('black', 'brown')
@@ -375,7 +375,7 @@ VALUES
     JSON_OBJECT(
       'order', 8,
       'sentence', 'Have you got red []? - Yes, I have.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_eyes.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+red+eyes%3F+-+Yes%2C+I+have.&type=2',
       'answer', 'eyes',
       'distractors', JSON_ARRAY('hair', 'body')
@@ -383,7 +383,7 @@ VALUES
     JSON_OBJECT(
       'order', 9,
       'sentence', '[] haven''t got blue hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_they.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+haven%27t+got+blue+hair.&type=2',
       'answer', 'They',
       'distractors', JSON_ARRAY('She', 'He')
@@ -391,7 +391,7 @@ VALUES
     JSON_OBJECT(
       'order', 10,
       'sentence', 'Jennie [] black hands.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hasnt_got.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Jennie+hasn%27t+got+black+hands.&type=2',
       'answer', 'hasn''t got',
       'distractors', JSON_ARRAY('have', 'has got')
@@ -399,7 +399,7 @@ VALUES
     JSON_OBJECT(
       'order', 11,
       'sentence', 'They have got yellow [].',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_tails.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+have+got+yellow+tails.&type=2',
       'answer', 'tails',
       'distractors', JSON_ARRAY('tales', 'nails')
@@ -423,67 +423,67 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'Have you got brown hair? - Yes, I have.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hair_1.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+brown+hair%3F+-+Yes%2C+I+have.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'He''s got blue eyes. He hasn''t got brown eyes.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hasnt.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=He%27s+got+blue+eyes.+He+hasn%27t+got+brown+eyes.&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'She''s got yellow hair. She hasn''t got black hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hair_2.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+got+yellow+hair.+She+hasn%27t+got+black+hair.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'They''ve got black hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_black.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They%27ve+got+black+hair.&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'They haven''t got red tails.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_havent.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+haven%27t+got+red+tails.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Have they got blue hands? - No, they haven''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_have.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+they+got+blue+hands%3F+-+No%2C+they+haven%27t.&type=2'
     ),
     JSON_OBJECT(
       'order', 7,
       'sentence', 'Have they got blue eyes? Yes, they have.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_blue.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_7.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+they+got+blue+eyes%3F+Yes%2C+they+have.&type=2'
     ),
     JSON_OBJECT(
       'order', 8,
       'sentence', 'Have you got red eyes? - Yes, I have.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_eyes.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_8.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+red+eyes%3F+-+Yes%2C+I+have.&type=2'
     ),
     JSON_OBJECT(
       'order', 9,
       'sentence', 'They haven''t got blue hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_they.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_9.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+haven%27t+got+blue+hair.&type=2'
     ),
     JSON_OBJECT(
       'order', 10,
       'sentence', 'Jennie hasn''t got black hands.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_hasnt_got.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_10.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Jennie+hasn%27t+got+black+hands.&type=2'
     ),
     JSON_OBJECT(
       'order', 11,
       'sentence', 'They have got yellow tails.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/fill_in_blank_tails.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_11.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+have+got+yellow+tails.&type=2'
     )
   )
@@ -506,37 +506,37 @@ VALUES
     JSON_OBJECT(
       'order', 1,
       'sentence', 'They have got black hair.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_They_have_got_black_hair.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_1.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+have+got+black+hair.&type=2'
     ),
     JSON_OBJECT(
       'order', 2,
       'sentence', 'Have you got yellow hair?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_Have_you_got_yellow_hair.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_2.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+you+got+yellow+hair%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 3,
       'sentence', 'She''s got blue eyes.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_Shes_got_blue_eyes.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_3.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=She%27s+got+blue+eyes.&type=2'
     ),
     JSON_OBJECT(
       'order', 4,
       'sentence', 'Have they got grey hair?',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_Have_they_got_grey_hair.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_4.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Have+they+got+grey+hair%3F&type=2'
     ),
     JSON_OBJECT(
       'order', 5,
       'sentence', 'They''ve got black tails.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_Theyve_got_black_tails.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_5.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=They%27ve+got+black+tails.&type=2'
     ),
     JSON_OBJECT(
       'order', 6,
       'sentence', 'Has he got green hair? - No, he hasn''t.',
-      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_Has_he_got_green_hair_No_he_hasnt.webp',
+      'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/speaking_6.webp',
       'audio_url', 'https://dict.youdao.com/dictvoice?audio=Has+he+got+green+hair%3F+-+No%2C+he+hasn%27t.&type=2'
     )
   )
