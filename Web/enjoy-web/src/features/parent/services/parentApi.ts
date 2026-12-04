@@ -40,7 +40,7 @@ export interface ParentInsightPayload {
 
 export const parentApi = {
   getChildSummary: (childId: number): Promise<ParentChildSummary> =>
-    apiClient.get<ParentChildSummary>('/api/parent/dashboard/child-summary', {
+    apiClient.get<ParentChildSummary>('/api/progress/parent/child-summary', {
       params: { childId },
     }),
 

@@ -45,6 +45,7 @@ export const ParentDashboardPage: React.FC = () => {
   const [summary, setSummary] = useState<ParentChildSummary | null>(null);
   const [loadingChildren, setLoadingChildren] = useState(true);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summaryError, setSummaryError] = useState<string | null>(null);
   const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
   const [aiInsight, setAiInsight] = useState<ParentWeeklyInsight | null>(null);
   const [loadingInsight, setLoadingInsight] = useState(false);
@@ -82,14 +83,14 @@ export const ParentDashboardPage: React.FC = () => {
     loadChildren();
   }, []);
 
-  useEffect(() => {
-    if (!selectedChildId) return;
+  const loadChildSummary = (childId: number) => {
     setLoadingSummary(true);
+    setSummaryError(null);
     setAiInsight(null);
     setTargetSavedMsg(null);
     setEmailReportMsg(null);
     parentApi
-      .getChildSummary(selectedChildId)
+      .getChildSummary(childId)
       .then((data) => {
         setSummary(data);
         if (data.examTarget) {
@@ -97,8 +98,16 @@ export const ParentDashboardPage: React.FC = () => {
           setEditReadingShields(data.examTarget.readingShields ?? 4);
         }
       })
-      .catch(() => setSummary(null))
+      .catch((err) => {
+        setSummary(null);
+        setSummaryError(err?.message || 'Không thể tải dữ liệu học tập của bé.');
+      })
       .finally(() => setLoadingSummary(false));
+  };
+
+  useEffect(() => {
+    if (!selectedChildId) return;
+    loadChildSummary(selectedChildId);
   }, [selectedChildId]);
 
   const selectedChild = linkedChildren.find((c) => c.studentId === selectedChildId) || null;
@@ -263,12 +272,30 @@ export const ParentDashboardPage: React.FC = () => {
               })}
             </div>
 
-            {loadingSummary || !summary ? (
+            {loadingSummary ? (
               <div className="bg-white rounded-3xl border border-slate-200 p-12 flex flex-col items-center justify-center gap-3 text-slate-400">
                 <div className="w-8 h-8 border-4 border-sky-500 border-t-transparent rounded-full animate-spin" />
                 <span className="text-sm font-semibold">
                   Đang tổng hợp dữ liệu học tập của {selectedChild?.studentName}...
                 </span>
+              </div>
+            ) : summaryError || !summary ? (
+              <div className="bg-white rounded-3xl border border-rose-200 p-8 text-center space-y-3">
+                <ExclamationTriangleIcon className="w-10 h-10 text-rose-500 mx-auto" />
+                <p className="text-sm font-bold text-slate-800">
+                  {summaryError || 'Không thể tải dữ liệu học tập của bé.'}
+                </p>
+                <p className="text-xs text-slate-500">
+                  Vui lòng kiểm tra `learning-service` và `user-service` đã khởi động lại sau khi cập nhật code mới.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => selectedChildId && loadChildSummary(selectedChildId)}
+                  className="px-5 py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer inline-flex items-center gap-2"
+                >
+                  <ArrowPathIcon className="w-4 h-4" />
+                  <span>Thử lại</span>
+                </button>
               </div>
             ) : (
               <>
