@@ -33,7 +33,7 @@ public class TopicWithProgressDto {
      * - "FULL"    : Cần học cả từ vựng (1-5) lẫn ngữ pháp (6-10)
      * - "GRAMMAR_ONLY" : Đã pass từ vựng, chỉ còn học ngữ pháp
      * - "VOCAB_ONLY"   : Đã pass ngữ pháp, chỉ còn học từ vựng (hiếm)
-     * - "HIDDEN"  : Đã pass toàn bộ => ẩn topic này đi
+     * - "HIDDEN"  : Đã pass toàn bộ => UI ẩn topic này, nhưng vẫn dùng để tính tiến độ lộ trình
      */
     private String learningStatus;
 
@@ -42,7 +42,7 @@ public class TopicWithProgressDto {
      * - FULL: "Number • Grammar: Greetings, Names & Age"
      * - GRAMMAR_ONLY: "Grammar: Greetings, Names & Age"
      * - VOCAB_ONLY: "Number"
-     * - HIDDEN: null (không hiển thị)
+     * - HIDDEN: vẫn có tiêu đề để giữ thông tin topic trong dữ liệu tiến độ (không hiển thị)
      */
     private String displayTitle;
 

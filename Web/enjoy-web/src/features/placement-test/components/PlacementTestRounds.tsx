@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { SpeakerWaveIcon, ArrowRightIcon, RocketLaunchIcon } from '@heroicons/react/24/solid';
 import type {
   Round1Question,
@@ -7,6 +7,7 @@ import type {
   Round1Answer,
   Round2Answer,
   Round3Answer,
+  Round2Meaning,
 } from '../../learning/types/placementTest';
 
 // ================================================================
@@ -32,11 +33,11 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
 
   // Phát audio mỗi khi chuyển sang câu mới
   useEffect(() => {
-    if (current?.audio_url) {
+    if (current?.audioUrl) {
       if (audioRef.current) {
         audioRef.current.pause();
       }
-      const audio = new Audio(current.audio_url);
+      const audio = new Audio(current.audioUrl);
       audioRef.current = audio;
 
       audio.onplay = () => setIsPlaying(true);
@@ -52,15 +53,15 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
     return () => {
       audioRef.current?.pause();
     };
-  }, [currentIdx, current?.audio_url]);
+  }, [currentIdx, current?.audioUrl]);
 
   const handlePlayAudio = () => {
-    if (!current?.audio_url) return;
+    if (!current?.audioUrl) return;
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
       audioRef.current.play().catch(() => {});
     } else {
-      const audio = new Audio(current.audio_url);
+      const audio = new Audio(current.audioUrl);
       audioRef.current = audio;
       audio.onplay = () => setIsPlaying(true);
       audio.onended = () => setIsPlaying(false);
@@ -77,7 +78,7 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
     if (!current || !selectedOptionId) return;
 
     const newAnswer: Round1Answer = {
-      question_id: current.question_id,
+      question_id: current.questionId,
       topic: current.topic,
       selected_option_id: selectedOptionId,
     };
@@ -109,7 +110,7 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
         <span className="pt-round-badge">Vòng 1</span>
         <h2 className="pt-round-title">Nghe từ vựng và chọn hình ảnh đúng</h2>
         <p className="pt-progress-text">
-          Câu {currentIdx + 1} / {questions.length} • Chủ đề: <strong>{current.topic}</strong>
+          Câu {currentIdx + 1} / {questions.length} • Chủ đề:           <strong>{current.topic}</strong>
         </p>
       </div>
 
@@ -140,17 +141,16 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
             >
               <div className="pt-option-img-wrapper">
                 <img
-                  src={opt.image_url}
-                  alt={opt.label}
+                  src={opt.imageUrl}
+                  alt=""
                   className="pt-option-img"
                   onError={(e) => {
                     // Fallback nếu ảnh không load được
                     (e.target as HTMLImageElement).src =
-                      'https://placehold.co/200x200/png?text=' + encodeURIComponent(opt.label);
+                      'https://placehold.co/200x200/png';
                   }}
                 />
               </div>
-              <span className="pt-option-label">{opt.label}</span>
             </div>
           );
         })}
@@ -175,18 +175,24 @@ export const ListenAndChooseImageRound: React.FC<ListenAndChooseImageRoundProps>
 
 interface MatchPairRoundProps {
   questions: Round2Question[];
+  meanings: Round2Meaning[];
   onComplete: (answers: Round2Answer[]) => void;
 }
 
-export const MatchPairRound: React.FC<MatchPairRoundProps> = ({ questions, onComplete }) => {
+export const MatchPairRound: React.FC<MatchPairRoundProps> = ({ questions, meanings, onComplete }) => {
   const BATCH_SIZE = 6;
   const [batchIndex, setBatchIndex] = useState(0);
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null);
   const [selectedRight, setSelectedRight] = useState<number | null>(null);
   const [matched, setMatched] = useState<{ leftIdx: number; rightIdx: number }[]>([]);
   const [answers, setAnswers] = useState<Round2Answer[]>([]);
+  const [rightItems, setRightItems] = useState<Round2Meaning[]>(() => {
+    const firstBatchIds = questions.slice(0, BATCH_SIZE).map(q => `meaning-${q.questionId}`);
+    return meanings.filter(m => firstBatchIds.includes(m.id)).sort(() => Math.random() - 0.5);
+  });
+  const batch = questions.slice(batchIndex * BATCH_SIZE, (batchIndex + 1) * BATCH_SIZE);
+  const totalBatches = Math.max(1, Math.ceil(questions.length / BATCH_SIZE));
 
-  // Guard check nếu danh sách câu hỏi rỗng
   if (!questions || questions.length === 0) {
     return (
       <div className="pt-round pt-vocab-round">
@@ -202,66 +208,50 @@ export const MatchPairRound: React.FC<MatchPairRoundProps> = ({ questions, onCom
     );
   }
 
-  const getBatch = useCallback((idx: number) => {
-    const start = idx * BATCH_SIZE;
-    return questions.slice(start, start + BATCH_SIZE);
-  }, [questions]);
-
-  const batch = getBatch(batchIndex);
-  const totalBatches = Math.max(1, Math.ceil(questions.length / BATCH_SIZE));
-
-  const [rightItems, setRightItems] = useState<{ meaning: string; originalIdx: number }[]>(() => {
-    return [...batch.map((q, i) => ({ meaning: q.meaning, originalIdx: i }))]
-      .sort(() => Math.random() - 0.5);
-  });
-
-  useEffect(() => {
-    setRightItems(
-      [...batch.map((q, i) => ({ meaning: q.meaning, originalIdx: i }))]
-        .sort(() => Math.random() - 0.5)
-    );
-    setMatched([]);
+  const handleMatch = (leftIdx: number, rightIdx: number) => {
+    if (matched.some(m => m.leftIdx === leftIdx || m.rightIdx === rightIdx)) return;
+    setMatched(prev => [...prev, { leftIdx, rightIdx }]);
+    const question = batch[leftIdx];
+    setAnswers(prev => [...prev, {
+      question_id: question.questionId,
+      topic: question.topic,
+      word: question.word,
+      selected_meaning: rightItems[rightIdx].id,
+    }]);
     setSelectedLeft(null);
     setSelectedRight(null);
-  }, [batchIndex, questions]);
+  };
 
   const handleLeftClick = (idx: number) => {
     if (matched.some(m => m.leftIdx === idx)) return;
+    if (selectedRight !== null) {
+      handleMatch(idx, selectedRight);
+      return;
+    }
     setSelectedLeft(idx === selectedLeft ? null : idx);
   };
 
   const handleRightClick = (idx: number) => {
     if (matched.some(m => m.rightIdx === idx)) return;
+    if (selectedLeft !== null) {
+      handleMatch(selectedLeft, idx);
+      return;
+    }
     setSelectedRight(idx === selectedRight ? null : idx);
   };
-
-  useEffect(() => {
-    if (selectedLeft !== null && selectedRight !== null) {
-      const newMatch = { leftIdx: selectedLeft, rightIdx: selectedRight };
-      setMatched(prev => [...prev, newMatch]);
-
-      const q = batch[selectedLeft];
-      const selectedMeaning = rightItems[selectedRight].meaning;
-      setAnswers(prev => [
-        ...prev,
-        {
-          question_id: q.question_id,
-          topic: q.topic,
-          word: q.word,
-          selected_meaning: selectedMeaning,
-        },
-      ]);
-
-      setSelectedLeft(null);
-      setSelectedRight(null);
-    }
-  }, [selectedLeft, selectedRight, batch, rightItems]);
 
   const allMatched = matched.length === batch.length;
 
   const handleNext = () => {
     if (batchIndex + 1 < totalBatches) {
-      setBatchIndex(prev => prev + 1);
+      const nextIndex = batchIndex + 1;
+      const nextQuestions = questions.slice(nextIndex * BATCH_SIZE, (nextIndex + 1) * BATCH_SIZE);
+      const nextMeaningIds = nextQuestions.map(q => `meaning-${q.questionId}`);
+      setRightItems(meanings.filter(m => nextMeaningIds.includes(m.id)).sort(() => Math.random() - 0.5));
+      setMatched([]);
+      setSelectedLeft(null);
+      setSelectedRight(null);
+      setBatchIndex(nextIndex);
     } else {
       onComplete(answers);
     }
@@ -285,7 +275,7 @@ export const MatchPairRound: React.FC<MatchPairRoundProps> = ({ questions, onCom
         <div className="pt-match-col pt-match-left">
           {batch.map((q, idx) => (
             <button
-              key={q.question_id || idx}
+              key={q.questionId || idx}
               id={`vocab-left-${idx}`}
               className={`pt-match-item ${selectedLeft === idx ? 'selected' : ''} ${isLeftMatched(idx) ? 'matched' : ''}`}
               onClick={() => handleLeftClick(idx)}
@@ -334,11 +324,12 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
 }) => {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Round3Answer[]>([]);
+  const [fillAnswer, setFillAnswer] = useState('');
 
   // Tách câu thành các từ xáo trộn cho từng câu hỏi
   const [wordBanks, setWordBanks] = useState<string[][]>(() =>
     (questions || []).map(q => {
-      const words = (q.sentence || '').split(' ').filter(Boolean);
+      const words = q.words || [];
       const shuffled = [...words].sort(() => Math.random() - 0.5);
       if (words.length > 1 && shuffled.join(' ') === words.join(' ')) {
         const temp = shuffled[0];
@@ -355,7 +346,7 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
     return (
       <div className="pt-round pt-grammar-round">
         <div className="pt-round-header">
-          <span className="pt-round-badge">Vòng 3</span>
+          <span className="pt-round-badge">Vòng 2</span>
           <h2 className="pt-round-title">Sắp xếp các từ thành câu đúng</h2>
         </div>
         <p className="text-center text-text-muted py-8">Không có câu hỏi cho phần thi này.</p>
@@ -389,15 +380,16 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
     const newAnswers: Round3Answer[] = [
       ...answers,
       {
-        question_id: current.question_id,
+        question_id: current.questionId,
         topic: current.topic,
-        user_sentence: userSentence,
+        user_sentence: current.type === 'FILL_IN_BLANK' ? fillAnswer : userSentence,
       },
     ];
     setAnswers(newAnswers);
 
     if (currentIdx + 1 < questions.length) {
       setCurrentIdx(prev => prev + 1);
+      setFillAnswer('');
     } else {
       onComplete(newAnswers);
     }
@@ -406,27 +398,48 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
   return (
     <div className="pt-round pt-grammar-round">
       <div className="pt-round-header">
-        <span className="pt-round-badge">Vòng 3</span>
-        <h2 className="pt-round-title">Sắp xếp các từ thành câu hoàn chỉnh</h2>
+        <span className="pt-round-badge">Vòng 2</span>
+        <h2 className="pt-round-title">
+          {current.type === 'FILL_IN_BLANK'
+            ? 'Quan sát hình và chọn từ thích hợp'
+            : 'Sắp xếp các từ thành câu hoàn chỉnh'}
+        </h2>
         <p className="pt-progress-text">
           Câu {currentIdx + 1} / {questions.length} • {current.topic}
         </p>
       </div>
 
-      {/* Hiển thị nghĩa tiếng Việt để user dịch sang tiếng Anh */}
-      {current.meaning && (
-        <div className="text-center mb-5 p-3 rounded-xl bg-primary-soft/50 border border-primary/20">
-          <span className="text-xs font-bold text-text-muted uppercase tracking-wider block mb-1">
-            Dịch câu sau sang tiếng Anh:
-          </span>
-          <span className="text-lg font-extrabold text-primary">
-            "{current.meaning}"
-          </span>
-        </div>
-      )}
-
-      {/* Khung câu user đang ghép */}
-      <div className="pt-sentence-area">
+      {current.type === 'FILL_IN_BLANK' ? (
+        <>
+          {current.imageUrl && (
+            <div className="pt-fill-image-wrap">
+              <img
+                className="pt-fill-image"
+                src={current.imageUrl}
+                alt={`Hình minh họa: ${current.topic}`}
+              />
+            </div>
+          )}
+          <div className="text-center mb-5 p-3 rounded-xl bg-primary-soft/50 border border-primary/20">
+            <span className="text-lg font-extrabold text-primary">{current.prompt}</span>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3 mb-6">
+            {(current.options || []).map(option => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={fillAnswer === option}
+                className={`pt-word-chip pt-fill-option ${fillAnswer === option ? 'selected' : ''}`}
+                onClick={() => setFillAnswer(option)}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+        </>
+      ) : (
+        <>
+        <div className="pt-sentence-area">
         <div className="pt-sentence-slots">
           {userOrder[currentIdx].length === 0 ? (
             <span className="pt-sentence-placeholder">Chạm vào từ bên dưới để ghép câu...</span>
@@ -458,12 +471,14 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
           </button>
         ))}
       </div>
+        </>
+      )}
 
       <button
         id={`btn-sentence-submit-${currentIdx}`}
         type="button"
         className="pt-continue-btn"
-        disabled={userOrder[currentIdx].length === 0}
+        disabled={current.type === 'FILL_IN_BLANK' ? !fillAnswer : userOrder[currentIdx].length === 0}
         onClick={handleSubmitSentence}
       >
         {currentIdx + 1 < questions.length ? (

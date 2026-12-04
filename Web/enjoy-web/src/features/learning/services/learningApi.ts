@@ -175,26 +175,14 @@ export const learningApi = {
   // PLACEMENT TEST APIs
   // ============================================================
 
-  /** Tải trực tiếp đề bài kiểm tra đầu vào từ file JSON trên AWS S3 (tự động fallback sang local/Backend nếu S3 chặn CORS) */
-  fetchPlacementTestFromS3: async (): Promise<PlacementTestData> => {
-    const s3Url = 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/placement_test.json';
-    try {
-      const response = await axios.get<PlacementTestData>(s3Url);
-      return response.data;
-    } catch (s3Error) {
-      console.warn("Không thể tải trực tiếp từ S3 (do S3 chưa bật CORS), đang lấy từ local fallback...", s3Error);
-      try {
-        const localRes = await axios.get<PlacementTestData>('/placement_test.json');
-        return localRes.data;
-      } catch {
-        return await apiClient.get<PlacementTestData>('/api/placement-test/content');
-      }
-    }
+  /** Tải đề đã được backend loại bỏ answer key từ classpath */
+  fetchPlacementTestFromClasspath: async (): Promise<PlacementTestData> => {
+    return await apiClient.get<PlacementTestData>('/api/placement-test/content');
   },
 
   /** Tạo hoặc lấy đề bài kiểm tra đầu vào */
   generatePlacementTest: async (): Promise<PlacementTestData> => {
-    return await learningApi.fetchPlacementTestFromS3();
+    return await learningApi.fetchPlacementTestFromClasspath();
   },
 
   /** Nộp bài kiểm tra đầu vào */
@@ -209,6 +197,15 @@ export const learningApi = {
     return apiClient.get<{ hasCompleted: boolean }>('/api/placement-test/status', {
       params: { userId }
     });
+  },
+
+  /** Kiểm tra user đã làm bài test hoặc đã chọn mục tiêu lộ trình */
+  hasInitializedLearningPath: async (userId: number): Promise<boolean> => {
+    const [status, target] = await Promise.all([
+      learningApi.getPlacementTestStatus(userId),
+      learningApi.getUserTarget(userId),
+    ]);
+    return status.hasCompleted || (target.listeningShields > 0 && target.readingShields > 0);
   },
 
   /** Lấy danh sách Topics kèm trạng thái học cá nhân hóa của user */
