@@ -208,7 +208,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Would Like & Can I Have',
+  'title', 'Would you like...? / Can I have...?',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use the structure: "Can I have ..., please?" when we want food or drink.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+the+structure+Can+I+have+please+when+we+want+food+or+drink.&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/grammar_part2_1.webp'),
@@ -241,7 +241,7 @@ VALUES
     JSON_OBJECT('order', 29, 'type', 'QUESTION',    'text', 'Would you like some grapes? - [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Would+you+like+some+grapes%3F+-+Yes,+please.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Here you are.','is_correct',FALSE), JSON_OBJECT('id','opt_2','text','Yes, please.','is_correct',TRUE)))
   )
 ),
- 'Grammar: Would Like & Can I Have', @part_food_drink_2);
+ 'Would you like...? / Can I have...?', @part_food_drink_2);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

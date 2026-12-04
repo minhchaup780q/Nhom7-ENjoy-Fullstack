@@ -274,7 +274,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Let''s & Can (Permission)',
+  'title', 'Let''s + verb / Can I...? (permission)',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "Let''s + Verb infinitive" to suggest doing something together.'),
@@ -303,7 +303,7 @@ VALUES
     JSON_OBJECT('order', 25, 'type', 'QUESTION',    'text', '[] I sleep in the kitchen? - No, you can''t.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Can+I+sleep+in+the+kitchen?+-+No,+you+can%27t.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Can','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Can''t','is_correct',FALSE)))
   )
 ),
- 'Grammar: Let''s & Can (Permission)', @part_room);
+ 'Let''s + verb / Can I...? (permission)', @part_room);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

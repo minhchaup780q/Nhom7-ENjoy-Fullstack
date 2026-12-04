@@ -241,7 +241,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Possessives',
+  'title', 'Possessives: my/your, ''s & Whose',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/grammar_part1_1.webp'),
@@ -268,7 +268,7 @@ VALUES
     JSON_OBJECT('order', 23, 'type', 'QUESTION',    'text', '[] doll is this? - It''s Cati''s doll.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Whose+doll+is+this?+-+It''s+Cati''s+doll.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Whose','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Who','is_correct',FALSE)))
   )
 ),
- 'Grammar: Possessives', @part_toys_1);
+ 'Possessives: my/your, ''s & Whose', @part_toys_1);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

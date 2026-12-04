@@ -239,7 +239,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Want (Yes/No & Wh-Questions)',
+  'title', 'Does/What does ... want?',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn to ask about wants (Yes/No question)!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+to+ask+about+wants+Yes+No+question!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "Does he/she want ... ?" to ask if a third person wants something. Not me. Not you.'),
@@ -261,7 +261,7 @@ VALUES
     JSON_OBJECT('order', 18, 'type', 'QUESTION',    'text', 'What does she want? - She [] a teddy.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+does+she+want?+-+She+wants+a+teddy.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','wants','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','does','is_correct',FALSE)))
   )
 ),
- 'Grammar: Want (Yes/No & Wh-Questions)', @part_toys_2);
+ 'Does/What does ... want?', @part_toys_2);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

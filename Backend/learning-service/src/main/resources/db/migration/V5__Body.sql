@@ -285,7 +285,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Have Got',
+  'title', 'Have got: Features & Questions',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use ''have got'' to talk about possessions (things we own), relationships, body parts, etc.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+have+got+to+talk+about+possessions+things+we+own,+relationships,+body+parts,+etc.&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/grammar_1.webp'),
@@ -302,7 +302,7 @@ VALUES
     JSON_OBJECT('order', 13, 'type', 'QUESTION',    'text', 'They [] green eyes.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=They+haven''t+got+green+eyes.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','haven''t got','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','has got','is_correct',FALSE)))
   )
 ),
- 'Grammar: Have Got', @part_body);
+ 'Have got: Features & Questions', @part_body);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

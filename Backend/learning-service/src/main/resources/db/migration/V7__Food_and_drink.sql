@@ -254,7 +254,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Like / Likes & Do/Does',
+  'title', 'Like/likes + Do/Does',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/grammar_part1_1.webp'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'Little Duck is happy when he has water -> He says: "I like water".'),
@@ -283,7 +283,7 @@ VALUES
     JSON_OBJECT('order', 25, 'type', 'QUESTION',    'text', 'Does Grandma Duck like mangoes? - Yes, she [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Does+Grandma+Duck+like+mangoes?+-+Yes,+she+does.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','does','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','do','is_correct',FALSE)))
   )
 ),
- 'Grammar: Like / Likes & Do/Does', @part_food_drink);
+ 'Like/likes + Do/Does', @part_food_drink);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

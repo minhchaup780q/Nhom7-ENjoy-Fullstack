@@ -265,7 +265,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Adverbs of Place & Can Questions',
+  'title', 'V-ing + place / What can...?',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'First, how to use adverbs of place after like / enjoy + V-ing!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=First,+how+to+use+adverbs+of+place+after+like+enjoy+V-ing!&type=2'),
@@ -290,7 +290,7 @@ VALUES
     JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', 'What can you [] at the beach? - I can swim.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=What+can+you+do+at+the+beach?+-+I+can+swim.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','do','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','doing','is_correct',FALSE)))
   )
 ),
- 'Grammar: Adverbs of Place & Can Questions', @part_at_the_beach);
+ 'V-ing + place / What can...?', @part_at_the_beach);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

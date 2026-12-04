@@ -267,7 +267,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: There is / There are',
+  'title', 'There is/are: existence',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'EXPLANATION', 'text', 'We use "There is" / "There isn''t" / "Is there" when we talk about the existence of ONE thing.'),
@@ -300,7 +300,7 @@ VALUES
     JSON_OBJECT('order', 29, 'type', 'QUESTION',    'text', '[] three cars.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+are+three+cars.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','There are','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','There is','is_correct',FALSE)))
   )
 ),
- 'Grammar: There is / There are', @part_a_day_out);
+ 'There is/are: existence', @part_a_day_out);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

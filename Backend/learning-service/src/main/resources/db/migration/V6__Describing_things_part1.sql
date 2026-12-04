@@ -334,7 +334,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Describing Things',
+  'title', 'Be + Adjectives (singular/plural)',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use is / are + adjective to describe someone or something.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+is+are+adjective+to+describe+someone+or+something.&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/grammar_part1_1.webp'),
@@ -359,7 +359,7 @@ VALUES
     JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', 'The sheep has got a [].', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=The+sheep+has+got+a+pink+nose.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','pink nose','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','nose pink','is_correct',FALSE), JSON_OBJECT('id','opt_3','text','nose green','is_correct',FALSE)))
   )
 ),
- 'Grammar: Describing Things', @part_describing_1);
+ 'Be + Adjectives (singular/plural)', @part_describing_1);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

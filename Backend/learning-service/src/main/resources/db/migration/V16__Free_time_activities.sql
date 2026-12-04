@@ -287,7 +287,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Like / Enjoy + V-ing',
+  'title', 'Like/Enjoy + V-ing; Me too/So do I',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'We use the structure: Subject + like / enjoy + V-ing to talk about activities or hobbies we love.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+the+structure:+Subject+like+enjoy+V-ing+to+talk+about+activities+or+hobbies+we+love.&type=2'),
@@ -311,7 +311,7 @@ VALUES
     JSON_OBJECT('order', 20, 'type', 'QUESTION',    'text', 'I like this bag. - So [] I.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=I+like+this+bag.+-+So+do+I.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','do','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','am','is_correct',FALSE)))
   )
 ),
- 'Grammar: Like / Enjoy + V-ing', @part_free_time);
+ 'Like/Enjoy + V-ing; Me too/So do I', @part_free_time);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

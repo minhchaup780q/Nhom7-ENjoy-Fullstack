@@ -241,7 +241,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: There is / There are + Prepositions',
+  'title', 'There is/are + prepositions of place',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'We use "There is/There are" to say what we see, and we add a Preposition to say where it is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+There+is+There+are+to+say+what+we+see,+and+we+add+a+Preposition+to+say+where+it+is.&type=2'),
@@ -262,7 +262,7 @@ VALUES
     JSON_OBJECT('order', 17, 'type', 'QUESTION',    'text', 'There [] any crocodiles in the shop.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=There+aren%27t+any+crocodiles+in+the+shop.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','aren''t','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','isn''t','is_correct',FALSE)))
   )
 ),
- 'Grammar: There is / There are + Prepositions', @part_animal);
+ 'There is/are + prepositions of place', @part_animal);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

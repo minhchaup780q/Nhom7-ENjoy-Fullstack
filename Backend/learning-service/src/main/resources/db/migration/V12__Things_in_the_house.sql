@@ -253,7 +253,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: There is / There are + Prepositions',
+  'title', 'There is/are + two places',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'We use "There is/There are" to say what we see, and we add a Preposition to say where it is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+There+is+There+are+to+say+what+we+see,+and+we+add+a+Preposition+to+say+where+it+is.&type=2'),
@@ -279,7 +279,7 @@ VALUES
     JSON_OBJECT('order', 22, 'type', 'QUESTION',    'text', '[] there a chair [] the desk? - Yes, there is.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Is+there+a+chair+behind+the+desk?+-+Yes,+there+is.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Is - behind','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Isn''t - behind','is_correct',FALSE)))
   )
 ),
- 'Grammar: There is / There are + Prepositions', @part_things_house);
+ 'There is/are + two places', @part_things_house);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

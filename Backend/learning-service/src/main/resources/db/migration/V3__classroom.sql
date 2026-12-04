@@ -262,7 +262,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  'Grammar classroom', 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Where is it?',
+  'title', 'Where is/are...? + Prepositions',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'Let''s learn grammar!', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Let''s+learn+grammar!&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'Look at the yellow crayon! Can you find it?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Look+at+the+yellow+crayon!+Can+you+find+it?&type=2'),
@@ -288,7 +288,7 @@ VALUES
     JSON_OBJECT('order', 22, 'type', 'QUESTION',    'text', 'Are the crayons next to the rubber?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+the+crayons+next+to+the+rubber?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Yes, they are.','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','No, they aren''t.','is_correct',FALSE)))
   )
 ),
- 'Grammar: Where is it?', @part_classroom);
+ 'Where is/are...? + Prepositions', @part_classroom);
 
 -- Vòng 7: FILL_IN_BLANK
 INSERT INTO `sessions`

@@ -272,7 +272,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Has / hasn''t got & Has ... got? Questions',
+  'title', 'Has got: Descriptions & Questions',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use ''has got'' to talk about things someone owns such as body parts (foot, hand, etc)', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+has+got+to+talk+about+things+someone+owns+such+as+body+parts+foot,+hand,+etc&type=2'),
     JSON_OBJECT('order', 2,  'type', 'IMAGE',       'image_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/grammar_part2_1.webp'),
@@ -289,7 +289,7 @@ VALUES
     JSON_OBJECT('order', 13, 'type', 'QUESTION',    'text', 'It''s an ugly spider with a [] head.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=It''s+an+ugly+spider+with+a+big+head.&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','big','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','small','is_correct',FALSE), JSON_OBJECT('id','opt_3','text','ugly','is_correct',FALSE)))
   )
 ),
- 'Has / hasn''t got & Has ... got? Questions', @part_describing_2);
+ 'Has got: Descriptions & Questions', @part_describing_2);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)

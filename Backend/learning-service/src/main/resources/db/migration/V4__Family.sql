@@ -268,7 +268,7 @@ VALUES
 (NOW(), 1, 0, NOW(), 1, NULL,
  NULL, 'GRAMMAR', 6,
  JSON_OBJECT(
-  'title', 'Grammar: Family & Friends',
+  'title', 'Family: he/she/they + is/are',
   'blocks', JSON_ARRAY(
     JSON_OBJECT('order', 1,  'type', 'TEXT_SPEECH', 'text', 'We use "Who is..." to ask about a person.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=We+use+Who+is+to+ask+about+a+person.&type=2'),
     JSON_OBJECT('order', 2,  'type', 'TEXT_SPEECH', 'text', 'You could use ''she'' for ONE girl/woman and ''he'' for ONE boy/man.', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=You+could+use+she+for+ONE+girl+woman+and+he+for+ONE+boy+man.&type=2'),
@@ -293,7 +293,7 @@ VALUES
     JSON_OBJECT('order', 21, 'type', 'QUESTION',    'text', '[] they your mom and dad?', 'audio_url', 'https://dict.youdao.com/dictvoice?audio=Are+they+your+mom+and+dad?&type=2', 'options', JSON_ARRAY(JSON_OBJECT('id','opt_1','text','Are','is_correct',TRUE), JSON_OBJECT('id','opt_2','text','Is','is_correct',FALSE)))
   )
 ),
- 'Grammar: Family & Friends', @part_family);
+ 'Family: he/she/they + is/are', @part_family);
 
 -- ============================================================
 -- SESSION 7: FILL_IN_BLANK  (order_index = 7)
