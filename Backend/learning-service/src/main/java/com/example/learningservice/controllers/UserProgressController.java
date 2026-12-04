@@ -3,6 +3,7 @@ package com.example.learningservice.controllers;
 import com.example.learningservice.dto.SkillComparisonResponse;
 import com.example.learningservice.dto.UserStatsResponse;
 import com.example.learningservice.entities.UserProgress;
+import com.example.learningservice.services.ParentAccessService;
 import com.example.learningservice.services.UserProgressService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,12 +19,17 @@ import java.util.List;
 public class UserProgressController {
 
     private final UserProgressService userProgressService;
+    private final ParentAccessService parentAccessService;
 
     @GetMapping("/my-progress")
-    public ResponseEntity<List<UserProgress>> getMyProgress(@RequestHeader(value = "X-User-Id", required = false) Long userId) {
+    public ResponseEntity<List<UserProgress>> getMyProgress(
+            @RequestHeader(value = "X-User-Id", required = false) Long headerUserId,
+            @RequestParam(value = "userId", required = false) Long queryUserId) {
+        Long userId = (queryUserId != null) ? queryUserId : headerUserId;
         if (userId == null) {
             return ResponseEntity.badRequest().build();
         }
+        parentAccessService.verifyAccess(headerUserId, userId);
         return ResponseEntity.ok(userProgressService.getUserProgress(userId));
     }
 
@@ -35,6 +41,7 @@ public class UserProgressController {
         if (userId == null) {
             return ResponseEntity.badRequest().build();
         }
+        parentAccessService.verifyAccess(headerUserId, userId);
         return ResponseEntity.ok(userProgressService.getUserStats(userId));
     }
 
@@ -48,6 +55,7 @@ public class UserProgressController {
         if (userId == null) {
             return ResponseEntity.badRequest().build();
         }
+        parentAccessService.verifyAccess(headerUserId, userId);
         return ResponseEntity.ok(userProgressService.getSkillComparisonStats(userId, date, compareDate));
     }
 

@@ -38,6 +38,20 @@ function playAudio(url: string, fallbackText?: string): void {
   });
 }
 
+function shuffleOptions(options: string[], seed: string): string[] {
+  const shuffled = [...options];
+  let randomSeed = 0;
+  for (let index = 0; index < seed.length; index += 1) {
+    randomSeed = (randomSeed * 31 + seed.charCodeAt(index)) >>> 0;
+  }
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    randomSeed = (Math.imul(randomSeed, 1664525) + 1013904223) >>> 0;
+    const swapIndex = randomSeed % (index + 1);
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
 export const FillInBlankExercise: React.FC<Props> = ({
   payload,
   vocabularies,
@@ -45,25 +59,53 @@ export const FillInBlankExercise: React.FC<Props> = ({
   onMistake,
   onProgress
 }) => {
-  const items: FillInBlankItem[] = payload.items || [];
+  const items: FillInBlankItem[] = (payload.items || []) as FillInBlankItem[];
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<string | null>(null);
-  const [footerStatus, setFooterStatus] = useState<FooterStatus>('idle');
-  const [options, setOptions] = useState<string[]>([]);
+  const [interaction, setInteraction] = useState<{
+    itemKey: string;
+    selectedAnswers: (string | null)[];
+    status: FooterStatus;
+  }>({ itemKey: '', selectedAnswers: [], status: 'idle' });
   
   const currentItem = items[currentIndex];
+  const answers = currentItem
+    ? Array.isArray(currentItem.answer) ? currentItem.answer : [currentItem.answer]
+    : [];
+  const currentItemKey = currentItem ? JSON.stringify([currentIndex, currentItem]) ?? '' : '';
+  const isCurrentItemInteraction = interaction.itemKey === currentItemKey;
+  const selectedAnswers = isCurrentItemInteraction
+    ? interaction.selectedAnswers
+    : Array(answers.length).fill(null);
+  const footerStatus = isCurrentItemInteraction ? interaction.status : 'idle';
+  const allOptions = currentItem
+    ? shuffleOptions(
+        [
+          ...answers,
+          ...new Set((currentItem.distractors || []).filter(option => !answers.includes(option))),
+        ],
+        `${currentItem.order}:${currentItem.sentence}`
+      )
+    : [];
+  const optionBank = (() => {
+    const selectedCounts = new Map<string, number>();
+    selectedAnswers.forEach(answer => {
+      if (answer !== null) {
+        selectedCounts.set(answer, (selectedCounts.get(answer) || 0) + 1);
+      }
+    });
+
+    return allOptions.filter(option => {
+      const selectedCount = selectedCounts.get(option) || 0;
+      if (selectedCount === 0) return true;
+      selectedCounts.set(option, selectedCount - 1);
+      return false;
+    });
+  })();
 
   useEffect(() => {
     let timeoutId: ReturnType<typeof setTimeout>;
 
     if (currentItem) {
-      // shuffle answer + distractors
-      const rawOptions = [currentItem.answer, ...(currentItem.distractors || [])];
-      const shuffled = [...rawOptions].sort(() => Math.random() - 0.5);
-      setOptions(shuffled);
-      setSelectedOption(null);
-      setFooterStatus('idle');
-
       // Play audio automatically
       if (currentItem.audio_url) {
         timeoutId = setTimeout(() => playAudio(currentItem.audio_url, currentItem.sentence), 300);
@@ -84,43 +126,67 @@ export const FillInBlankExercise: React.FC<Props> = ({
   if (!currentItem) return null;
 
   const handleSelectOption = (option: string) => {
-    if (footerStatus === 'correct' || footerStatus === 'incorrect') return;
-    if (selectedOption === option) {
-      setSelectedOption(null);
-      setFooterStatus('idle');
-    } else {
-      setSelectedOption(option);
-      setFooterStatus('selected');
-    }
+    if (footerStatus === 'correct') return;
+    const blankIndex = selectedAnswers.findIndex(answer => answer === null);
+    if (blankIndex === -1) return;
+    const updatedAnswers = [...selectedAnswers];
+    updatedAnswers[blankIndex] = option;
+    setInteraction({
+      itemKey: currentItemKey,
+      selectedAnswers: updatedAnswers,
+      status: updatedAnswers.every(answer => answer !== null) ? 'selected' : 'idle',
+    });
+  };
+
+  const handleRemoveAnswer = (blankIndex: number) => {
+    if (footerStatus === 'correct' || selectedAnswers[blankIndex] === null) return;
+    const updatedAnswers = [...selectedAnswers];
+    updatedAnswers[blankIndex] = null;
+    setInteraction({
+      itemKey: currentItemKey,
+      selectedAnswers: updatedAnswers,
+      status: updatedAnswers.every(answer => answer !== null) ? 'selected' : 'idle',
+    });
   };
 
   const handleCheck = () => {
-    if (!selectedOption) return;
+    if (selectedAnswers.length !== answers.length || selectedAnswers.some(answer => answer === null)) return;
     
-    if (selectedOption === currentItem.answer) {
-      setFooterStatus('correct');
+    const isCorrect = selectedAnswers.every((answer, index) => answer === answers[index]);
+    if (isCorrect) {
+      setInteraction({ ...interaction, status: 'correct' });
       // Có thể thêm âm thanh ting ở đây
     } else {
-      setFooterStatus('incorrect');
+      setInteraction({ ...interaction, status: 'incorrect' });
       if (onMistake) {
-        const matchedVocab = vocabularies?.find(v => v.word.toLowerCase() === currentItem.answer.toLowerCase())
-          || vocabularies?.[currentIndex]
-          || vocabularies?.[0];
+        const submittedAnswer = selectedAnswers.join(', ');
+        const vocabId = vocabularies?.[currentIndex]?.id
+          || vocabularies?.find(v => v.word.toLowerCase() === answers[0]?.toLowerCase())?.id
+          || vocabularies?.[0]?.id
+          || 1;
 
-        if (matchedVocab) {
-          onMistake({
-            questionId: matchedVocab.id,
-            roundType: 7,
-            wrongAnswerSubmitted: selectedOption,
-          });
-        }
+        onMistake({
+          questionId: vocabId,
+          roundType: 7,
+          wrongAnswerSubmitted: submittedAnswer,
+          phonemeErrorType: JSON.stringify({
+            sentence: currentItem.sentence,
+            answer: currentItem.answer,
+            distractors: currentItem.distractors,
+            imageUrl: currentItem.image_url,
+            audioUrl: currentItem.audio_url,
+          }),
+        });
       }
     }
   };
 
   const handleRetry = () => {
-    setSelectedOption(null);
-    setFooterStatus('idle');
+    setInteraction({
+      itemKey: currentItemKey,
+      selectedAnswers: Array(answers.length).fill(null),
+      status: 'idle',
+    });
   };
 
   const handleNext = () => {
@@ -140,12 +206,26 @@ export const FillInBlankExercise: React.FC<Props> = ({
       <div className="text-2xl md:text-3xl font-bold font-display text-text-main flex flex-wrap justify-center items-center gap-x-2 gap-y-4 leading-relaxed drop-shadow-sm">
         {parts.map((part, index) => {
           if (index % 2 === 1) {
-            // Đây là phần ô trống
-            const isFilled = footerStatus === 'correct' && selectedOption === currentItem.answer;
+            const blankIndex = (index - 1) / 2;
+            const isFilled = selectedAnswers[blankIndex] !== null;
+            const blankClass = footerStatus === 'correct'
+              ? 'text-success border-success scale-110'
+              : footerStatus === 'incorrect' && isFilled
+                ? 'text-red-600 border-red-500'
+                : isFilled
+                  ? 'text-text-main border-primary cursor-pointer hover:border-red-500'
+                  : 'border-[#e5e5e5] text-transparent';
             return (
-              <span key={index} className={`inline-block border-b-4 pb-1 px-4 text-center min-w-[80px] transition-all duration-300 ${isFilled ? 'text-success border-success scale-110' : 'border-[#e5e5e5] text-transparent'}`}>
-                {isFilled ? part : '_____'}
-              </span>
+              <button
+                key={index}
+                type="button"
+                onClick={() => handleRemoveAnswer(blankIndex)}
+                disabled={!isFilled || footerStatus === 'correct'}
+                aria-label={isFilled ? `Return ${selectedAnswers[blankIndex]} to the answer choices` : 'Empty blank'}
+                className={`inline-block border-b-4 pb-1 px-4 text-center min-w-[80px] transition-all duration-300 disabled:cursor-default ${blankClass}`}
+              >
+                {selectedAnswers[blankIndex] ?? '_____'}
+              </button>
             );
           }
           return <span key={index} className="text-text-main">{part}</span>;
@@ -183,39 +263,19 @@ export const FillInBlankExercise: React.FC<Props> = ({
           {renderSentence()}
         </div>
 
-        {/* Các nút chọn đáp án (cùng một hàng) */}
         <div className="w-full flex flex-row flex-wrap justify-center gap-4 mt-4">
-          {options.map((opt, idx) => {
-            let variant: 'gray' | 'green' | 'red' | 'blue' = 'gray';
-            let btnClass = '!text-text-main hover:!border-primary/50';
-            
-            if (selectedOption === opt) {
-              if (footerStatus === 'correct') {
-                variant = 'green';
-                btnClass = '!text-white';
-              } else if (footerStatus === 'incorrect') {
-                variant = 'red';
-                btnClass = '!text-white animate-[shake_0.4s_ease-in-out]';
-              } else {
-                // Đã chọn tạm thời nhưng chưa kiểm tra -> Nền xám đậm, chữ trắng
-                variant = 'gray';
-                btnClass = '!bg-gray-700 hover:!bg-gray-800 !text-white !border-gray-700 !shadow-[0_4px_0_#1f2937] active:!shadow-none scale-105';
-              }
-            }
-
-            return (
-              <Button3D
-                key={idx}
-                variant={variant}
-                size="md"
-                className={`text-base md:text-lg font-bold font-display tracking-wide px-6 md:px-10 transition-all ${btnClass}`}
-                onClick={() => handleSelectOption(opt)}
-                disabled={footerStatus === 'correct' || footerStatus === 'incorrect'}
-              >
-                {opt}
-              </Button3D>
-            );
-          })}
+          {optionBank.map((option, index) => (
+            <Button3D
+              key={`${option}-${index}`}
+              variant="gray"
+              size="md"
+              className="text-base md:text-lg font-bold font-display tracking-wide px-6 md:px-10 transition-all !text-text-main hover:!border-primary/50"
+              onClick={() => handleSelectOption(option)}
+              disabled={footerStatus === 'correct' || !selectedAnswers.some(answer => answer === null)}
+            >
+              {option}
+            </Button3D>
+          ))}
         </div>
       </div>
 
@@ -227,8 +287,8 @@ export const FillInBlankExercise: React.FC<Props> = ({
           onNext={handleNext}
           onRetry={footerStatus === 'incorrect' ? handleRetry : undefined}
           hideNextButton={footerStatus === 'incorrect'}
-          disabled={!selectedOption}
-          correctAnswer={currentItem.answer}
+          disabled={selectedAnswers.some(answer => answer === null)}
+          correctAnswer={answers.join(', ')}
           nextLabel={currentIndex === items.length - 1 ? 'Hoàn thành' : 'Tiếp tục'}
         />
       </div>

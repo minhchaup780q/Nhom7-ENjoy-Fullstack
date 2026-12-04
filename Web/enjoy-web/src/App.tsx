@@ -1,70 +1,110 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Bars3Icon } from '@heroicons/react/24/outline';
 import { SidebarLeft } from './layouts/SidebarLeft';
-import { SidebarRight } from './layouts/SidebarRight';
+import { TopHeader } from './layouts/TopHeader';
 import { SidebarAdmin } from './layouts/SidebarAdmin';
 import { AppRoutes } from './routes/AppRoutes';
-import { SessionPlayer } from './features/learning/components/SessionPlayer';
-import type { Session } from './features/learning/types';
+import { CommunityChatWidget } from './features/chat/components/CommunityChatWidget';
 import './App.css';
 
-// Bộ điều phối Giao diện chính (khi nào nên hiện/ẩn Sidebar )
+// Bộ điều phối Giao diện chính (TopHeader trên đỉnh + SidebarLeft bên trái + Main content)
 function App() {
-  const [playingSession, setPlayingSession] = useState<Session | null>(null);
   const location = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // 1. Kiểm tra xem người dùng có đang ở trang Login hoặc Register hay không
+  // Tự động đóng Drawer khi chuyển trang
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const isAuthPage = ['/login', '/register'].includes(location.pathname);
+  // Trang Welcome / Placement Test: ẩn toàn bộ sidebar, hiện full-screen
+  const isWelcomePage = location.pathname === '/welcome';
   const isAdminPage = location.pathname.startsWith('/admin');
 
-  // 2. Trường hợp 1: Người dùng đang học bài -> Ẩn toàn bộ Sidebar để hiển thị màn hình làm bài tập tràn màn hình (Full-screen)
-  if (playingSession) {
-    return (
-      <SessionPlayer
-        session={playingSession}
-        onClose={() => setPlayingSession(null)}
-      />
-    );
-  }
-
-  // 3. Người dùng đang ở trang Đăng nhập / Đăng ký => Ẩn 2 Sidebar bên trái & bên phải để hiển thị Form Đăng nhập căn giữa
-  if (isAuthPage) {
+  // 1. Trang Welcome / Placement Test => Full-screen không sidebar
+  if (isWelcomePage) {
     return (
       <div className="min-h-screen bg-white w-full">
-        <AppRoutes onStartSession={(session) => setPlayingSession(session)} />
+        <AppRoutes />
       </div>
     );
   }
 
-  // 4. Người dùng đang ở trang Admin => Hiển thị Sidebar Admin
+  // 2. Trang Đăng nhập / Đăng ký => Căn giữa không sidebar
+  if (isAuthPage) {
+    return (
+      <div className="min-h-screen bg-white w-full">
+        <AppRoutes />
+      </div>
+    );
+  }
+
+  // 3. Trang Admin => Hiển thị Sidebar Admin
   if (isAdminPage) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex w-full relative">
-        <SidebarAdmin />
-        <main className="flex-grow min-h-screen pl-64 pr-0 flex flex-col bg-[#f8fafc]">
-          <div className="p-8 w-full flex-grow flex flex-col">
-            <AppRoutes onStartSession={(session) => setPlayingSession(session)} />
+      <div className="admin-shell bg-[#f8fafc]">
+        <div
+          className={`drawer-backdrop ${isMobileMenuOpen ? 'is-open' : ''}`}
+          onClick={() => setIsMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+        <SidebarAdmin
+          isOpen={isMobileMenuOpen}
+          onClose={() => setIsMobileMenuOpen(false)}
+        />
+        <main className="admin-main bg-[#f8fafc]">
+          <div className="admin-mobile-topbar">
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(true)}
+              className="mobile-menu-btn w-10 h-10 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+              aria-label="Mở menu quản trị"
+            >
+              <Bars3Icon className="w-6 h-6" />
+            </button>
+            <span className="font-display font-extrabold text-base text-primary tracking-wide">
+              ENjoy Admin
+            </span>
+            <div className="w-10" />
+          </div>
+          <div className="admin-content">
+            <AppRoutes />
           </div>
         </main>
       </div>
     );
   }
 
-  // 5. Người dùng ở các trang bình thường -> Hiển thị đầy đủ Bố cục 3 cột (Sidebar trái - Nội dung chính AppRoutes - Sidebar phải)
+  // 4. Các trang người dùng: SidebarLeft bên trái + TopHeader trên đỉnh + Main content
   return (
-    <div className="min-h-screen bg-white flex w-full relative">
+    <div className="app-shell bg-[#f8fafc]">
+      <div
+        className={`drawer-backdrop ${isMobileMenuOpen ? 'is-open' : ''}`}
+        onClick={() => setIsMobileMenuOpen(false)}
+        aria-hidden="true"
+      />
+
       {/* Sidebar Left Navigation Menu */}
-      <SidebarLeft />
+      <SidebarLeft
+        isOpen={isMobileMenuOpen}
+        onClose={() => setIsMobileMenuOpen(false)}
+      />
 
-      {/* Main Container Content Area */}
-      <main className="flex-grow min-h-screen pl-64 pr-0 lg:pr-80 flex flex-col bg-bg-light">
-        <AppRoutes onStartSession={(session) => setPlayingSession(session)} />
-      </main>
+      {/* Main Container Content Area with Top Header */}
+      <div className="app-main-wrap bg-[#f8fafc]">
+        {/* Thanh Top Header chứa Streak, Gems, Hearts, Khóa học, Avatar */}
+        <TopHeader onOpenMenu={() => setIsMobileMenuOpen(true)} />
 
-      {/* Sidebar Right Info Stats Widgets */}
-      <div className="w-80 fixed right-0 top-0 bottom-0 border-l-2 border-border-main overflow-y-auto hidden lg:block bg-white">
-        <SidebarRight />
+        {/* Nội dung trang */}
+        <main className="app-main-content flex flex-col">
+          <AppRoutes />
+        </main>
       </div>
+
+      {/* Widget Chat Cộng Đồng luôn nổi cố định ở góc dưới bên phải */}
+      <CommunityChatWidget />
     </div>
   );
 }

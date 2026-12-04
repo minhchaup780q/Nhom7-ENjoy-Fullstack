@@ -1,0 +1,550 @@
+/* ============================================================================
+   ENJOY WEB - CENTRALIZED RESPONSIVE SYSTEM
+   ============================================================================
+   Tập trung toàn bộ quy tắc Responsive theo từng Breakpoint & Orientation.
+   Dễ dàng chỉnh sửa thông số qua CSS Variables ở :root hoặc từng @media block.
+
+   BẢNG BREAKPOINT HỖ TRỢ:
+   1. Desktop / Màn hình lớn : >= 1280px (và >= 1536px)
+   2. Laptop nhỏ / Tablet ngang: 1024px – 1279.98px (và landscape tablet)
+   3. Tablet dọc              : 768px – 1023.98px
+   4. Mobile chung            : <= 767.98px
+   5. Mobile dọc (nhỏ)        : <= 480px (portrait)
+   6. Mobile ngang            : max-width: 932px & orientation: landscape & max-height: 520px
+   ============================================================================ */
+
+:root {
+  --sidebar-width: 256px;        /* w-64 mặc định trên Desktop */
+  --header-height: 64px;         /* h-16 mặc định */
+  --bottom-nav-height: 64px;     /* Thanh điều hướng dưới cùng trên Mobile/Tablet dọc */
+  --admin-padding: 32px;         /* Padding trang Admin */
+  --content-padding-x: 24px;
+  --content-padding-y: 24px;
+  --chat-bottom-offset: 20px;    /* Vị trí nút Chat cộng đồng */
+  --chat-right-offset: 20px;
+}
+
+/* Đảm bảo không tràn ngang trên mọi thiết bị */
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* ============================================================================
+   1. CẤU TRÚC SHELL CHÍNH (USER & ADMIN)
+   ============================================================================ */
+
+.app-shell,
+.admin-shell {
+  min-height: 100dvh;
+  width: 100%;
+  display: flex;
+  position: relative;
+}
+
+.app-sidebar,
+.admin-sidebar {
+  width: var(--sidebar-width);
+  height: 100dvh;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  overflow-y: auto;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), width 0.2s ease;
+}
+
+.app-main-wrap,
+.admin-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 100dvh;
+  padding-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  transition: padding-left 0.2s ease;
+}
+
+.app-main-content {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+}
+
+.admin-content {
+  width: 100%;
+  min-width: 0;
+  padding: var(--admin-padding);
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-topbar {
+  height: var(--header-height);
+  width: 100%;
+}
+
+/* Nút mở menu (Hamburger) & Topbar riêng cho Admin trên mobile/tablet */
+.mobile-menu-btn,
+.admin-mobile-topbar,
+.sidebar-close-btn,
+.app-bottom-nav,
+.drawer-backdrop {
+  display: none;
+}
+
+/* Vị trí CommunityChatWidget */
+.chat-widget-anchor {
+  position: fixed;
+  bottom: var(--chat-bottom-offset);
+  right: var(--chat-right-offset);
+  z-index: 45;
+}
+
+/* Bảng dữ liệu tự cuộn ngang khi màn hình hẹp */
+.responsive-table-wrap,
+.app-main-content table,
+.admin-content table {
+  max-width: 100%;
+}
+
+.responsive-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================================================
+   2. DESKTOP LỚN (>= 1280px & >= 1536px)
+   ============================================================================ */
+@media (min-width: 1280px) {
+  :root {
+    --sidebar-width: 256px;
+    --header-height: 64px;
+    --admin-padding: 32px;
+  }
+}
+
+@media (min-width: 1536px) {
+  :root {
+    --sidebar-width: 268px;
+    --admin-padding: 36px;
+  }
+}
+
+/* ============================================================================
+   3. LAPTOP NHỎ & TABLET NGANG (1024px – 1279.98px)
+   ============================================================================ */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  :root {
+    --sidebar-width: 216px;
+    --header-height: 60px;
+    --admin-padding: 20px;
+  }
+
+  .app-sidebar nav a,
+  .admin-sidebar nav a,
+  .admin-sidebar nav button {
+    padding-left: 12px;
+    padding-right: 12px;
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+
+/* Tablet ngang có chiều rộng 768px – 1023px (vd: iPad Mini / Surface Go ngang) */
+@media (min-width: 768px) and (max-width: 1023.98px) and (orientation: landscape) {
+  :root {
+    --sidebar-width: 200px;
+    --header-height: 56px;
+    --admin-padding: 18px;
+  }
+}
+
+/* ============================================================================
+   4. TABLET DỌC (768px – 1023.98px, đặc biệt orientation: portrait)
+   - Chuyển Sidebar thành Slide-over Drawer để nội dung chiếm 100% chiều ngang
+   - Hiển thị nút Hamburger trên TopHeader / Admin Mobile Topbar
+   ============================================================================ */
+@media (max-width: 1023.98px) {
+  :root {
+    --sidebar-width: 0px;
+    --admin-padding: 20px;
+  }
+
+  .app-main-wrap,
+  .admin-main {
+    padding-left: 0;
+  }
+
+  /* Sidebar biến thành Drawer trượt từ trái */
+  .app-sidebar,
+  .admin-sidebar {
+    width: 272px;
+    transform: translateX(-100%);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  }
+
+  .app-sidebar.is-open,
+  .admin-sidebar.is-open {
+    transform: translateX(0);
+  }
+
+  .drawer-backdrop.is-open {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    z-index: 35;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-close-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Thanh Topbar cho Admin khi Sidebar ẩn */
+  .admin-mobile-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    padding: 0 16px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e2e8f0;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+
+  /* Tự động cho phép các bảng Admin/Stats cuộn ngang mượt mà */
+  .admin-content .overflow-x-auto,
+  .app-main-content .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* ============================================================================
+   5. MOBILE CHUNG (<= 767.98px)
+   - Bật Bottom Navigation Bar cho người dùng
+   - Đẩy Widget Chat lên trên Bottom Nav
+   - Co các khối grid/modal cho vừa màn hình điện thoại
+   ============================================================================ */
+@media (max-width: 767.98px) {
+  :root {
+    --header-height: 56px;
+    --bottom-nav-height: 62px;
+    --admin-padding: 14px;
+    --chat-bottom-offset: calc(var(--bottom-nav-height) + 12px + env(safe-area-inset-bottom, 0px));
+    --chat-right-offset: 12px;
+  }
+
+  .app-topbar {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Chừa khoảng trống dưới cùng cho Bottom Navigation Bar */
+  .app-main-content {
+    padding-bottom: calc(var(--bottom-nav-height) + 16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Thanh Bottom Navigation Bar cố định cho Mobile */
+  .app-bottom-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(255, 255, 255, 0.97);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid #e2e8f0;
+    z-index: 32;
+    box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  .app-bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    padding: 6px 2px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #64748b;
+    text-decoration: none;
+    transition: color 0.15s ease;
+  }
+
+  .app-bottom-nav-item.is-active {
+    color: #0284c7;
+  }
+
+  .app-bottom-nav-item span.nav-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Chat Widget không bị tràn màn hình trên mobile */
+  .chat-widget-panel {
+    width: calc(100vw - 24px) !important;
+    max-width: 380px !important;
+    height: min(460px, calc(100dvh - 140px)) !important;
+  }
+
+  /* Header pills gọn lại trên mobile */
+  .header-course-label {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .header-streak-unit {
+    display: none;
+  }
+
+  /* Grid 4 cột (Profile badges, stats) co về 2 cột trên mobile */
+  .responsive-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  /* Các modal full-width hợp lý trên mobile */
+  .fixed.inset-0 > div[class*="rounded-"] {
+    max-height: 92dvh;
+  }
+
+  /* Exercise Footer gọn gàng hơn trên mobile */
+  .exercise-footer-bar {
+    padding: 12px 14px !important;
+  }
+}
+
+/* ============================================================================
+   6. MOBILE DỌC NHỎ (<= 480px)
+   ============================================================================ */
+@media (max-width: 480px) {
+  :root {
+    --header-height: 52px;
+    --bottom-nav-height: 58px;
+    --admin-padding: 12px;
+  }
+
+  .app-topbar {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+    gap: 6px;
+  }
+
+  /* Ẩn tên khóa học dài, giữ cờ + mũi tên trên màn rất nhỏ */
+  .header-course-label {
+    display: none;
+  }
+
+  /* Thu gọn badge streak/gems/hearts */
+  .header-stat-pill {
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    gap: 3px !important;
+  }
+
+  /* Popover không tràn mép trái */
+  .streak-popover-panel,
+  .user-dropdown-panel {
+    width: calc(100vw - 20px) !important;
+    max-width: 340px !important;
+  }
+
+  /* Form 2 cột (ExamFormModal, AdminUsers...) co về 1 cột nếu cần */
+  .responsive-form-2col {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ============================================================================
+   7. MOBILE NGANG (Landscape trên điện thoại: chiều cao <= 520px)
+   - Tối ưu chiều cao: thu gọn TopHeader, ẩn Bottom Nav để nhường không gian
+     cho bài học/bài thi/modal; dùng nút Menu Drawer để chuyển trang.
+   ============================================================================ */
+@media (max-width: 932px) and (orientation: landscape) and (max-height: 520px) {
+  :root {
+    --header-height: 46px;
+    --admin-padding: 12px;
+    --chat-bottom-offset: 12px;
+    --chat-right-offset: 12px;
+  }
+
+  .app-topbar {
+    height: 46px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  /* Ẩn Bottom Nav ở mobile ngang để không chiếm mất 60px chiều cao quý giá */
+  .app-bottom-nav {
+    display: none !important;
+  }
+
+  .app-main-content {
+    padding-bottom: 16px !important;
+  }
+
+  /* Modal & Player cuộn mượt khi xoay ngang */
+  .fixed.inset-0 {
+    align-items: flex-start !important;
+    overflow-y: auto !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+  }
+
+  .fixed.inset-0 > div[class*="rounded-"] {
+    max-height: calc(100dvh - 16px) !important;
+    overflow-y: auto !important;
+  }
+
+  /* Exercise image & footer thu gọn để nhìn thấy cả hình + đáp án */
+  .app-main-content img[class*="max-h-"],
+  .fixed.inset-0 img[class*="max-h-"] {
+    max-height: 36dvh !important;
+  }
+
+  .chat-widget-panel {
+    height: calc(100dvh - 70px) !important;
+    max-height: 360px !important;
+  }
+}
+
+/* ============================================================================
+   8. HIỆU ỨNG HOVER / ACTIVE MƯỢT MÀ CHO MENU (DESKTOP + MOBILE)
+   ============================================================================ */
+
+/* Menu item trên Sidebar Desktop & Drawer */
+.nav-menu-item {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.25s ease,
+              color 0.2s ease,
+              box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-menu-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 4px;
+  height: 0;
+  border-radius: 0 99px 99px 0;
+  background: linear-gradient(180deg, #0284c7 0%, #6366f1 100%);
+  transform: translateY(-50%);
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  opacity: 0;
+}
+
+.nav-menu-item:hover {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 60%, #eef2ff 100%);
+  color: #0369a1;
+  transform: translateX(4px);
+  box-shadow: 0 6px 16px -6px rgba(2, 132, 199, 0.22);
+}
+
+.nav-menu-item:hover::before,
+.nav-menu-item.is-active::before {
+  height: 60%;
+  opacity: 1;
+}
+
+.nav-menu-item.is-active {
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 65%, #eef2ff 100%);
+  color: #0369a1;
+  box-shadow: 0 6px 18px -6px rgba(2, 132, 199, 0.28);
+}
+
+.nav-menu-item .nav-menu-icon {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.2s ease;
+}
+
+.nav-menu-item:hover .nav-menu-icon {
+  color: #0284c7;
+  transform: scale(1.14) rotate(-4deg);
+}
+
+.nav-menu-item.is-active .nav-menu-icon {
+  color: #0284c7;
+  transform: scale(1.08);
+}
+
+.nav-menu-item:active {
+  transform: translateX(2px) scale(0.98);
+}
+
+/* Mobile Bottom Navigation Bar hover & active pill */
+.app-bottom-nav-item {
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.2s ease, transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.app-bottom-nav-item .nav-icon-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 14px;
+  border-radius: 9999px;
+  transition: background 0.25s ease,
+              transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              box-shadow 0.25s ease,
+              color 0.2s ease;
+}
+
+.app-bottom-nav-item:hover .nav-icon-pill,
+.app-bottom-nav-item.is-active .nav-icon-pill {
+  background: linear-gradient(135deg, rgba(14, 165, 233, 0.16) 0%, rgba(99, 102, 241, 0.16) 100%);
+  color: #0284c7;
+  transform: translateY(-2px) scale(1.06);
+  box-shadow: 0 4px 12px -3px rgba(2, 132, 199, 0.25);
+}
+
+.app-bottom-nav-item:hover {
+  color: #0284c7;
+}
+
+.app-bottom-nav-item:active {
+  transform: scale(0.92);
+}
+
+/* ============================================================================
+   9. TIỆN ÍCH CHUNG CHO BẢNG & TOUCH TARGETS
+   ============================================================================ */
+@media (hover: none) and (pointer: coarse) {
+  /* Đảm bảo vùng chạm thân thiện trên thiết bị cảm ứng */
+  .app-bottom-nav-item,
+  .mobile-menu-btn,
+  .sidebar-close-btn {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

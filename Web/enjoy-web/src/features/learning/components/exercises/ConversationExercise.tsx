@@ -1,27 +1,16 @@
 import React, { useState, useEffect } from 'react';
+import type { ConversationItem, SessionPayload, Vocabulary } from '../../types';
+import type { MistakeCreatePayload } from '../../services/mistakeApi';
 import { ExerciseFooter, type FooterStatus } from '../ui/ExerciseFooter';
 import { SpeakerWaveIcon } from '@heroicons/react/24/solid';
 import pigImg from '../../../../assets/pig_conversation.png';
 import duckImg from '../../../../assets/duck_conversation.webp';
 
-interface ChatMessage {
-  type: 'question' | 'answer' | 'distractor';
-  text: string;
-  audio_url: string;
-  is_correct?: boolean;
-}
-
-interface ConversationItem {
-  order: number;
-  question: ChatMessage;
-  answer: ChatMessage;
-  distractor: ChatMessage;
-}
-
 interface ConversationExerciseProps {
-  payload: any;
+  payload: SessionPayload;
+  vocabularies?: Vocabulary[];
   onComplete: () => void;
-  onMistake: () => void;
+  onMistake?: (data: MistakeCreatePayload) => void;
   onProgress?: (current: number, total: number) => void;
 }
 
@@ -37,29 +26,29 @@ const shuffleArray = <T,>(array: T[]): T[] => {
 
 export const ConversationExercise: React.FC<ConversationExerciseProps> = ({
   payload,
+  vocabularies,
   onComplete,
   onMistake,
   onProgress
 }) => {
   const items = (payload.items as ConversationItem[]) || [];
   const [currentIndex, setCurrentIndex] = useState(0);
-  const [selectedOption, setSelectedOption] = useState<ChatMessage | null>(null);
+  const [selectedOption, setSelectedOption] = useState<ConversationItem['answer'] | null>(null);
   const [footerStatus, setFooterStatus] = useState<FooterStatus>('idle');
-  const [options, setOptions] = useState<ChatMessage[]>([]);
+  const [options, setOptions] = useState<ConversationItem['answer'][]>([]);
 
   const currentItem = items[currentIndex];
 
   useEffect(() => {
     if (currentItem) {
-      // Shuffle answer and distractor
-      const newOptions = shuffleArray([currentItem.answer, currentItem.distractor]);
+      const newOptions = shuffleArray([currentItem.answer, ...currentItem.distractors]);
       setOptions(newOptions);
       setSelectedOption(null);
       setFooterStatus('idle');
 
       // Auto-play the question audio
       const timer = setTimeout(() => {
-        playAudio(currentItem.question.audio_url, currentItem.question.text);
+        playAudio(currentItem.question.audio_url || '', currentItem.question.text);
       }, 300);
       
       return () => clearTimeout(timer);
@@ -96,14 +85,14 @@ export const ConversationExercise: React.FC<ConversationExerciseProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
-  const handleSelectOption = (option: ChatMessage) => {
+  const handleSelectOption = (option: ConversationItem['answer']) => {
     if (footerStatus === 'correct' || footerStatus === 'incorrect') return;
     
     setSelectedOption(option);
     setFooterStatus('selected');
     
     // Play option audio when selected
-    playAudio(option.audio_url, option.text);
+    playAudio(option.audio_url || '', option.text);
   };
 
   const handleCheck = () => {
@@ -114,7 +103,19 @@ export const ConversationExercise: React.FC<ConversationExerciseProps> = ({
       // Thêm một chút delay rồi phát âm thanh báo đúng hoặc phát lại câu vừa chọn
     } else {
       setFooterStatus('incorrect');
-      onMistake();
+      if (onMistake) {
+        const vocabId = vocabularies?.[currentIndex]?.id || vocabularies?.[0]?.id || 1;
+        onMistake({
+          questionId: vocabId,
+          roundType: 10,
+          wrongAnswerSubmitted: selectedOption.text || 'Sai câu trả lời hội thoại',
+          phonemeErrorType: JSON.stringify({
+            question: currentItem.question,
+            answer: currentItem.answer,
+            distractors: currentItem.distractors,
+          }),
+        });
+      }
     }
   };
 
@@ -157,7 +158,7 @@ export const ConversationExercise: React.FC<ConversationExerciseProps> = ({
               <div className="bg-pink-100 border-2 border-pink-200 rounded-2xl rounded-bl-none p-3 md:p-4 shadow-sm flex items-center gap-3">
                 <button 
                   onClick={(e) => {
-                    playAudio(currentItem.question.audio_url, currentItem.question.text, e);
+                    playAudio(currentItem.question.audio_url || '', currentItem.question.text, e);
                   }}
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-primary text-white hover:bg-primary-hover shadow-sm transition-all hover:scale-105 active:scale-95"
                 >
@@ -204,7 +205,7 @@ export const ConversationExercise: React.FC<ConversationExerciseProps> = ({
             >
                 <button 
                   onClick={(e) => {
-                    playAudio(opt.audio_url, opt.text, e);
+                    playAudio(opt.audio_url || '', opt.text, e);
                   }}
                   className="w-10 h-10 rounded-full flex items-center justify-center shrink-0 bg-primary text-white hover:bg-primary-hover shadow-sm transition-all hover:scale-105 active:scale-95"
                 >

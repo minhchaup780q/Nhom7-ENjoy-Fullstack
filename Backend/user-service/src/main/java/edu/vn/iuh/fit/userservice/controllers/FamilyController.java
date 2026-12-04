@@ -80,4 +80,12 @@ public class FamilyController {
         familyService.cancelOrRemoveLink(userId, email, familyId);
         return ResponseEntity.ok().build();
     }
+
+    @GetMapping("/verify-link")
+    public ResponseEntity<java.util.Map<String, Boolean>> verifyLink(
+            @RequestParam("parentId") Long parentId,
+            @RequestParam("studentId") Long studentId) {
+        boolean linked = familyService.isParentLinkedToStudent(parentId, studentId);
+        return ResponseEntity.ok(java.util.Map.of("linked", linked));
+    }
 }

@@ -11,4 +11,5 @@ public interface FamilyService {
     void rejectInvite(Long studentUserId, String studentEmail, Long familyId);
     void cancelOrRemoveLink(Long userId, String email, Long familyId);
     FamilyOverviewResponse getFamilyOverview(Long userId, String email);
+    boolean isParentLinkedToStudent(Long parentId, Long studentId);
 }

@@ -17,9 +17,10 @@ export enum SessionType {
 }
 
 export enum SessionStatus {
-  LOCK   = 'LOCK',
-  UNLOCK = 'UNLOCK',
-  FINISH = 'FINISH',
+  LOCK    = 'LOCK',
+  UNLOCK  = 'UNLOCK',
+  FINISH  = 'FINISH',
+  SKIPPED = 'SKIPPED', // Inject bởi Placement Test - bỏ qua tự động
 }
 
 // ============================================================
@@ -95,7 +96,7 @@ export interface SessionPayload {
   blocks?: GrammarBlock[];
 
   // Dùng cho FILL_IN_BLANK & RE_ORDER_SENTENCE
-  items?: (FillInBlankItem | ReorderSentenceItem)[];
+  items?: (FillInBlankItem | ReorderSentenceItem | ConversationItem)[];
 }
 
 export interface FillInBlankItem {
@@ -103,8 +104,22 @@ export interface FillInBlankItem {
   sentence: string;
   image_url: string;
   audio_url: string;
-  answer: string;
+  answer: string | string[];
   distractors: string[];
+}
+
+export interface ConversationMessage {
+  type: 'question' | 'answer' | 'distractor';
+  text: string;
+  audio_url?: string;
+  is_correct?: boolean;
+}
+
+export interface ConversationItem {
+  order: number;
+  question: ConversationMessage;
+  answer: ConversationMessage;
+  distractors: ConversationMessage[];
 }
 
 export interface ReorderSentenceItem {
