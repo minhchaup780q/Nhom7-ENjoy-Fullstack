@@ -108,6 +108,9 @@ public class UserServiceImpl implements UserService {
         if (request.getAvatarUrl() != null && !request.getAvatarUrl().trim().isEmpty()) {
             user.setAvatarUrl(request.getAvatarUrl().trim());
         }
+        if (request.getBackgroundUrl() != null && !request.getBackgroundUrl().trim().isEmpty()) {
+            user.setBackgroundUrl(request.getBackgroundUrl().trim());
+        }
 
         user.setUpdateAt(LocalDateTime.now());
         User savedUser = userRepository.save(user);

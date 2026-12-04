@@ -29,6 +29,9 @@ public class User{
     @Column(name = "avatar_url")
     private String avatarUrl;
 
+    @Column(name = "background_url")
+    private String backgroundUrl;
+
     @Enumerated(EnumType.STRING)
     private UserRole role;
 

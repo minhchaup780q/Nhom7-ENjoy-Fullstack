@@ -2,6 +2,7 @@ package com.example.learningservice.controllers;
 
 import com.example.learningservice.dto.TopicWithProgressDto;
 import com.example.learningservice.entities.Topic;
+import com.example.learningservice.services.ParentAccessService;
 import com.example.learningservice.services.TopicService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,7 @@ import java.util.List;
 public class TopicController {
 
     private final TopicService topicService;
+    private final ParentAccessService parentAccessService;
 
     @GetMapping("/by-level/{levelId}")
     public ResponseEntity<List<Topic>> getTopicsByLevel(@PathVariable Long levelId) {
@@ -27,8 +29,10 @@ public class TopicController {
      */
     @GetMapping("/with-progress")
     public ResponseEntity<List<TopicWithProgressDto>> getTopicsWithProgress(
+            @RequestHeader(value = "X-User-Id", required = false) Long requesterId,
             @RequestParam Long levelId,
             @RequestParam Long userId) {
+        parentAccessService.verifyAccess(requesterId, userId);
         return ResponseEntity.ok(topicService.getTopicsWithProgress(levelId, userId));
     }
 

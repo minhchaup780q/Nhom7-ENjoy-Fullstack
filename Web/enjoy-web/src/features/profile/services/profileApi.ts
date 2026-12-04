@@ -6,6 +6,7 @@ export interface UserProfile {
   email: string;
   username: string;
   avatarUrl?: string;
+  backgroundUrl?: string;
   role: 'ROLE_CHILDREN' | 'ROLE_PARENT' | 'ROLE_ADMIN' | string;
   parentId?: number;
   birthday?: string;
@@ -17,6 +18,7 @@ export interface UpdateProfilePayload {
   username?: string;
   birthday?: string;
   avatarUrl?: string;
+  backgroundUrl?: string;
 }
 
 export const profileApi = {
@@ -26,5 +28,17 @@ export const profileApi = {
 
   updateProfile: (payload: UpdateProfilePayload) => {
     return apiClient.put<UserProfile>('/api/user/profile', payload);
+  },
+
+  uploadAvatar: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiClient.postForm<{ url: string }>('/api/progress/uploads/avatar', formData);
+  },
+
+  uploadBackground: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return apiClient.postForm<{ url: string }>('/api/progress/uploads/background', formData);
   },
 };
