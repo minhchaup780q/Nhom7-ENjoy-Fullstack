@@ -2,6 +2,7 @@ package com.example.learningservice.controllers;
 
 import com.example.learningservice.dto.CompleteWordRequest;
 import com.example.learningservice.dto.SaveAiChallengeRequest;
+import com.example.learningservice.dto.SavePracticeCacheRequest;
 import com.example.learningservice.dto.TopicWeakWordDetailDto;
 import com.example.learningservice.dto.VocabAiChallengeDto;
 import com.example.learningservice.dto.VocabStatsResponse;
@@ -39,17 +40,18 @@ public class VocabStatsController {
 
     /**
      * Lấy danh sách từ yếu của topic kèm metadata chi tiết (ảnh, phát âm, nghĩa).
-     * GET /api/vocab-stats/topic-words?userId={userId}&topic={topic}
+     * GET /api/vocab-stats/topic-words?userId={userId}&topic={topic}&round={round}
      */
     @GetMapping("/topic-words")
     public ResponseEntity<List<TopicWeakWordDetailDto>> getTopicWeakWords(
             @RequestParam Long userId,
-            @RequestParam String topic) {
-        return ResponseEntity.ok(vocabularyTrackingService.getTopicWeakWords(userId, topic));
+            @RequestParam String topic,
+            @RequestParam(required = false) String round) {
+        return ResponseEntity.ok(vocabularyTrackingService.getTopicWeakWords(userId, topic, round));
     }
 
     /**
-     * Đánh dấu hoàn thành 1 từ vựng sau khi làm xong 4 vòng luyện tập.
+     * Đánh dấu hoàn thành 1 từ vựng sau khi luyện tập (hỗ trợ tách riêng READING / LISTENING).
      * PUT /api/vocab-stats/complete-word
      */
     @PutMapping("/complete-word")
@@ -57,7 +59,8 @@ public class VocabStatsController {
         boolean success = vocabularyTrackingService.completePracticeWord(
                 request.getUserId(),
                 request.getWord(),
-                request.getTopic()
+                request.getTopic(),
+                request.getRound()
         );
         return ResponseEntity.ok(Map.of(
                 "success", success,
@@ -87,5 +90,31 @@ public class VocabStatsController {
     public ResponseEntity<VocabAiChallengeDto> saveAiChallenge(@RequestBody SaveAiChallengeRequest request) {
         VocabAiChallengeDto saved = vocabularyTrackingService.saveAiChallenge(request);
         return ResponseEntity.ok(saved);
+    }
+
+    /**
+     * Lấy bài tập Vòng Đọc / Vòng Nghe đã cache trong DB (tránh gọi AI lại khi thoát giữa chừng).
+     * GET /api/vocab-stats/practice-cache?userId={userId}&roundType={roundType}&wordsKey={wordsKey}
+     */
+    @GetMapping("/practice-cache")
+    public ResponseEntity<Map<String, Object>> getPracticeCache(
+            @RequestParam Long userId,
+            @RequestParam String roundType,
+            @RequestParam String wordsKey) {
+        String payloadJson = vocabularyTrackingService.getPracticeCache(userId, roundType, wordsKey);
+        if (payloadJson == null) {
+            return ResponseEntity.ok(Map.of("found", false));
+        }
+        return ResponseEntity.ok(Map.of("found", true, "payloadJson", payloadJson));
+    }
+
+    /**
+     * Lưu hoặc cập nhật cache bài tập Vòng Đọc / Vòng Nghe vào DB.
+     * POST /api/vocab-stats/practice-cache
+     */
+    @PostMapping("/practice-cache")
+    public ResponseEntity<Map<String, Object>> savePracticeCache(@RequestBody SavePracticeCacheRequest request) {
+        boolean saved = vocabularyTrackingService.savePracticeCache(request);
+        return ResponseEntity.ok(Map.of("saved", saved));
     }
 }

@@ -7,9 +7,14 @@ import edu.iuh.fit.chatbot_service.dto.GrammarChallengeRequest;
 import edu.iuh.fit.chatbot_service.dto.ParentInsightRequest;
 import edu.iuh.fit.chatbot_service.service.ChatService;
 import edu.iuh.fit.chatbot_service.service.GrammarChallengeService;
+import edu.iuh.fit.chatbot_service.service.GrammarRAGService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/chatbot")
@@ -18,6 +23,7 @@ public class ChatController {
 
     private final ChatService chatService;
     private final GrammarChallengeService grammarChallengeService;
+    private final GrammarRAGService grammarRAGService;
 
     /**
      * Endpoint nhận request dạng JSON, trả về kết quả AI
@@ -66,6 +72,30 @@ public class ChatController {
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success(response));
+    }
+
+    /**
+     * [RAG] Lấy ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text (đã nạp trong Qdrant)
+     * để áp dụng vào bài hội thoại Vòng Nghe.
+     */
+    @GetMapping("/grammar-random")
+    public ResponseEntity<ApiResponse<ChatResponse>> randomGrammar(
+            @RequestParam(required = false, defaultValue = "") String topic,
+            @RequestParam(required = false, defaultValue = "") String words,
+            @RequestParam(required = false, defaultValue = "4") int count
+    ) {
+        List<String> wordList = (words != null && !words.isBlank())
+                ? Arrays.stream(words.split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isEmpty())
+                        .toList()
+                : Collections.emptyList();
+
+        String grammarContext = grammarRAGService.getRandomGrammarForListening(wordList, topic, count);
+
+        return ResponseEntity.ok(ApiResponse.success(
+                ChatResponse.builder().reply(grammarContext).build()
+        ));
     }
 
     /**

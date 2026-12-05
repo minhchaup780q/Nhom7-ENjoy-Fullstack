@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckBadgeIcon, ArrowTrendingDownIcon, BookOpenIcon, ArrowPathIcon, ClipboardDocumentListIcon, CheckIcon, PlayIcon, Squares2X2Icon, MusicalNoteIcon, SparklesIcon } from '@heroicons/react/24/solid';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../auth/store/useAuthStore';
@@ -26,26 +26,94 @@ export const PracticePage: React.FC = () => {
 
   const [vocabStats, setVocabStats] = useState<VocabStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statsError, setStatsError] = useState(false);
+  const [retryAttempt, setRetryAttempt] = useState(0);
   const [selectedPracticeTopic, setSelectedPracticeTopic] = useState<string | null>(null);
+  const retryTimerRef = useRef<number | null>(null);
+  const isMountedRef = useRef(true);
 
-  const fetchStats = () => {
-    if (!user?.id) {
+  const resolveUserId = (): number | null => {
+    if (user?.id) return Number(user.id);
+    const token = localStorage.getItem('enjoy_access_token');
+    if (!token) return null;
+    try {
+      const payloadBase64 = token.split('.')[1];
+      if (!payloadBase64) return null;
+      const base64 = payloadBase64.replace(/-/g, '+').replace(/_/g, '/');
+      const payloadJson = JSON.parse(decodeURIComponent(escape(atob(base64))));
+      const decodedId = payloadJson.userId || payloadJson.id || payloadJson.sub;
+      return decodedId && !Number.isNaN(Number(decodedId)) ? Number(decodedId) : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const clearRetryTimer = () => {
+    if (retryTimerRef.current !== null) {
+      window.clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+  };
+
+  const fetchStats = (retryCount = 0) => {
+    clearRetryTimer();
+    const targetUserId = resolveUserId();
+    if (!targetUserId) {
+      setRetryAttempt(0);
       setLoading(false);
       return;
     }
+    setLoading(true);
+    setStatsError(false);
+    setRetryAttempt(retryCount);
     vocabStatsApi
-      .getVocabStats(Number(user.id))
-      .then(setVocabStats)
-      .catch(() => setVocabStats({ noExamHistory: true, topics: [] }))
-      .finally(() => setLoading(false));
+      .getVocabStats(targetUserId)
+      .then((data) => {
+        if (!isMountedRef.current) return;
+        setVocabStats(data);
+        setRetryAttempt(0);
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (!isMountedRef.current) return;
+        console.warn(`[PracticePage] Lỗi tải vocab-stats (lần thử ${retryCount + 1}):`, err);
+        // Khi learning-service / Eureka / Gateway vừa khởi động, có thể mất 20-40 giây để đồng bộ route
+        if (retryCount < 10) {
+          const delayMs = Math.min(2000 + retryCount * 500, 5000);
+          retryTimerRef.current = window.setTimeout(() => fetchStats(retryCount + 1), delayMs);
+          return;
+        }
+        setStatsError(true);
+        setRetryAttempt(0);
+        setVocabStats({ noExamHistory: true, topics: [] });
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
+    isMountedRef.current = true;
     fetchStats();
+    return () => {
+      isMountedRef.current = false;
+      clearRetryTimer();
+    };
   }, [user?.id]);
+
+  // Tự động tải lại nếu trước đó lỗi kết nối lúc khởi động và người dùng quay lại tab
+  useEffect(() => {
+    const handleFocus = () => {
+      if (statsError) {
+        fetchStats(0);
+      }
+    };
+    window.addEventListener('focus', handleFocus);
+    return () => window.removeEventListener('focus', handleFocus);
+  }, [statsError, user?.id]);
 
   const chartDropInfo = analyzeChartDropOver15(vocabStats?.examHistories, simulateDrop);
   const totalWeak = vocabStats?.topics.reduce((s, t) => s + t.weakCount, 0) ?? 0;
+  const totalReadingWeak = vocabStats?.topics.reduce((s, t) => s + (t.readingWeakCount ?? t.weakCount), 0) ?? 0;
+  const totalListeningWeak = vocabStats?.topics.reduce((s, t) => s + (t.listeningWeakCount ?? t.weakCount), 0) ?? 0;
   const totalCorrect = vocabStats?.topics.reduce((s, t) => s + t.correctCount, 0) ?? 0;
   const grammarWeak = GRAMMAR_DATA.filter((g) => g.status !== 'Mastered').length;
   const grammarCorrect = GRAMMAR_DATA.filter((g) => g.status === 'Mastered').length;
@@ -350,92 +418,248 @@ export const PracticePage: React.FC = () => {
     </div>
   )}
 
-      {/* 3. BOTTOM BANNER - AI PERSONALIZATION (CHỈ HIỆN ĐẦY ĐỦ KHI CÓ LỖI SAI TỪ BÀI THI) */}
-      {vocabStats?.topics?.some((t) => t.weakCount > 0) ? (
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/70 p-6 sm:p-7 shadow-xs border border-sky-200/90 space-y-5">
-          {/* Hàng trên: Tiêu đề + Mô tả + Nút Bắt đầu */}
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-            <div className="flex items-start gap-4 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-sky-500/20">
-                <SparklesIcon className="w-6 h-6" />
-              </div>
+      {/* 3. BOTTOM BANNER - AI PERSONALIZATION (CHỈ HIỆN KHI CÒN TỪ CẦN LUYỆN Ở VÒNG ĐỌC HOẶC VÒNG NGHE) */}
+      {totalReadingWeak > 0 || totalListeningWeak > 0 ? (
+        <div className="flex flex-col gap-5">
+          {/* PHẦN 1: VÒNG ĐỌC - GIẢM TỪ RIÊNG BIỆT */}
+          {totalReadingWeak > 0 ? (
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-50/80 via-white to-sky-50/70 p-6 sm:p-7 shadow-xs border border-emerald-200/90">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="flex items-start gap-4 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-sky-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-emerald-500/20">
+                    <BookOpenIcon className="w-6 h-6" />
+                  </div>
 
-              <div className="space-y-1.5 min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="px-2.5 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-sky-700 font-extrabold text-[10px] tracking-wider uppercase">
-                    AI PERSONALIZATION
-                  </span>
-                  <span className="text-xs text-slate-500 font-semibold">
-                    Lộ trình thích ứng thông minh
-                  </span>
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-700 font-extrabold text-[10px] tracking-wider uppercase">
+                        VÒNG ĐỌC · PART 4
+                      </span>
+                      <span className="text-xs text-slate-500 font-semibold">
+                        Luyện tập cá nhân hoá theo lỗi sai bài thi
+                      </span>
+                    </div>
+
+                    <h3 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight">
+                      Đọc điền từ tổng hợp
+                    </h3>
+
+                    <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white border border-slate-200/90 text-xs font-semibold text-slate-700 shadow-2xs">
+                        <span>Từ cần luyện ở Vòng Đọc</span>
+                        <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/80 text-[11px] font-bold">
+                          {totalReadingWeak} từ
+                        </span>
+                      </span>
+                    </div>
+                  </div>
                 </div>
 
-                <h3 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight">
-                  Luyện tập cá nhân hoá theo lỗi sai bài thi
-                </h3>
-
-                <div className="flex items-center gap-2 flex-wrap pt-0.5">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-xs font-semibold text-slate-600">
-                    <BookOpenIcon className="w-3.5 h-3.5 text-sky-600 shrink-0" />
-                    <span>Vòng 1: Đọc đục lỗ Part 4</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-xs font-semibold text-slate-600">
-                    <MusicalNoteIcon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
-                    <span>Vòng 2: Nghe hội thoại AI</span>
-                  </span>
+                <button
+                  type="button"
+                  onClick={() => navigate('/practice/personalization?round=READING&topic=ALL')}
+                  className="w-full lg:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-sm tracking-wide shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <PlayIcon className="w-4 h-4 shrink-0" />
+                  <span>BẮT ĐẦU VÒNG ĐỌC</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-3xl bg-emerald-50/70 border border-emerald-200 p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <CheckBadgeIcon className="w-7 h-7 text-emerald-600 shrink-0" />
+                <div>
+                  <p className="font-display font-extrabold text-sm text-emerald-900">Đã hoàn thành toàn bộ Vòng Đọc!</p>
+                  <p className="text-xs text-emerald-700">Bé đã vượt qua tất cả các từ ở Vòng Đọc.</p>
                 </div>
               </div>
             </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => navigate('/practice/personalization?topic=ALL')}
-              className="w-full lg:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-sm tracking-wide shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <PlayIcon className="w-4 h-4 shrink-0" />
-              <span>BẮT ĐẦU NGAY</span>
-            </button>
-          </div>
+          {/* PHẦN 2: VÒNG NGHE - GIẢM TỪ RIÊNG BIỆT THEO TOPIC */}
+          {totalListeningWeak > 0 ? (
+            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-sky-50/90 via-white to-indigo-50/70 p-6 sm:p-7 shadow-xs border border-sky-200/90 space-y-5">
+              {/* Hàng trên: Tiêu đề + Mô tả + Nút Bắt đầu */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                <div className="flex items-start gap-4 min-w-0">
+                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm shadow-sky-500/20">
+                    <MusicalNoteIcon className="w-6 h-6" />
+                  </div>
 
-          {/* Hàng dưới: Các chủ đề cần cải thiện dạng chip dễ nhìn */}
-          <div className="pt-4 border-t border-sky-100 space-y-2.5">
-            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
-              Chủ đề cần cải thiện ({vocabStats.topics.filter((t) => t.weakCount > 0).length})
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {vocabStats.topics
-                .filter((t) => t.weakCount > 0)
-                .map((t) => (
-                  <button
-                    key={t.topicName}
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      navigate(
-                        `/practice/personalization?topic=${encodeURIComponent(t.topicName)}`
-                      );
-                    }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:border-sky-400 hover:bg-sky-50 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-2xs"
-                  >
-                    <span>{t.topicName}</span>
-                    <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/80 text-[11px] font-bold">
-                      {t.weakCount}
-                    </span>
-                  </button>
-                ))}
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full bg-sky-100 border border-sky-200 text-sky-700 font-extrabold text-[10px] tracking-wider uppercase">
+                        VÒNG NGHE · AI PERSONALIZATION
+                      </span>
+                      <span className="text-xs text-slate-500 font-semibold">
+                        Lộ trình thích ứng thông minh
+                      </span>
+                    </div>
+
+                    <h3 className="font-display font-extrabold text-xl sm:text-2xl text-slate-900 tracking-tight">
+                      Nghe hội thoại AI theo lỗi sai bài thi
+                    </h3>
+
+                    <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200/90 text-xs font-semibold text-slate-600">
+                        <MusicalNoteIcon className="w-3.5 h-3.5 text-indigo-600 shrink-0" />
+                        <span>Còn {totalListeningWeak} từ cần luyện theo chủ đề</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/practice/personalization?round=LISTENING&topic=ALL')}
+                  className="w-full lg:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-sm tracking-wide shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <PlayIcon className="w-4 h-4 shrink-0" />
+                  <span>BẮT ĐẦU NGAY</span>
+                </button>
+              </div>
+
+              {/* Hàng dưới: Các chủ đề cần cải thiện dạng chip dễ nhìn */}
+              <div className="pt-4 border-t border-sky-100 space-y-2.5">
+                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  Chủ đề cần cải thiện ({vocabStats?.topics.filter((t) => (t.listeningWeakCount ?? t.weakCount) > 0).length ?? 0})
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {vocabStats?.topics
+                    .filter((t) => (t.listeningWeakCount ?? t.weakCount) > 0)
+                    .map((t) => (
+                      <button
+                        key={t.topicName}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          navigate(
+                            `/practice/personalization?round=LISTENING&topic=${encodeURIComponent(t.topicName)}`
+                          );
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 hover:border-sky-400 hover:bg-sky-50 text-xs font-semibold text-slate-700 transition-all cursor-pointer shadow-2xs"
+                      >
+                        <span>{t.topicName}</span>
+                        <span className="px-1.5 py-0.5 rounded-md bg-rose-50 text-rose-600 border border-rose-200/80 text-[11px] font-bold">
+                          {t.listeningWeakCount ?? t.weakCount}
+                        </span>
+                      </button>
+                    ))}
+                </div>
+              </div>
             </div>
+          ) : (
+            <div className="rounded-3xl bg-sky-50/70 border border-sky-200 p-5 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <CheckBadgeIcon className="w-7 h-7 text-sky-600 shrink-0" />
+                <div>
+                  <p className="font-display font-extrabold text-sm text-sky-900">Đã hoàn thành toàn bộ Vòng Nghe!</p>
+                  <p className="text-xs text-sky-700">Bé đã vượt qua tất cả các chủ đề ở Vòng Nghe.</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      ) : loading ? (
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 flex flex-col items-center justify-center gap-3 text-slate-500 text-sm shadow-xs">
+          <ArrowPathIcon className="w-7 h-7 animate-spin text-sky-600" />
+          <span className="font-semibold text-slate-700">
+            Đang tải dữ liệu luyện tập cá nhân hoá...
+          </span>
+          {retryAttempt > 0 && (
+            <span className="text-xs text-amber-600 font-medium">
+              Máy chủ đang đồng bộ kết nối, tự động thử lại ({retryAttempt}/10)...
+            </span>
+          )}
+        </div>
+      ) : !resolveUserId() ? (
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 flex flex-col items-center justify-center gap-3 text-center shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <ClipboardDocumentListIcon className="w-7 h-7" />
           </div>
+          <p className="text-base font-bold text-slate-800">
+            Chưa xác định được tài khoản học viên
+          </p>
+          <p className="text-xs text-slate-500 max-w-md">
+            Vui lòng đăng nhập lại để hệ thống tải dữ liệu bài thi và lộ trình luyện tập cá nhân hoá của bé.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="mt-1 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition"
+          >
+            Đi tới trang đăng nhập
+          </button>
+        </div>
+      ) : statsError ? (
+        <div className="bg-white rounded-3xl border border-rose-200 p-10 flex flex-col items-center justify-center gap-3 text-center shadow-xs">
+          <p className="text-sm text-rose-600 font-bold">
+            Không thể kết nối tới learning-service (dịch vụ có thể đang khởi động hoặc tạm gián đoạn).
+          </p>
+          <p className="text-xs text-slate-500">
+            Hệ thống sẽ tự động tải lại khi kết nối sẵn sàng, hoặc bạn có thể bấm nút bên dưới.
+          </p>
+          <button
+            type="button"
+            onClick={() => fetchStats(0)}
+            className="mt-1 px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer transition"
+          >
+            Thử lại ngay
+          </button>
+        </div>
+      ) : vocabStats?.noExamHistory || !vocabStats?.topics?.length ? (
+        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 flex flex-col items-center justify-center gap-3 text-center shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
+            <ClipboardDocumentListIcon className="w-8 h-8" />
+          </div>
+          <span className="px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-extrabold uppercase tracking-wider">
+            Chưa có dữ liệu bài thi
+          </span>
+          <h3 className="text-lg font-display font-extrabold text-slate-900">
+            Bé chưa có từ vựng lỗi sai nào cần luyện tập
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-500 max-w-lg">
+            Sau khi bé làm bài thi thử hoặc bài kiểm tra có câu trả lời chưa đúng, hệ thống sẽ tự động tổng hợp bài tập Vòng Đọc &amp; Vòng Nghe cá nhân hoá tại đây.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/exams')}
+            className="mt-2 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-xs uppercase tracking-wider shadow-sm transition active:scale-95 cursor-pointer"
+          >
+            <PlayIcon className="w-4 h-4" />
+            <span>Làm bài thi thử ngay</span>
+          </button>
         </div>
       ) : (
-        <p className="text-center text-sm text-slate-400 py-8">
-          Bạn chưa có nội dung nào cần luyện tập.
-        </p>
+        <div className="bg-gradient-to-br from-emerald-50/70 via-white to-sky-50/70 rounded-3xl border border-emerald-200 p-10 flex flex-col items-center justify-center gap-3 text-center shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center">
+            <CheckBadgeIcon className="w-8 h-8" />
+          </div>
+          <span className="px-3 py-1 rounded-full bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider">
+            Đã hoàn thành tất cả
+          </span>
+          <h3 className="text-lg font-display font-extrabold text-slate-900">
+            Xuất sắc! Bé đã nắm vững toàn bộ {totalCorrect} từ vựng đã luyện tập
+          </h3>
+          <p className="text-xs sm:text-sm text-slate-500 max-w-lg">
+            Tất cả {vocabStats.topics.length} chủ đề từ bài thi trước đều đã ở trạng thái hoàn thành (không còn từ yếu nào). Bé có thể làm thêm bài thi thử mới để thử sức!
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate('/exams')}
+            className="mt-2 inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-extrabold text-xs uppercase tracking-wider shadow-sm transition active:scale-95 cursor-pointer"
+          >
+            <PlayIcon className="w-4 h-4" />
+            <span>Làm thêm bài thi thử</span>
+          </button>
+        </div>
       )}
 
       {/* Modal Luyện tập từ vựng */}
-      {selectedPracticeTopic && user?.id && (
+      {selectedPracticeTopic && resolveUserId() && (
         <VocabPracticeModal
-          userId={Number(user.id)}
+          userId={resolveUserId()!}
           topicName={selectedPracticeTopic}
           onClose={() => setSelectedPracticeTopic(null)}
           onTopicUpdated={fetchStats}

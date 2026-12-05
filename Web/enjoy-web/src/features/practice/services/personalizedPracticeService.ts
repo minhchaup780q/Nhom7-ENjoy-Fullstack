@@ -30,6 +30,33 @@ export interface ListeningQuestion {
 export interface ListeningDialogueLine {
   speaker: string;
   text: string;
+  vietnamese?: string;
+}
+
+const NUMBER_WORD_MAP: Record<string, string> = {
+  '0': 'zero', '1': 'one', '2': 'two', '3': 'three', '4': 'four',
+  '5': 'five', '6': 'six', '7': 'seven', '8': 'eight', '9': 'nine',
+  '10': 'ten', '11': 'eleven', '12': 'twelve', '13': 'thirteen', '14': 'fourteen',
+  '15': 'fifteen', '16': 'sixteen', '17': 'seventeen', '18': 'eighteen', '19': 'nineteen',
+  '20': 'twenty',
+};
+
+function buildTargetWordRegex(rawWord: string): RegExp {
+  const clean = rawWord.trim();
+  const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const numWord = NUMBER_WORD_MAP[clean];
+  if (numWord) {
+    return new RegExp(`\\b(?:${escaped}|${numWord})\\b`, 'i');
+  }
+  return new RegExp(`\\b${escaped}(?:s|es)?\\b`, 'i');
+}
+
+function buildWordsKey(words: TopicWeakWordDetail[]): string {
+  return words
+    .map((w) => (w.word || '').trim().toLowerCase())
+    .filter(Boolean)
+    .sort()
+    .join(',');
 }
 
 export interface ListeningExerciseData {
@@ -61,24 +88,90 @@ export const getWordImageUrl = (word: string, customImage?: string | null): stri
  */
 function extractJsonFromAiReply<T>(reply: string): T | null {
   if (!reply) return null;
-  try {
-    const trimmed = reply.trim();
-    // Bỏ markdown fences nếu AI vô tình thêm ```json ... ```
-    const cleaned = trimmed.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/, '').trim();
-    return JSON.parse(cleaned) as T;
-  } catch {
-    const firstBrace = reply.indexOf('{');
-    const lastBrace = reply.lastIndexOf('}');
-    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+  const tryParse = (raw: string): T | null => {
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
       try {
-        const sub = reply.substring(firstBrace, lastBrace + 1);
-        return JSON.parse(sub) as T;
-      } catch (err) {
-        console.warn('[PersonalizedPracticeService] Không parse được JSON:', err);
+        // Thử sửa lỗi dấu phẩy thừa trước } hoặc ]
+        const noTrailingCommas = raw.replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(noTrailingCommas) as T;
+      } catch {
+        return null;
       }
     }
+  };
+
+  const trimmed = reply.trim();
+  const cleaned = trimmed.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/, '').trim();
+  const direct = tryParse(cleaned);
+  if (direct) return direct;
+
+  const firstBrace = reply.indexOf('{');
+  const lastBrace = reply.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    const sub = reply.substring(firstBrace, lastBrace + 1);
+    const extracted = tryParse(sub);
+    if (extracted) return extracted;
   }
+
+  console.warn('[PersonalizedPracticeService] Không parse được JSON từ AI:', reply.slice(0, 200));
   return null;
+}
+
+const VIETNAMESE_CHAR_REGEX = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+
+function isAiServiceErrorReply(reply: string): boolean {
+  const lower = (reply || '').trim().toLowerCase();
+  return (
+    !lower ||
+    lower.startsWith('lỗi khi kết nối') ||
+    lower.startsWith('trợ lý ai đang khởi động') ||
+    lower.startsWith('không có phản hồi') ||
+    lower.startsWith('không có nội dung phản hồi')
+  );
+}
+
+/**
+ * Fallback trích xuất title / fullStory / vietnameseTranslation bằng regex
+ * khi AI trả về JSON bị lỗi dấu ngoặc kép hoặc thiếu dấu đóng ngoặc.
+ */
+function extractReadingFieldsFallback(reply: string): {
+  title?: string;
+  fullStory?: string;
+  vietnameseTranslation?: string;
+} | null {
+  if (!reply || isAiServiceErrorReply(reply)) return null;
+
+  const titleMatch = reply.match(/"title"\s*:\s*"([^"\n]+)"/i);
+  const storyMatch =
+    reply.match(/"(?:fullStory|story|text)"\s*:\s*"([\s\S]*?)"\s*(?:,\s*"(?:vietnameseTranslation|translation)"|\n\s*\}|$)/i);
+  const transMatch = reply.match(/"(?:vietnameseTranslation|translation)"\s*:\s*"([\s\S]*?)"\s*(?:\n\s*\}|$)/i);
+
+  if (storyMatch && storyMatch[1]?.trim()) {
+    return {
+      title: titleMatch?.[1]?.trim(),
+      fullStory: storyMatch[1].replace(/\\"/g, '"').replace(/\s+/g, ' ').trim(),
+      vietnameseTranslation: transMatch?.[1]?.replace(/\\"/g, '"').replace(/\s+/g, ' ').trim(),
+    };
+  }
+
+  // Nếu AI trả về đoạn văn tiếng Anh thuần (không bọc JSON)
+  const plain = reply.replace(/```[a-z]*\s*/gi, '').replace(/```/g, '').trim();
+  if (plain && !plain.startsWith('{') && plain.split(/\s+/).length >= 15 && !VIETNAMESE_CHAR_REGEX.test(plain)) {
+    return { fullStory: plain };
+  }
+
+  return null;
+}
+
+function shuffleArray<T>(items: T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
 export const getWordTranslation = (word: string, customTranslation?: string | null): string => {
@@ -96,10 +189,14 @@ export const personalizedPracticeService = {
   /**
    * Lấy danh sách từ vựng cần cải thiện của user theo topic hoặc ALL (CHỈ DỮ LIỆU THẬT TỪ CSDL)
    */
-  loadWeakWords: async (userId: number, topicName: string): Promise<TopicWeakWordDetail[]> => {
+  loadWeakWords: async (
+    userId: number,
+    topicName: string,
+    round?: 'READING' | 'LISTENING'
+  ): Promise<TopicWeakWordDetail[]> => {
     try {
       const isAll = !topicName || topicName === 'ALL' || topicName === 'Tất cả' || topicName === 'Tất cả các chủ đề';
-      const words = await vocabStatsApi.getTopicWeakWords(userId, isAll ? 'ALL' : topicName);
+      const words = await vocabStatsApi.getTopicWeakWords(userId, isAll ? 'ALL' : topicName, round);
       // Sử dụng 100% hình ảnh và nghĩa từ CSDL
       return (words || []).map((w) => ({
         ...w,
@@ -113,7 +210,7 @@ export const personalizedPracticeService = {
   },
 
   /**
-   * Gom từ vựng theo từng topic và chia mỗi topic thành các trang từ 2 đến 4 từ
+   * Gom từ vựng theo từng topic và chia mỗi topic thành các trang từ 2 đến 4 từ (dùng cho Vòng Nghe)
    */
   chunkWordsIntoPages: (words: TopicWeakWordDetail[]): TopicWeakWordDetail[][] => {
     if (!words || words.length === 0) return [];
@@ -148,15 +245,80 @@ export const personalizedPracticeService = {
   },
 
   /**
-   * VÒNG ĐỌC: Gọi AI chatbot sinh câu chuyện đục lỗ theo phong cách Cambridge Reading Part 4
-   * RÀNG BUỘC TUYỆT ĐỐI: Số ô đục lỗ (blanks) PHẢI BẰNG CHÍNH XÁC số lượng từ vựng words.length (2 từ = đúng 2 lỗ).
+   * VÒNG ĐỌC: Chọn ngẫu nhiên cố định 1 từ từ mỗi topic (loại bỏ trùng lặp),
+   * sau đó chia thành các trang 2 đến 4 từ.
+   */
+  chunkAllWordsIntoPages: (words: TopicWeakWordDetail[]): TopicWeakWordDetail[][] => {
+    if (!words || words.length === 0) return [];
+
+    // 1. Nhóm theo topic và loại bỏ từ trùng lặp (case-insensitive)
+    const seenWords = new Set<string>();
+    const topicMap: Record<string, TopicWeakWordDetail[]> = {};
+
+    for (const w of words) {
+      const normalized = (w.word || '').trim().toLowerCase();
+      if (!normalized || seenWords.has(normalized)) continue;
+      seenWords.add(normalized);
+
+      const topicKey = (w.topic || 'Chung').trim();
+      if (!topicMap[topicKey]) topicMap[topicKey] = [];
+      topicMap[topicKey].push(w);
+    }
+
+    // 2. Lấy ngẫu nhiên đúng 1 từ đại diện từ mỗi topic
+    const onePerTopic: TopicWeakWordDetail[] = Object.values(topicMap).map((topicWords) => {
+      const randomIndex = Math.floor(Math.random() * topicWords.length);
+      return topicWords[randomIndex];
+    });
+
+    const selectedWords = shuffleArray(onePerTopic);
+
+    // 3. Chia thành các trang 2 đến 4 từ (hoặc 1 từ nếu chỉ có 1 topic)
+    const allPages: TopicWeakWordDetail[][] = [];
+    let i = 0;
+    while (i < selectedWords.length) {
+      const remaining = selectedWords.length - i;
+      let chunkSize = 4;
+      if (remaining <= 4) {
+        chunkSize = remaining;
+      } else if (remaining === 5) {
+        chunkSize = 3;
+      }
+      allPages.push(selectedWords.slice(i, i + chunkSize));
+      i += chunkSize;
+    }
+
+    return allPages;
+  },
+
+  /**
+   * VÒNG ĐỌC: Gọi AI chatbot sinh câu chuyện điền từ theo phong cách Cambridge Reading Part 4
+   * RÀNG BUỘC TUYỆT ĐỐI: Số ô điền từ (blanks) PHẢI BẰNG CHÍNH XÁC số lượng từ vựng words.length (2 từ = đúng 2 chỗ trống).
    */
   generateReadingExercise: async (
     pageIndex: number,
     topic: string,
-    words: TopicWeakWordDetail[]
+    words: TopicWeakWordDetail[],
+    options?: { userId?: number | null; forceRegenerate?: boolean }
   ): Promise<ReadingExerciseData> => {
-    const wordCount = words.length;
+    const wordsKey = buildWordsKey(words);
+
+    // 1. Ưu tiên lấy bài tập đã lưu trong DB nếu không ép đổi câu mới (tiết kiệm token)
+    if (!options?.forceRegenerate && options?.userId && wordsKey) {
+      try {
+        const cached = await vocabStatsApi.getPracticeCache(options.userId, 'READING', wordsKey);
+        if (cached?.found && cached.payloadJson) {
+          const parsedCache = JSON.parse(cached.payloadJson) as ReadingExerciseData;
+          if (parsedCache?.blankStory && Array.isArray(parsedCache.blanks) && parsedCache.blanks.length > 0) {
+            console.info('[PersonalizedPractice] 💾 Tải bài Vòng Đọc từ DB Cache (0 token).');
+            return { ...parsedCache, pageIndex, words };
+          }
+        }
+      } catch (err) {
+        console.warn('[PersonalizedPractice] ⚠️ Không đọc được cache Vòng Đọc từ DB:', err);
+      }
+    }
+
     const wordList = words.map((w) => w.word);
     const wordListStr = wordList.join(', ');
 
@@ -178,38 +340,73 @@ Every target word MUST have a clear, specific, and unambiguous reason for being 
 - If the words are animals, school items, clothes, food, or home items:
   * Give a vivid, unmistakable sensory or functional detail (what it does, where it lives, what sound it makes, or how it is used).
 
-FORMATTING REQUIREMENTS:
-1. "title": A catchy, simple title for the story.
-2. "fullStory": A complete, natural story of 3-5 sentences containing all target words: [${wordListStr}]. Write plain English without any blanks, brackets, or numbers.
-3. Keep sentences short, fun, grammatically correct, and easy for kids to understand.
+FORMATTING & WORD COUNT REQUIREMENTS (STRICT):
+1. "title": A catchy, simple ENGLISH title (3-6 words). 100% English only.
+2. "fullStory": A complete, natural ENGLISH story containing ALL target words: [${wordListStr}]. 100% English only — NO Vietnamese words, NO blanks, NO brackets, NO numbers.
+3. LENGTH RULE (STRICT): "fullStory" MUST BE EXACTLY BETWEEN 50 AND 60 WORDS TOTAL. Do NOT exceed 60 words and do NOT write fewer than 50 words.
+4. "vietnameseTranslation": Natural Vietnamese translation of the fullStory.
+5. Keep sentences short, simple (Pre-A1 Starters vocabulary), grammatically correct, and easy for kids to understand.
 
 Return ONLY raw JSON with NO markdown formatting:
 {
-  "title": "A Day of Beautiful Colours",
-  "fullStory": "The complete natural story containing all target words with rich context..."
+  "title": "<short title>",
+  "fullStory": "<50-60 word story>",
+  "vietnameseTranslation": "<Vietnamese translation>"
 }`;
 
     let parsedFullStory = '';
-    let parsedTitle = `Chủ đề: ${topic}`;
+    let parsedTitle = 'My Fun English Story';
+    let parsedTranslation = '';
+    let lastServiceError = false;
 
-    try {
-      const reply = await chatbotApi.ask(prompt);
-      const parsed = extractJsonFromAiReply<{
-        title: string;
-        fullStory: string;
-      }>(reply);
-
-      if (parsed) {
-        parsedTitle = parsed.title || parsedTitle;
-        parsedFullStory = parsed.fullStory || '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const reply = await chatbotApi.ask(prompt, undefined, 'Vòng Đọc (Reading Part 4)');
+      if (isAiServiceErrorReply(reply)) {
+        lastServiceError = true;
+        console.warn(`[PersonalizedPractice] ⚠️ Vòng Đọc lần ${attempt + 1} lỗi kết nối AI:`, reply);
+        continue;
       }
-    } catch (err) {
-      console.warn('[PersonalizedPracticeService] AI generate Reading failed, fallback:', err);
+      lastServiceError = false;
+
+      const parsed =
+        extractJsonFromAiReply<{
+          title?: string;
+          fullStory?: string;
+          story?: string;
+          text?: string;
+          vietnameseTranslation?: string;
+        }>(reply) || extractReadingFieldsFallback(reply);
+
+      const candidateStory = (parsed?.fullStory || parsed?.story || parsed?.text || '').trim();
+      const candidateTitle = (parsed?.title || '').trim();
+
+      const hasAllWords =
+        candidateStory.length > 0 &&
+        words.every((w) => buildTargetWordRegex(w.word).test(candidateStory));
+
+      const isPureEnglish = candidateStory.length > 0 && !VIETNAMESE_CHAR_REGEX.test(candidateStory);
+
+      // Lần 1: ưu tiên chuẩn 100% tiếng Anh và đủ từ mục tiêu; lần 2: chấp nhận bất kỳ đoạn văn hợp lệ nào từ AI
+      if ((isPureEnglish && hasAllWords) || (attempt === 1 && candidateStory.length > 0)) {
+        parsedFullStory = candidateStory;
+        if (candidateTitle && !VIETNAMESE_CHAR_REGEX.test(candidateTitle)) {
+          parsedTitle = candidateTitle;
+        }
+        parsedTranslation = (parsed?.vietnameseTranslation || '').trim();
+        break;
+      }
+      console.warn(
+        `[PersonalizedPractice] ⚠️ Vòng Đọc lần ${attempt + 1} chưa đạt (hasAllWords=${hasAllWords}, pureEng=${isPureEnglish}), thử lại...`,
+        reply.slice(0, 250)
+      );
     }
 
-    // Nếu AI không trả về fullStory hợp lệ, tạo câu chuyện mẫu ngữ cảnh chuẩn
     if (!parsedFullStory) {
-      parsedFullStory = words.map((w) => `We can see a clear ${w.word} in our ${topic} lesson today.`).join(' ');
+      throw new Error(
+        lastServiceError
+          ? 'Không thể kết nối tới dịch vụ AI (chatbot-service / Ollama). Vui lòng kiểm tra lại dịch vụ.'
+          : 'AI không trả về nội dung bài đọc hợp lệ. Vui lòng thử lại.'
+      );
     }
 
     // ── XÂY DỰNG blankStory VÀ blanks ĐẢM BẢO CHÍNH XÁC words.length LỖ ĐỤC ──
@@ -227,146 +424,277 @@ Return ONLY raw JSON with NO markdown formatting:
       .replace(/\s+/g, ' ')
       .trim();
 
-    // 2. Thay thế chính xác từng target word thành token duy nhất __SLOT_1__, __SLOT_2__...
-    for (let i = 0; i < words.length; i++) {
-      const target = words[i].word.trim();
-      const regex = new RegExp(`\\b${target}(?:s|es)?\\b`, 'i');
-      if (regex.test(cleanStory)) {
-        cleanStory = cleanStory.replace(regex, `__SLOT_${i + 1}__`);
-      } else {
-        cleanStory += ` Look at the beautiful __SLOT_${i + 1}__!`;
+    // Giới hạn độ dài tối đa 60 từ theo câu hoàn chỉnh nếu AI viết quá dài (vẫn giữ các câu chứa từ mục tiêu)
+    const storyWords = cleanStory.split(/\s+/).filter(Boolean);
+    if (storyWords.length > 60) {
+      const sentences = cleanStory.match(/[^.!?]+[.!?]+/g) || [cleanStory];
+      const kept: string[] = [];
+      let totalW = 0;
+      // Ưu tiên giữ các câu chứa target word trước, sau đó thêm các câu khác nếu còn dưới 60 từ
+      const hasTarget = (s: string) =>
+        words.some((w) => new RegExp(`\\b${w.word.trim()}(?:s|es)?\\b`, 'i').test(s));
+
+      for (const s of sentences) {
+        const sWords = s.trim().split(/\s+/).length;
+        if (hasTarget(s) || totalW + sWords <= 60) {
+          if (totalW + sWords <= 65 || hasTarget(s)) {
+            kept.push(s.trim());
+            totalW += sWords;
+          }
+        }
+      }
+      if (kept.length > 0) {
+        cleanStory = kept.join(' ').trim();
       }
     }
 
-    return {
+    // 2. Thay thế các target word xuất hiện trong câu chuyện thành __SLOT_i__ (không chèn câu giả)
+    const matchedBlanks: ReadingBlank[] = [];
+    let slotIdx = 1;
+    for (let i = 0; i < words.length; i++) {
+      const target = words[i].word.trim();
+      const regex = buildTargetWordRegex(target);
+      if (regex.test(cleanStory)) {
+        cleanStory = cleanStory.replace(regex, `__SLOT_${slotIdx}__`);
+        matchedBlanks.push({ position: slotIdx, answer: target });
+        slotIdx++;
+      }
+    }
+
+    if (matchedBlanks.length === 0) {
+      throw new Error('AI không chèn từ vựng mục tiêu vào bài đọc. Vui lòng thử lại.');
+    }
+
+    const readingData: ReadingExerciseData = {
       pageIndex,
       topic,
       words,
       title: parsedTitle,
       fullStory: parsedFullStory,
       blankStory: cleanStory,
-      blanks: strictBlanks,
+      blanks: matchedBlanks,
+      vietnameseTranslation: parsedTranslation || undefined,
     };
+
+    // Lưu vào DB cache để dùng lại nếu user thoát giữa chừng
+    if (options?.userId && wordsKey) {
+      vocabStatsApi
+        .savePracticeCache({
+          userId: options.userId,
+          roundType: 'READING',
+          topic,
+          wordsKey,
+          payloadJson: JSON.stringify(readingData),
+        })
+        .catch((err) => console.warn('[PersonalizedPractice] ⚠️ Lưu cache Vòng Đọc thất bại:', err));
+    }
+
+    return readingData;
   },
 
   /**
-   * VÒNG NGHE: Gọi AI chatbot sinh đoạn hội thoại gồm ĐÚNG 6 CÂU TỔNG CỘNG (3 lượt Tom, 3 lượt Lucy)
-   * và các câu hỏi trắc nghiệm A, B, C, D cho từng từ vựng
+   * VÒNG NGHE: Gọi AI chatbot kết hợp cấu trúc ngữ pháp ngẫu nhiên từ grammar.text (Qdrant)
+   * sinh đoạn hội thoại Pre-A1 dễ hiểu (đúng 6 câu: 3 Tom, 3 Lucy)
+   * và các câu hỏi trắc nghiệm A, B, C, D chuẩn xác.
    */
   generateListeningExercise: async (
     pageIndex: number,
     topic: string,
-    words: TopicWeakWordDetail[]
+    words: TopicWeakWordDetail[],
+    options?: { userId?: number | null; forceRegenerate?: boolean }
   ): Promise<ListeningExerciseData> => {
+    const wordsKey = buildWordsKey(words);
+
+    // 1. Ưu tiên lấy bài tập đã lưu trong DB nếu không ép đổi câu mới (tiết kiệm token)
+    if (!options?.forceRegenerate && options?.userId && wordsKey) {
+      try {
+        const cached = await vocabStatsApi.getPracticeCache(options.userId, 'LISTENING', wordsKey);
+        if (cached?.found && cached.payloadJson) {
+          const parsedCache = JSON.parse(cached.payloadJson) as ListeningExerciseData;
+          if (
+            Array.isArray(parsedCache?.dialogue) &&
+            parsedCache.dialogue.length >= 4 &&
+            Array.isArray(parsedCache?.questions) &&
+            parsedCache.questions.length > 0
+          ) {
+            console.info('[PersonalizedPractice] 💾 Tải bài Vòng Nghe từ DB Cache (0 token).');
+            return { ...parsedCache, pageIndex, words };
+          }
+        }
+      } catch (err) {
+        console.warn('[PersonalizedPractice] ⚠️ Không đọc được cache Vòng Nghe từ DB:', err);
+      }
+    }
+
     const wordList = words.map((w) => w.word);
     const wordListStr = wordList.join(', ');
 
-    const prompt = `You are an expert Cambridge English: Starters (Pre-A1) test creator.
-Create a short, natural listening conversation between two children, Tom and Lucy, about the topic "${topic}".
-They must naturally discuss all of these target words: [${wordListStr}].
+    // Lấy ngẫu nhiên 3 cấu trúc ngữ pháp từ grammar.text đã nạp trong Qdrant
+    const randomGrammarContext = await chatbotApi.getRandomGrammar(topic, wordList, 3);
 
-DIALOGUE RULE (STRICT):
-The conversation MUST HAVE EXACTLY 6 LINES IN TOTAL:
-1. Tom: ...
-2. Lucy: ...
-3. Tom: ...
-4. Lucy: ...
-5. Tom: ...
-6. Lucy: ...
-DO NOT write more than 6 lines. Total lines = exactly 6.
+    const grammarSection = randomGrammarContext
+      ? `\nMIXED GRAMMAR STRUCTURES FROM QDRANT (actively use 2-3 different patterns below — including for Line 1 — so every conversation has fresh grammar):\n${randomGrammarContext}\n`
+      : '';
 
-QUESTION RULES:
-1. For EACH word in [${wordListStr}], create EXACTLY 1 multiple-choice question (A, B, C, D) asking about the specific detail discussed in the dialogue.
-2. Each question MUST have 4 clear choices in "options" array (no "A." prefix). One choice is the correct answer.
-3. "correctAnswer" MUST exactly match one of the items in "options".
+    const prompt = `Create ONE natural, connected 6-line Pre-A1 Starters conversation between Tom and Lucy about "${topic}" using all target words: [${wordListStr}].
+${grammarSection}
+RULES (STRICT):
+1. LANGUAGE (STRICT): "dialogue[].text", "questions[].question", and "questions[].options" MUST be 100% ENGLISH ONLY. Never put Vietnamese words inside English fields.
+2. COMPLETE SENTENCES: Every line MUST be a full grammatical sentence with a clear Subject + Verb (no fragments like "Very nice!" or "Six apples!").
+3. SINGLE SCENE & COHERENCE: Stay in one shared situation from line 1 to 6. Each line must directly reply to or build on the previous line; never jump to unrelated objects.
+4. VARIED GRAMMAR & OPENING: Mix the Qdrant grammar structures above naturally. Do NOT start with "Hi, Lucy! Look at..." or "Oh, it is nice!".
+5. SIMPLE ENGLISH: Use only easy everyday Pre-A1 words (6-12 words per line).
+6. FORMAT: Exactly 6 lines alternating Tom, Lucy, Tom, Lucy, Tom, Lucy.
 
-Return ONLY raw JSON with NO markdown formatting:
+MULTIPLE-CHOICE QUESTION RULES (STRICT):
+1. Create EXACTLY ${words.length} questions — 1 question per target word in [${wordListStr}].
+2. Each question must be short (Pre-A1 English) and test a concrete detail EXPLICITLY stated in the dialogue.
+3. Exactly 4 distinct English options of the same word/phrase type (no "A./B./C./D." prefix); "correctAnswer" must match one option verbatim.
+4. "explanation" must briefly explain the answer in Vietnamese, quoting the key English phrase from the dialogue.
+
+Return ONLY raw JSON (no markdown):
 {
   "dialogue": [
-    {"speaker": "Tom", "text": "Hi, Lucy! Look at this cool ..."},
-    {"speaker": "Lucy", "text": "Hello, Tom! I see a ..."},
-    {"speaker": "Tom", "text": "..."},
-    {"speaker": "Lucy", "text": "..."},
-    {"speaker": "Tom", "text": "..."},
-    {"speaker": "Lucy", "text": "..."}
+    {"speaker": "Tom", "text": "<English line 1>", "vietnamese": "<Vietnamese translation 1>"},
+    {"speaker": "Lucy", "text": "<English line 2>", "vietnamese": "<Vietnamese translation 2>"},
+    {"speaker": "Tom", "text": "<English line 3>", "vietnamese": "<Vietnamese translation 3>"},
+    {"speaker": "Lucy", "text": "<English line 4>", "vietnamese": "<Vietnamese translation 4>"},
+    {"speaker": "Tom", "text": "<English line 5>", "vietnamese": "<Vietnamese translation 5>"},
+    {"speaker": "Lucy", "text": "<English line 6>", "vietnamese": "<Vietnamese translation 6>"}
   ],
-  "fullTranscript": "Tom: ... Lucy: ...",
   "questions": [
     {
       "id": 1,
-      "question": "What does Tom have?",
-      "options": ["${wordList[0]}", "Option B", "Option C", "Option D"],
-      "correctAnswer": "${wordList[0]}",
-      "explanation": "Tom says he has a ${wordList[0]}."
+      "question": "<short Pre-A1 English question>",
+      "options": ["<opt1>", "<opt2>", "<opt3>", "<opt4>"],
+      "correctAnswer": "<exact matching option>",
+      "explanation": "<short Vietnamese explanation>"
     }
   ]
 }`;
 
-    try {
-      const reply = await chatbotApi.ask(prompt);
-      const parsed = extractJsonFromAiReply<{
-        dialogue: ListeningDialogueLine[];
-        fullTranscript: string;
-        questions: ListeningQuestion[];
+    let parsed: {
+      dialogue: ListeningDialogueLine[];
+      questions: ListeningQuestion[];
+    } | null = null;
+
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const reply = await chatbotApi.ask(prompt, undefined, 'Vòng Nghe (Listening)');
+      const rawParsed = extractJsonFromAiReply<{
+        dialogue?: ListeningDialogueLine[];
+        conversation?: ListeningDialogueLine[];
+        questions?: ListeningQuestion[];
+        mcqs?: ListeningQuestion[];
       }>(reply);
 
+      const dialogueArr = rawParsed?.dialogue || rawParsed?.conversation;
+      const questionsArr = rawParsed?.questions || rawParsed?.mcqs;
+
       if (
-        parsed &&
-        Array.isArray(parsed.dialogue) &&
-        parsed.dialogue.length >= 4 &&
-        Array.isArray(parsed.questions) &&
-        parsed.questions.length > 0
+        Array.isArray(dialogueArr) &&
+        dialogueArr.length >= 4 &&
+        Array.isArray(questionsArr) &&
+        questionsArr.length > 0
       ) {
+        parsed = { dialogue: dialogueArr, questions: questionsArr };
+        break;
+      }
+
+      console.warn(
+        `[PersonalizedPractice] ⚠️ Vòng Nghe lần ${attempt + 1} không hợp lệ (dialogue=${dialogueArr?.length ?? 0}, questions=${questionsArr?.length ?? 0}). Raw reply:`,
+        reply?.slice(0, 300)
+      );
+    }
+
+    if (!parsed) {
+      throw new Error('AI không trả về nội dung bài nghe hợp lệ. Vui lòng thử lại.');
+    }
+
+    if (parsed) {
         // Cắt đúng 6 câu hội thoại (3 Tom, 3 Lucy)
-        const exact6Dialogue = parsed.dialogue.slice(0, 6);
+        const exact6Dialogue = parsed.dialogue.slice(0, 6).map((d, idx) => ({
+          speaker: idx % 2 === 0 ? 'Tom' : 'Lucy',
+          text: (d.text || '').trim() || 'That is very nice!',
+          vietnamese: (d.vietnamese || '').trim() || undefined,
+        }));
         while (exact6Dialogue.length < 6) {
           const spk = exact6Dialogue.length % 2 === 0 ? 'Tom' : 'Lucy';
-          exact6Dialogue.push({ spk: spk, speaker: spk, text: 'We had a wonderful day exploring together!' });
+          exact6Dialogue.push({ speaker: spk, text: 'We had a great day together!', vietnamese: undefined });
         }
 
-        const fullTranscript =
-          exact6Dialogue.map((d) => `${d.speaker}: ${d.text}`).join(' ');
+        const fullTranscript = exact6Dialogue.map((d) => `${d.speaker}: ${d.text}`).join(' ');
 
-        // ── CHUẨN HOÁ CÂU HỎI & ĐÁP ÁN: Đảm bảo khớp 100% với danh sách từ vựng và nội dung thoại ──
+        // ── CHUẨN HOÁ CÂU HỎI & ĐÁP ÁN TRẮC NGHIỆM ──
+        const sampleDistractors = ['apple', 'book', 'ball', 'car', 'tree', 'pen', 'dog', 'chair', 'hat', 'cake'];
+
         const validatedQuestions: ListeningQuestion[] = words.map((w, idx) => {
           const rawQ =
-            parsed.questions.find((q) =>
-              q.question?.toLowerCase().includes(w.word.toLowerCase()) ||
-              q.correctAnswer?.toLowerCase().includes(w.word.toLowerCase())
-            ) || parsed.questions[idx] || parsed.questions[0];
+            parsed.questions.find(
+              (q) =>
+                q.question?.toLowerCase().includes(w.word.toLowerCase()) ||
+                q.correctAnswer?.toLowerCase().includes(w.word.toLowerCase()) ||
+                q.explanation?.toLowerCase().includes(w.word.toLowerCase())
+            ) ||
+            parsed.questions[idx] ||
+            parsed.questions[0];
 
-          const cleanTarget = w.word.trim();
-          let cleanOptions = (rawQ?.options || []).map((opt) =>
-            opt.replace(/^[a-d]\.\s*/i, '').replace(/^(a|an|the)\s+/i, '').trim()
-          ).filter(Boolean);
+          const rawCorrect = (rawQ?.correctAnswer || '').replace(/^[A-Da-d][.)]\s*/, '').trim();
+          const fallbackTarget = w.word.trim();
 
-          // Đảm bảo từ mục tiêu luôn có mặt trong danh sách lựa chọn
-          if (!cleanOptions.some((o) => o.toLowerCase() === cleanTarget.toLowerCase())) {
-            cleanOptions.unshift(cleanTarget);
+          // Làm sạch và loại bỏ trùng lặp trong options
+          const seen = new Set<string>();
+          let cleanOptions: string[] = [];
+          for (const opt of rawQ?.options || []) {
+            const cleaned = opt.replace(/^[A-Da-d][.)]\s*/, '').trim();
+            if (cleaned && !seen.has(cleaned.toLowerCase())) {
+              seen.add(cleaned.toLowerCase());
+              cleanOptions.push(cleaned);
+            }
           }
 
-          // Bổ sung các distractors nếu thiếu, tránh trùng lặp
-          const sampleDistractors = ['apple', 'book', 'ball', 'car', 'tree', 'pen', 'dog', 'chair', 'hat', 'cake']
-            .filter((d) => d.toLowerCase() !== cleanTarget.toLowerCase());
+          // Xác định đáp án đúng chuẩn xác (ưu tiên đáp án AI khớp trong options)
+          let finalCorrect = cleanOptions.find((o) => o.toLowerCase() === rawCorrect.toLowerCase()) || '';
+          if (!finalCorrect && rawCorrect) {
+            finalCorrect = rawCorrect;
+            cleanOptions.unshift(finalCorrect);
+            seen.add(finalCorrect.toLowerCase());
+          }
+          if (!finalCorrect) {
+            finalCorrect = fallbackTarget;
+            if (!seen.has(finalCorrect.toLowerCase())) {
+              cleanOptions.unshift(finalCorrect);
+              seen.add(finalCorrect.toLowerCase());
+            }
+          }
 
+          // Bổ sung distractors nếu thiếu đủ 4 lựa chọn
           for (const d of sampleDistractors) {
             if (cleanOptions.length >= 4) break;
-            if (!cleanOptions.some((o) => o.toLowerCase() === d.toLowerCase())) {
+            if (!seen.has(d.toLowerCase())) {
+              seen.add(d.toLowerCase());
               cleanOptions.push(d);
             }
           }
-          cleanOptions = cleanOptions.slice(0, 4);
+
+          // Giữ đúng 4 lựa chọn (đảm bảo luôn chứa finalCorrect) và xáo trộn vị trí A/B/C/D
+          if (cleanOptions.length > 4) {
+            const others = cleanOptions.filter((o) => o.toLowerCase() !== finalCorrect.toLowerCase()).slice(0, 3);
+            cleanOptions = [finalCorrect, ...others];
+          }
+          const shuffledOptions = shuffleArray(cleanOptions);
 
           return {
             id: idx + 1,
-            question: rawQ?.question || `What item did Tom and Lucy talk about?`,
-            options: cleanOptions,
-            correctAnswer: cleanTarget,
-            explanation: rawQ?.explanation || `In the conversation, they talked about the ${cleanTarget}.`,
+            question: (rawQ?.question || `What did Tom and Lucy talk about?`).trim(),
+            options: shuffledOptions,
+            correctAnswer: finalCorrect,
+            explanation:
+              rawQ?.explanation?.trim() ||
+              `Trong đoạn hội thoại, hai bạn đã nhắc đến "${finalCorrect}".`,
           };
         });
 
-        return {
+        const listeningData: ListeningExerciseData = {
           pageIndex,
           topic,
           words,
@@ -374,55 +702,22 @@ Return ONLY raw JSON with NO markdown formatting:
           fullTranscript,
           questions: validatedQuestions,
         };
+
+        // Lưu vào DB cache để dùng lại nếu user thoát giữa chừng
+        if (options?.userId && wordsKey) {
+          vocabStatsApi
+            .savePracticeCache({
+              userId: options.userId,
+              roundType: 'LISTENING',
+              topic,
+              wordsKey,
+              payloadJson: JSON.stringify(listeningData),
+            })
+            .catch((err) => console.warn('[PersonalizedPractice] ⚠️ Lưu cache Vòng Nghe thất bại:', err));
+        }
+
+        return listeningData;
       }
-    } catch (err) {
-      console.warn('[PersonalizedPracticeService] AI generate Listening failed, using rich fallback:', err);
-    }
-
-    // Fallback template đúng chính xác 6 câu đối đáp qua lại
-    const w0 = words[0]?.word || 'train';
-    const w1 = words[1]?.word || 'lorry';
-    const w2 = words[2]?.word || 'helicopter';
-    const w3 = words[3]?.word || 'swim';
-
-    const fallbackDialogue: ListeningDialogueLine[] = [
-      { speaker: 'Tom', text: `Hi Lucy, look at this fast ${w0} near the station!` },
-      { speaker: 'Lucy', text: `Wow, I really love that ${w0}! And is that a big ${w1} on the road?` },
-      { speaker: 'Tom', text: `Yes, it is! My brother also saw a ${w2} flying in the sky.` },
-      { speaker: 'Lucy', text: `That is awesome, and this afternoon we can go for a ${w3}.` },
-      { speaker: 'Tom', text: `We learned so many great things about ${topic} today!` },
-      { speaker: 'Lucy', text: `Yes, we did! Learning English with you is always so fun.` },
-    ];
-
-    const fallbackQuestions: ListeningQuestion[] = words.map((w, idx) => {
-      let qText = '';
-      if (idx === 0) qText = `What did Tom see near the station?`;
-      else if (idx === 1) qText = `What is on the road?`;
-      else if (idx === 2) qText = `What was flying in the sky?`;
-      else qText = `What can they do this afternoon?`;
-
-      const pool = ['apple', 'book', 'ball', 'car', 'tree', 'pen', 'dog', 'chair', 'hat', 'cake']
-        .filter((d) => d.toLowerCase() !== w.word.toLowerCase());
-
-      const dist = pool.slice(0, 3);
-      const options = [w.word, ...dist];
-
-      return {
-        id: idx + 1,
-        question: qText,
-        options,
-        correctAnswer: w.word,
-        explanation: `In the conversation, the characters clearly mentioned the ${w.word}.`,
-      };
-    });
-
-    return {
-      pageIndex,
-      topic,
-      words,
-      dialogue: fallbackDialogue,
-      fullTranscript: fallbackDialogue.map((d) => `${d.speaker}: ${d.text}`).join(' '),
-      questions: fallbackQuestions,
-    };
+    throw new Error('AI không trả về nội dung bài nghe hợp lệ. Vui lòng thử lại.');
   },
 };

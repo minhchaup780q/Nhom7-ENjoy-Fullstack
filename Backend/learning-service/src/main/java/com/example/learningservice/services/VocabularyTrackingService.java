@@ -1,14 +1,17 @@
 package com.example.learningservice.services;
 
 import com.example.learningservice.dto.SaveAiChallengeRequest;
+import com.example.learningservice.dto.SavePracticeCacheRequest;
 import com.example.learningservice.dto.TopicWeakWordDetailDto;
 import com.example.learningservice.dto.VocabAiChallengeDto;
 import com.example.learningservice.dto.VocabStatsResponse;
+import com.example.learningservice.entities.PersonalizedPracticeCache;
 import com.example.learningservice.entities.UserVocabularyTracking;
 import com.example.learningservice.entities.VocabPracticeAiChallenge;
 import com.example.learningservice.entities.Vocabulary;
 import com.example.learningservice.entities.enums.VocabTrackingStatus;
 import com.example.learningservice.repositories.MockVocabularyRepository;
+import com.example.learningservice.repositories.PersonalizedPracticeCacheRepository;
 import com.example.learningservice.repositories.UserVocabularyTrackingRepository;
 import com.example.learningservice.repositories.VocabPracticeAiChallengeRepository;
 import com.example.learningservice.repositories.VocabularyRepository;
@@ -36,6 +39,7 @@ public class VocabularyTrackingService {
     private final VocabularyRepository vocabularyRepository;
     private final com.example.learningservice.repositories.ExamHistoryRepository examHistoryRepository;
     private final VocabPracticeAiChallengeRepository aiChallengeRepository;
+    private final PersonalizedPracticeCacheRepository practiceCacheRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     // =========================================================
@@ -68,12 +72,9 @@ public class VocabularyTrackingService {
                 .distinct()
                 .toList();
 
-        Map<String, Vocabulary> vocabMap = Collections.emptyMap();
-        if (!allCleanWords.isEmpty()) {
-            List<Vocabulary> vocabList = vocabularyRepository.findByWordInIgnoreCase(allCleanWords);
-            vocabMap = vocabList.stream()
-                    .collect(Collectors.toMap(v -> normalize(v.getWord()), v -> v, (a, b) -> a));
-        }
+        Map<String, Vocabulary> vocabMap = allCleanWords.isEmpty()
+                ? Collections.emptyMap()
+                : buildVocabMap(allCleanWords);
 
         // 1. Xử lý từ sai
         for (String rawWord : wrongWords) {
@@ -83,18 +84,20 @@ public class VocabularyTrackingService {
             String topic = mockVocabularyRepository.findTopicByWord(word);
             if (topic == null) continue; // Từ không thuộc topic nào -> bỏ qua
 
-            // Xác định ảnh từ exam hoặc từ bảng vocabularies
-            String imgUrl = (wordImages != null) ? wordImages.get(word) : null;
-            if ((imgUrl == null || imgUrl.isBlank()) && vocabMap.containsKey(word)) {
-                imgUrl = vocabMap.get(word).getImageUrl();
-            }
+            // Ưu tiên ảnh chuẩn của từ vựng trong khóa học (bảng vocabularies), fallback về ảnh từ bài thi nếu thiếu
+            String courseImg = vocabMap.containsKey(word) ? vocabMap.get(word).getImageUrl() : null;
+            String imgUrl = (courseImg != null && !courseImg.isBlank())
+                    ? courseImg
+                    : (wordImages != null ? wordImages.get(word) : null);
 
             // Lưu vào DB
             Optional<UserVocabularyTracking> existing = trackingRepository.findByUserIdAndWord(userId, word);
             if (existing.isPresent()) {
-                // Đã có bản ghi -> luôn set về WEAK (dù trước đó CORRECT hay WEAK)
+                // Đã có bản ghi -> luôn set về WEAK và reset trạng thái 2 vòng
                 UserVocabularyTracking record = existing.get();
                 record.setStatus(VocabTrackingStatus.WEAK);
+                record.setReadingCompleted(false);
+                record.setListeningCompleted(false);
                 if (imgUrl != null && !imgUrl.isBlank()) {
                     record.setImageUrl(imgUrl);
                 }
@@ -108,6 +111,8 @@ public class VocabularyTrackingService {
                         .topic(topic)
                         .imageUrl(imgUrl)
                         .status(VocabTrackingStatus.WEAK)
+                        .readingCompleted(false)
+                        .listeningCompleted(false)
                         .createdAt(LocalDateTime.now())
                         .updatedAt(LocalDateTime.now())
                         .build());
@@ -125,6 +130,8 @@ public class VocabularyTrackingService {
             trackingRepository.findByUserIdAndWord(userId, word).ifPresent(record -> {
                 if (record.getStatus() == VocabTrackingStatus.WEAK) {
                     record.setStatus(VocabTrackingStatus.CORRECT);
+                    record.setReadingCompleted(true);
+                    record.setListeningCompleted(true);
                     record.setUpdatedAt(LocalDateTime.now());
                     trackingRepository.save(record);
                 }
@@ -160,13 +167,24 @@ public class VocabularyTrackingService {
 
             List<Object[]> rows = trackingRepository.findTopicStatsByUserId(userId);
 
-            // Lấy danh sách các từ WEAK để gắn vào mỗi topic
+            // Lấy danh sách các từ WEAK để gắn vào mỗi topic và đếm riêng cho từng vòng
             List<UserVocabularyTracking> weakRecords = trackingRepository.findByUserIdAndStatus(userId, VocabTrackingStatus.WEAK);
             Map<String, List<String>> weakWordsByTopic = weakRecords.stream()
                     .collect(Collectors.groupingBy(
                             UserVocabularyTracking::getTopic,
                             Collectors.mapping(UserVocabularyTracking::getWord, Collectors.toList())
                     ));
+            Map<String, Integer> readingWeakByTopic = new HashMap<>();
+            Map<String, Integer> listeningWeakByTopic = new HashMap<>();
+            for (UserVocabularyTracking r : weakRecords) {
+                String t = r.getTopic();
+                if (!Boolean.TRUE.equals(r.getReadingCompleted())) {
+                    readingWeakByTopic.merge(t, 1, Integer::sum);
+                }
+                if (!Boolean.TRUE.equals(r.getListeningCompleted())) {
+                    listeningWeakByTopic.merge(t, 1, Integer::sum);
+                }
+            }
 
             List<VocabStatsResponse.TopicStat> stats = rows.stream().map(row -> {
                 String topic = (String) row[0];
@@ -184,6 +202,8 @@ public class VocabularyTrackingService {
                 return VocabStatsResponse.TopicStat.builder()
                         .topicName(topic)
                         .weakCount(weak)
+                        .readingWeakCount(readingWeakByTopic.getOrDefault(topic, 0))
+                        .listeningWeakCount(listeningWeakByTopic.getOrDefault(topic, 0))
                         .correctCount(correct)
                         .status(status)
                         .weakWords(weakWords)
@@ -238,32 +258,46 @@ public class VocabularyTrackingService {
     // Các hàm phục vụ Luyện tập từ vựng sai theo chủ đề
     // =========================================================
 
+    public List<TopicWeakWordDetailDto> getTopicWeakWords(Long userId, String topicName) {
+        return getTopicWeakWords(userId, topicName, null);
+    }
+
     /**
      * Lấy danh sách chi tiết các từ sai của 1 topic kèm metadata hình ảnh, phát âm, nghĩa tiếng Việt.
+     * Nếu có truyền round ("READING" | "LISTENING"), chỉ trả về các từ chưa hoàn thành ở vòng đó.
      */
-    public List<TopicWeakWordDetailDto> getTopicWeakWords(Long userId, String topicName) {
+    public List<TopicWeakWordDetailDto> getTopicWeakWords(Long userId, String topicName, String round) {
         boolean isAllTopic = topicName == null || topicName.trim().isEmpty()
                 || topicName.equalsIgnoreCase("ALL")
                 || topicName.equalsIgnoreCase("Tất cả")
                 || topicName.equalsIgnoreCase("Tất cả các chủ đề");
 
+        String normalizedRound = round != null ? round.trim().toUpperCase() : "";
+        boolean filterReading = "READING".equals(normalizedRound);
+        boolean filterListening = "LISTENING".equals(normalizedRound);
+
         // 1. Lấy từ trong tracking của user (ưu tiên từ WEAK phát sinh khi làm bài thi)
         List<UserVocabularyTracking> allUserRecords = trackingRepository.findByUserId(userId);
-        List<UserVocabularyTracking> targetRecords;
+        List<UserVocabularyTracking> scopedRecords = isAllTopic
+                ? allUserRecords
+                : allUserRecords.stream()
+                        .filter(r -> r.getTopic() != null && r.getTopic().equalsIgnoreCase(topicName.trim()))
+                        .toList();
 
-        if (isAllTopic) {
-            List<UserVocabularyTracking> weaks = allUserRecords.stream()
-                    .filter(r -> r.getStatus() == VocabTrackingStatus.WEAK)
+        List<UserVocabularyTracking> targetRecords;
+        if (filterReading) {
+            targetRecords = scopedRecords.stream()
+                    .filter(r -> r.getStatus() == VocabTrackingStatus.WEAK && !Boolean.TRUE.equals(r.getReadingCompleted()))
                     .toList();
-            targetRecords = !weaks.isEmpty() ? weaks : allUserRecords;
+        } else if (filterListening) {
+            targetRecords = scopedRecords.stream()
+                    .filter(r -> r.getStatus() == VocabTrackingStatus.WEAK && !Boolean.TRUE.equals(r.getListeningCompleted()))
+                    .toList();
         } else {
-            List<UserVocabularyTracking> topicRecords = allUserRecords.stream()
-                    .filter(r -> r.getTopic() != null && r.getTopic().equalsIgnoreCase(topicName.trim()))
-                    .toList();
-            List<UserVocabularyTracking> weaks = topicRecords.stream()
+            List<UserVocabularyTracking> weaks = scopedRecords.stream()
                     .filter(r -> r.getStatus() == VocabTrackingStatus.WEAK)
                     .toList();
-            targetRecords = !weaks.isEmpty() ? weaks : topicRecords;
+            targetRecords = !weaks.isEmpty() ? weaks : scopedRecords;
         }
 
         List<String> targetWords = new ArrayList<>();
@@ -290,20 +324,16 @@ public class VocabularyTrackingService {
             return Collections.emptyList();
         }
 
-        if (targetWords.isEmpty()) {
-            return Collections.emptyList();
-        }
-
-        List<Vocabulary> vocabEntities = vocabularyRepository.findByWordInIgnoreCase(targetWords);
-        Map<String, Vocabulary> vocabMap = vocabEntities.stream()
-                .collect(Collectors.toMap(v -> normalize(v.getWord()), v -> v, (a, b) -> a));
+        Map<String, Vocabulary> vocabMap = buildVocabMap(targetWords);
 
         List<TopicWeakWordDetailDto> result = new ArrayList<>();
         long fallbackId = 1000L;
         for (String w : targetWords) {
             Vocabulary entity = vocabMap.get(w);
+            String courseImg = entity != null ? entity.getImageUrl() : null;
             String trackingImg = trackingImageMap.get(w);
-            String finalImg = (trackingImg != null && !trackingImg.isBlank()) ? trackingImg : (entity != null ? entity.getImageUrl() : null);
+            // Luôn ưu tiên hình ảnh chuẩn từ khóa học (bảng vocabularies) để tránh ảnh sai sót từ đề thi
+            String finalImg = (courseImg != null && !courseImg.isBlank()) ? courseImg : trackingImg;
             String translation = (entity != null && entity.getTranslation() != null && !entity.getTranslation().isBlank())
                     ? entity.getTranslation() : w;
             String audioUrl = entity != null ? entity.getAudioUrl() : null;
@@ -321,29 +351,54 @@ public class VocabularyTrackingService {
         return result;
     }
 
-    /**
-     * Đánh dấu hoàn thành luyện tập cho 1 từ vựng (chuyển WEAK -> CORRECT).
-     */
     @Transactional
     public boolean completePracticeWord(Long userId, String word, String topic) {
+        return completePracticeWord(userId, word, topic, null);
+    }
+
+    /**
+     * Đánh dấu hoàn thành luyện tập cho 1 từ vựng (tách riêng READING / LISTENING).
+     * Chỉ chuyển status sang CORRECT khi cả 2 vòng (hoặc chế độ tổng hợp không truyền round) đã hoàn thành.
+     */
+    @Transactional
+    public boolean completePracticeWord(Long userId, String word, String topic, String round) {
         String cleanWord = normalize(word);
         if (cleanWord.isEmpty()) return false;
+
+        String normalizedRound = round != null ? round.trim().toUpperCase() : "";
+        boolean isReading = "READING".equals(normalizedRound);
+        boolean isListening = "LISTENING".equals(normalizedRound);
 
         Optional<UserVocabularyTracking> recordOpt = trackingRepository.findByUserIdAndWord(userId, cleanWord);
         if (recordOpt.isPresent()) {
             UserVocabularyTracking record = recordOpt.get();
-            record.setStatus(VocabTrackingStatus.CORRECT);
+            if (isReading) {
+                record.setReadingCompleted(true);
+            } else if (isListening) {
+                record.setListeningCompleted(true);
+            } else {
+                record.setReadingCompleted(true);
+                record.setListeningCompleted(true);
+            }
+
+            if (Boolean.TRUE.equals(record.getReadingCompleted()) && Boolean.TRUE.equals(record.getListeningCompleted())) {
+                record.setStatus(VocabTrackingStatus.CORRECT);
+            }
             record.setUpdatedAt(LocalDateTime.now());
             trackingRepository.save(record);
             return true;
         } else {
             String resolvedTopic = (topic != null && !topic.isBlank()) ? topic : mockVocabularyRepository.findTopicByWord(cleanWord);
             if (resolvedTopic != null) {
+                boolean readDone = isReading || !isListening;
+                boolean listenDone = isListening || !isReading;
                 trackingRepository.save(UserVocabularyTracking.builder()
                         .userId(userId)
                         .word(cleanWord)
                         .topic(resolvedTopic)
-                        .status(VocabTrackingStatus.CORRECT)
+                        .readingCompleted(readDone)
+                        .listeningCompleted(listenDone)
+                        .status((readDone && listenDone) ? VocabTrackingStatus.CORRECT : VocabTrackingStatus.WEAK)
                         .createdAt(LocalDateTime.now())
                         .updatedAt(LocalDateTime.now())
                         .build());
@@ -408,6 +463,45 @@ public class VocabularyTrackingService {
 
         VocabPracticeAiChallenge saved = aiChallengeRepository.save(challenge);
         return VocabAiChallengeDto.fromEntity(saved);
+    }
+
+    /**
+     * Lấy cache bài tập Vòng Đọc / Vòng Nghe đã lưu trong DB.
+     */
+    public String getPracticeCache(Long userId, String roundType, String wordsKey) {
+        if (userId == null || roundType == null || wordsKey == null) return null;
+        return practiceCacheRepository
+                .findByUserIdAndRoundTypeAndWordsKey(userId, roundType.trim().toUpperCase(), wordsKey.trim().toLowerCase())
+                .map(PersonalizedPracticeCache::getPayloadJson)
+                .orElse(null);
+    }
+
+    /**
+     * Lưu hoặc cập nhật cache bài tập Vòng Đọc / Vòng Nghe vào DB.
+     */
+    @Transactional
+    public boolean savePracticeCache(SavePracticeCacheRequest req) {
+        if (req == null || req.getUserId() == null || req.getRoundType() == null
+                || req.getWordsKey() == null || req.getPayloadJson() == null) {
+            return false;
+        }
+        String normalizedRound = req.getRoundType().trim().toUpperCase();
+        String normalizedKey = req.getWordsKey().trim().toLowerCase();
+
+        PersonalizedPracticeCache cache = practiceCacheRepository
+                .findByUserIdAndRoundTypeAndWordsKey(req.getUserId(), normalizedRound, normalizedKey)
+                .orElseGet(() -> PersonalizedPracticeCache.builder()
+                        .userId(req.getUserId())
+                        .roundType(normalizedRound)
+                        .wordsKey(normalizedKey)
+                        .createdAt(LocalDateTime.now())
+                        .build());
+
+        cache.setTopic(req.getTopic());
+        cache.setPayloadJson(req.getPayloadJson());
+        cache.setUpdatedAt(LocalDateTime.now());
+        practiceCacheRepository.save(cache);
+        return true;
     }
 
     // =========================================================
@@ -638,6 +732,23 @@ public class VocabularyTrackingService {
     // =========================================================
     // Helper
     // =========================================================
+
+    /**
+     * Tra cứu bảng vocabularies (khóa học), ưu tiên bản ghi có imageUrl hợp lệ khi trùng từ.
+     */
+    private Map<String, Vocabulary> buildVocabMap(Collection<String> words) {
+        List<Vocabulary> vocabEntities = vocabularyRepository.findByWordInIgnoreCase(words);
+        return vocabEntities.stream().collect(Collectors.toMap(
+                v -> normalize(v.getWord()),
+                v -> v,
+                (a, b) -> {
+                    boolean aHasImg = a.getImageUrl() != null && !a.getImageUrl().isBlank();
+                    boolean bHasImg = b.getImageUrl() != null && !b.getImageUrl().isBlank();
+                    if (!aHasImg && bHasImg) return b;
+                    return a;
+                }
+        ));
+    }
 
     private String normalize(String s) {
         if (s == null) return "";
