@@ -113,7 +113,7 @@ export const personalizedPracticeService = {
   },
 
   /**
-   * Gom từ vựng theo từng topic và chia mỗi topic thành các trang từ 2 đến 4 từ
+   * Gom từ vựng theo từng topic và chia mỗi topic thành các trang từ 2 đến 4 từ (dùng cho Vòng Nghe)
    */
   chunkWordsIntoPages: (words: TopicWeakWordDetail[]): TopicWeakWordDetail[][] => {
     if (!words || words.length === 0) return [];
@@ -142,6 +142,29 @@ export const personalizedPracticeService = {
         allPages.push(topicWords.slice(i, i + chunkSize));
         i += chunkSize;
       }
+    }
+
+    return allPages;
+  },
+
+  /**
+   * Gom hết toàn bộ từ vựng lại (không chia theo từng topic) và chia thành các trang 2 đến 4 từ (dùng cho Vòng Đọc)
+   */
+  chunkAllWordsIntoPages: (words: TopicWeakWordDetail[]): TopicWeakWordDetail[][] => {
+    if (!words || words.length === 0) return [];
+
+    const allPages: TopicWeakWordDetail[][] = [];
+    let i = 0;
+    while (i < words.length) {
+      const remaining = words.length - i;
+      let chunkSize = 4;
+      if (remaining <= 4) {
+        chunkSize = remaining;
+      } else if (remaining === 5) {
+        chunkSize = 3;
+      }
+      allPages.push(words.slice(i, i + chunkSize));
+      i += chunkSize;
     }
 
     return allPages;
