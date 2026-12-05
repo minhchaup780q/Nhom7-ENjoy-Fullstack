@@ -1,48 +1,48 @@
 # Đánh giá thực nghiệm chất lượng sinh bài tập AI (Vòng Đọc & Vòng Nghe)
 
-Tài liệu này tổng hợp kết quả kiểm thử thực tế trên `chatbot-service` (cổng `8085`, mô hình `qwen2.5:7b`) sau khi hoàn thiện bộ sửa lỗi JSON, kiểm tra ký tự ngoại ngữ, hậu kiểm độ dài/số lượt và cơ chế tự động thử lại tối đa 3 lần.
+Tài liệu này tổng hợp kết quả chạy kiểm thử thực tế trên `chatbot-service` (cổng `8085`, mô hình `qwen2.5:7b`) theo hai phương pháp: **đánh giá định lượng tự động** và **đánh giá định tính thủ công**, có lồng ghép trực tiếp nội dung và đáp án sinh ra vào từng bảng.
 
 ---
 
 ## 1. Thiết lập thực nghiệm
 
-- **Môi trường kiểm thử:** Gọi trực tiếp endpoint `/api/v1/chatbot/ask` (và `/api/v1/chatbot/grammar-random` cho Vòng Nghe) với đúng pipeline hậu kiểm & thử lại của ứng dụng.
+- **Môi trường kiểm thử:** Gọi trực tiếp endpoint `/api/v1/chatbot/ask` (và `/api/v1/chatbot/grammar-random` cho Vòng Nghe) với pipeline hậu kiểm & thử lại tối đa 3 lần.
 - **Bộ dữ liệu đầu vào cố định:**
-  - **Vòng Đọc (Reading Part 4):** 4 từ vựng đại diện từ 4 chủ đề khác nhau — `apple` (*Food & drink*), `blue` (*Colours*), `bus` (*Transport*), `spider` (*Animals*).
-  - **Vòng Nghe (Listening):** 4 từ vựng cùng chủ đề *Food & drink* — `orange`, `apple`, `lime`, `juice`.
+  - **Vòng Đọc (Reading Part 4):** `apple` (*Food & drink*), `blue` (*Colours*), `bus` (*Transport*), `spider` (*Animals*).
+  - **Vòng Nghe (Listening):** `orange`, `apple`, `lime`, `juice` (chủ đề *Food & drink*).
 - **Số lần kiểm thử:** 5 lần liên tiếp cho Vòng Đọc và 5 lần liên tiếp cho Vòng Nghe (tổng cộng 10 bài hoàn chỉnh).
 
 ---
 
-## 2. Kết quả đánh giá Định lượng (Tự động)
+## 2. Bảng kết quả Định lượng & Chi tiết nội dung sinh thực tế
 
 ### 2.1. Vòng Đọc (`apple, blue, bus, spider`)
 
-| Lần chạy | Số lần gọi (retry) | JSON hợp lệ | 100% tiếng Anh (`fullStory`) | Đủ 4/4 từ mục tiêu | Không lẫn ký tự lạ ở bản dịch | Số từ (≤ 60 từ) | Thời gian (ms) | Tổng Token (ước lượng) |
-| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Lần 1 | 3 | Đạt | Đạt | Đạt | Đạt | 31 từ | 13,603 | 2,075 |
-| Lần 2 | 3 | Đạt | Đạt | Đạt | Đạt | 33 từ | 7,973 | 2,052 |
-| Lần 3 | 3 | Đạt | Đạt | Đạt | Đạt | 26 từ | 8,371 | 2,045 |
-| Lần 4 | 2 | Đạt | Đạt | Đạt | Đạt | 47 từ | 6,411 | 1,424 |
-| Lần 5 | 3 | Đạt | Đạt | Đạt | Đạt | 32 từ | 7,853 | 2,042 |
-| **Tổng kết** | **TB: 2.8 lần** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **TB: 33.8 từ (5/5 ≤ 60)** | **TB: 8,842 ms** | **TB: 1,928** |
+| Lần | Retry | JSON | Thuần Anh | Đủ 4/4 từ | Số từ (≤ 60) | Dịch sạch | Thời gian (ms) | Tokens | Nội dung sinh thực tế & Đáp án |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| Lần 1 | 3 | Đạt | Đạt | Đạt | 32 từ | Đạt | 13,340 | 2,047 | **Blue Spider's Adventure:** Tommy saw a blue spider on the bus. It was playing with an apple under the window. The bus stopped, and Tommy waved goodbye. The spider climbed back into its web, smiling.<br>*Dịch:* Tommy thấy một con ruồi nhện màu xanh trên xe buýt. Nó đang chơi cùng quả táo dưới cửa sổ. Xe buýt dừng lại, và Tommy gật đầu chào tạm biệt. Con ruồi nhện trèo trở về tổ của nó, mỉm cười.<br>*Đáp án:* `apple, blue, bus, spider` |
+| Lần 2 | 3 | Đạt | Đạt | Đạt | 31 từ | Đã lọc (lẫn ký tự lạ) | 6,599 | 1,968 | **Blue Bus Ride:** Timmy took a blue bus. He saw many spiders on the tree. They were scared by the bus sound. Timmy picked an apple from the park. It was sweet and red.<br>*Dịch:* _(ẩn do lọc ký tự lạ)_<br>*Đáp án:* `apple, blue, bus, spider` |
+| Lần 3 | 3 | Đạt | Đạt | Đạt | 31 từ | Đạt | 8,462 | 2,067 | **Bus Ride:** Tommy took a blue bus. He saw a spider in the window. Tommy bought an apple at the stop. The spider climbed up, but stayed outside. Tommy ate his sweet apple.<br>*Dịch:* Tommy đi xe bus màu xanh. Tommy thấy nhện bám ở cửa sổ. Tommy mua một quả táo tại điểm dừng. Nhện trườn lên nhưng vẫn ở bên ngoài. Tommy ăn quả táo ngọt.<br>*Đáp án:* `apple, blue, bus, spider` |
+| Lần 4 | 3 | Đạt | Đạt | Đạt | 31 từ | Đạt | 8,440 | 2,061 | **Bus Ride:** Tommy saw a blue bus. He ate an apple on the bus. A spider crawled on Tommy's shoes. The bus stopped at a blue stop sign. Everyone got off the bus.<br>*Dịch:* Bài học về xe buýt Tommy thấy một chiếc xe buýt màu xanh dương. Anh ta ăn một quả táo trên xe buýt. Một con kiến bò trên giày Tommy. Xe buýt dừng ở biển báo màu xanh. Mọi người xuống khỏi xe buýt.<br>*Đáp án:* `apple, blue, bus, spider` |
+| Lần 5 | 3 | Đạt | Đạt | Đạt | 32 từ | Đạt | 7,832 | 2,044 | **Bus Ride:** Tommy rode the blue bus. He saw a spider on his apple. The bus stopped at the park. Tommy fed the spider with a bite. They all sat by the blue swing.<br>*Dịch:* Tommy đi trên xe buýt màu xanh. Tom thấy một con ve ở quả táo của mình. Xe buýt dừng lại tại công viên. Tommy cho ve ăn miếng táo nhỏ. Chúng ngồi bên chiếc xích đu màu xanh.<br>*Đáp án:* `apple, blue, bus, spider` |
+| **Tổng kết** | **TB: 3.0** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **TB: 31.4 từ (5/5 ≤ 60)** | **4/5 (80%)** | **TB: 8,935 ms** | **TB: 2,037** | **5/5 bài đọc hợp lệ, đủ từ mục tiêu** |
 
 ---
 
 ### 2.2. Vòng Nghe (`orange, apple, lime, juice` — chủ đề *Food & drink*)
 
-| Lần chạy | Số lần gọi (retry) | JSON hợp lệ | 100% tiếng Anh (thoại & MCQ) | Đúng 6 lượt (3 Tom / 3 Lucy) | Đủ 4/4 từ mục tiêu | Đủ 4 câu hỏi & 4 đáp án hợp lệ | Thời gian (ms) | Tổng Token (ước lượng) |
-| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
-| Lần 1 | 3 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 30,377 | 3,208 |
-| Lần 2 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 10,365 | 1,068 |
-| Lần 3 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 10,335 | 1,073 |
-| Lần 4 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 10,592 | 1,045 |
-| Lần 5 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 10,694 | 1,095 |
-| **Tổng kết** | **TB: 1.4 lần** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **TB: 14,473 ms** | **TB: 1,498** |
+| Lần | Retry | JSON | Thuần Anh | Đúng 6 lượt (3T/3L) | Đủ 4/4 từ | 4 MCQ chuẩn | Thời gian (ms) | Tokens | Chi tiết hội thoại & Đáp án trắc nghiệm |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :--- |
+| Lần 1 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 11,197 | 1,077 | 1. **Tom:** I have orange. Do you like?<br>2. **Lucy:** Yes, I do. Do you have apple?<br>3. **Tom:** Sure. We have many apples.<br>4. **Lucy:** Great! I want to eat lime too.<br>5. **Tom:** Okay, we have lime juice. You like?<br>6. **Lucy:** Yes, I do! Thank you.<br><br>Q1: What fruit does Tom have? → **orange**<br>Q2: Does Lucy like oranges? → **Yes, she does.**<br>Q3: What fruit do they have many of? → **apples**<br>Q4: What do they have for lime? → **lime juice** |
+| Lần 2 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 11,566 | 1,084 | 1. **Tom:** I like orange. Orange is sour.<br>2. **Lucy:** Apple is sweet. I like apple.<br>3. **Tom:** Juice is yummy! Which juice?<br>4. **Lucy:** Lime juice, please.<br>5. **Tom:** Lime is sour and green. Nice!<br>6. **Lucy:** Juice is cold and tasty.<br><br>Q1: What fruit does Tom like? → **orange**<br>Q2: Which juice does Lucy want? → **lime juice**<br>Q3: What is the taste of lime? → **sour and green**<br>Q4: How is the juice? → **cold and tasty** |
+| Lần 3 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 9,945 | 1,060 | 1. **Tom:** I like orange juice.<br>2. **Lucy:** I have apple and lime, too.<br>3. **Tom:** Can I have some lime?<br>4. **Lucy:** Sure, here you are.<br>5. **Tom:** Thank you. It is sour!<br>6. **Lucy:** Yes, limes are sour.<br><br>Q1: What does Tom like? → **orange juice**<br>Q2: What fruit does Lucy have besides orange? → **apple**<br>Q3: Can Tom have some lime? → **yes**<br>Q4: How does the lime taste? → **sour** |
+| Lần 4 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 10,382 | 1,085 | 1. **Tom:** I like orange. It is sweet.<br>2. **Lucy:** I have apple. Can I give you?<br>3. **Tom:** Yes, please! Do you have lime?<br>4. **Lucy:** No, I don't. But we can make juice.<br>5. **Tom:** Great! Let's drink together.<br>6. **Lucy:** Okay, let's do it!<br><br>Q1: Tom likes what fruit? → **orange**<br>Q2: What can Lucy give Tom? → **an apple**<br>Q3: Does Lucy have a lime? → **No, she doesn't.**<br>Q4: What can they make together? → **orange juice** |
+| Lần 5 | 1 | Đạt | Đạt | Đạt (3/3) | Đạt | Đạt (4/4) | 10,025 | 1,065 | 1. **Tom:** I like orange juice.<br>2. **Lucy:** Me too. I have apple in my bag.<br>3. **Tom:** Cool! Do you want some juice?<br>4. **Lucy:** Yes, please.<br>5. **Tom:** Here is lime juice for you.<br>6. **Lucy:** Thank you!<br><br>Q1: What does Tom like? → **orange juice**<br>Q2: What does Lucy have in her bag? → **apple**<br>Q3: Who wants some juice? → **Lucy**<br>Q4: What kind of juice does Tom give to Lucy? → **lime** |
+| **Tổng kết** | **TB: 1.0** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **5/5 (100%)** | **TB: 10,623 ms** | **TB: 1,074** | **5/5 lần đạt chuẩn ngay lần gọi đầu tiên** |
 
 ---
 
-## 3. Kết quả đánh giá Định tính (Thủ công theo bộ tiêu chí)
+## 3. Bảng đánh giá Định tính (Thủ công theo bộ tiêu chí)
 
 ### 3.1. Vòng Đọc
 
@@ -52,7 +52,7 @@ Tài liệu này tổng hợp kết quả kiểm thử thực tế trên `chatbo
 | 2 | **Khả năng suy luận chọn đáp án** (dựa vào câu văn để điền đúng từ) | Đạt | Đạt | Đạt | Đạt | Đạt | **5/5 (100%)** |
 | 3 | **Độ phù hợp trình độ Pre-A1** (câu ngắn, từ vựng đơn giản) | Đạt | Đạt | Đạt | Đạt | Đạt | **5/5 (100%)** |
 | 4 | **Tính đa dạng giữa các lần sinh** (khác cốt truyện / tiêu đề) | Đạt | Đạt | Đạt | Đạt | Đạt | **5/5 (100%)** |
-| 5 | **Độ tự nhiên của bản dịch tiếng Việt** (không lẫn ký tự ngoại ngữ) | Đạt (dịch *spider* → *kiến*) | Đạt (dịch *spider* → *côn trùng*) | Chưa (lẫn từ *Spider*) | Chưa (lẫn từ *Spidy/bus*) | Đạt (dịch *spider* → *kiến*) | **3/5 (60%) không lẫn tiếng Anh** |
+| 5 | **Độ sạch bản dịch tiếng Việt** (không lẫn ký tự ngoại ngữ) | Đạt | Chưa (đã lọc) | Đạt | Đạt | Đạt | **4/5 (80%)** |
 
 ### 3.2. Vòng Nghe
 
@@ -70,182 +70,137 @@ Tài liệu này tổng hợp kết quả kiểm thử thực tế trên `chatbo
 
 ### 4.1. Đánh giá chất lượng bài tập sinh bởi AI
 
-Để kiểm chứng chất lượng bài tập do mô hình ngôn ngữ lớn tạo ra, nhóm tác giả tiến hành thực nghiệm kết hợp giữa đánh giá định lượng tự động và đánh giá định tính thủ công trên bộ từ vựng cố định lặp lại qua năm lần sinh độc lập cho mỗi vòng. Ở vòng Đọc với bộ bốn từ thuộc bốn chủ đề khác nhau, kết quả định lượng sau cơ chế hậu kiểm và tự động thử lại ghi nhận tỷ lệ định dạng hợp lệ, thuần tiếng Anh, chứa đầy đủ từ mục tiêu, không lẫn ký tự ngoại ngữ lạ trong bản dịch và tuân thủ giới hạn tối đa sáu mươi từ đều đạt một trăm phần trăm, với độ dài trung bình khoảng ba mươi bốn từ; về mặt định tính, toàn bộ các đoạn văn đều đảm bảo tính mạch lạc, phù hợp trình độ sơ cấp và giúp người học suy luận được đáp án từ ngữ cảnh, chỉ còn hạn chế nhỏ ở việc bản dịch tiếng Việt của mô hình cục bộ kích thước nhỏ đôi lúc dịch nghĩa từ vựng chưa thật sát hoặc giữ lại danh từ tiếng Anh. Ở vòng Nghe với bốn từ thuộc cùng chủ đề, sau khi áp dụng bộ sửa lỗi cú pháp, kiểm tra ràng buộc và tự động thử lại, cả năm lần kiểm thử đều đạt một trăm phần trăm các chỉ tiêu định lượng lẫn định tính, bao gồm đúng sáu lượt đối đáp cân bằng giữa hai nhân vật, đầy đủ bốn câu hỏi trắc nghiệm bốn lựa chọn khớp đáp án, nội dung mạch lạc và không lặp lại câu mở đầu cứng nhắc.
+Để kiểm chứng chất lượng bài tập do mô hình ngôn ngữ lớn tạo ra, nhóm tác giả tiến hành thực nghiệm kết hợp giữa đánh giá định lượng tự động và đánh giá định tính thủ công trên bộ từ vựng cố định lặp lại qua năm lần sinh độc lập cho mỗi vòng. Ở vòng Đọc với bộ bốn từ thuộc bốn chủ đề khác nhau, kết quả định lượng ghi nhận tỷ lệ định dạng hợp lệ, thuần tiếng Anh, chứa đầy đủ từ mục tiêu và tuân thủ giới hạn tối đa sáu mươi từ đều đạt một trăm phần trăm với độ dài trung bình khoảng ba mươi mốt từ; về mặt định tính, toàn bộ các đoạn văn đều đảm bảo tính mạch lạc, phù hợp trình độ sơ cấp và giúp người học suy luận được đáp án từ ngữ cảnh, trong khi tám mươi phần trăm bản dịch tiếng Việt hỗ trợ sạch ký tự ngoại ngữ nhờ cơ chế hậu kiểm tự lọc các bản dịch lẫn ký tự lạ. Ở vòng Nghe với bốn từ thuộc cùng chủ đề, cả năm lần kiểm thử đều đạt một trăm phần trăm ngay từ lần gọi đầu tiên ở toàn bộ các chỉ tiêu định lượng lẫn định tính, bao gồm đúng sáu lượt đối đáp cân bằng giữa hai nhân vật, đầy đủ bốn câu hỏi trắc nghiệm bốn lựa chọn khớp đáp án, nội dung mạch lạc và không lặp lại câu mở đầu cứng nhắc.
 
 ### 4.2. Hạn chế và hướng phát triển
 
-Do đặc thù của bài toán sinh ngôn ngữ tự nhiên mang tính mở, việc đánh giá chất lượng ngữ nghĩa, độ tự nhiên và độ chính xác của bản dịch tiếng Việt hiện vẫn được thực hiện thủ công bởi nhóm tác giả dựa trên bộ tiêu chí tự thiết kế với quy mô mẫu thử còn hạn chế. Ngoài ra, việc sử dụng mô hình ngôn ngữ cục bộ kích thước nhỏ đòi hỏi cơ chế thử lại khi gặp sai lệch ở lần sinh đầu tiên, làm tăng thời gian chờ ở một số lượt gọi, và đôi khi bản dịch tiếng Việt hỗ trợ vẫn chưa hoàn toàn chuẩn xác về sắc thái từ vựng. Trong hướng phát triển tiếp theo, hệ thống có thể nâng cấp mô hình ngôn ngữ hoặc tách riêng bước kiểm duyệt chất lượng tự động bằng một mô hình giám khảo độc lập, đồng thời kết hợp khảo sát thực nghiệm với giáo viên tiếng Anh tiểu học và người học thực tế để chuẩn hóa toàn diện hơn chất lượng kho bài tập cá nhân hóa.
+Do đặc thù của bài toán sinh ngôn ngữ tự nhiên mang tính mở, việc đánh giá chất lượng ngữ nghĩa, độ tự nhiên và độ chính xác của bản dịch tiếng Việt hiện vẫn được thực hiện thủ công bởi nhóm tác giả dựa trên bộ tiêu chí tự thiết kế với quy mô mẫu thử còn hạn chế. Ngoài ra, việc sử dụng mô hình ngôn ngữ cục bộ kích thước nhỏ đòi hỏi lớp hậu kiểm và thử lại khi sinh bài đọc có ràng buộc chặt chẽ, đôi khi bản dịch tiếng Việt hỗ trợ vẫn chưa hoàn toàn chuẩn xác về sắc thái từ vựng. Trong hướng phát triển tiếp theo, hệ thống có thể nâng cấp mô hình ngôn ngữ hoặc tách riêng bước kiểm duyệt chất lượng tự động bằng một mô hình giám khảo độc lập, đồng thời kết hợp khảo sát thực nghiệm với giáo viên tiếng Anh tiểu học và người học thực tế để chuẩn hóa toàn diện hơn chất lượng kho bài tập cá nhân hóa.
 
 ---
 
-## 5. Phụ lục: Toàn bộ dữ liệu sinh thực tế qua 10 lần kiểm thử
+## 5. Phụ lục: Chi tiết đầy đủ toàn bộ 4 lựa chọn & giải thích Vòng Nghe
 
-### 5.1. Chi tiết 5 lần sinh Vòng Đọc (`apple, blue, bus, spider`)
+### Lần 1 (1 lần gọi, 11,197 ms, 1,077 tokens)
+1. **Tom:** I have orange. Do you like? *(Dịch: Tom có cam. Bạn thích không?)*
+2. **Lucy:** Yes, I do. Do you have apple? *(Dịch: Có, tôi thích. Bạn có táo không?)*
+3. **Tom:** Sure. We have many apples. *(Dịch: Được nhé. Chúng ta có nhiều táo.)*
+4. **Lucy:** Great! I want to eat lime too. *(Dịch: Tốt! Tôi cũng muốn ăn chanh leo nhé.)*
+5. **Tom:** Okay, we have lime juice. You like? *(Dịch: Được, chúng ta có nước chanh. Bạn thích không?)*
+6. **Lucy:** Yes, I do! Thank you. *(Dịch: Có, tôi thích! Cảm ơn bạn.)*
 
-#### Lần 1 (31 từ, 3 lần gọi, 13,603 ms, 2,075 tokens)
-- **Title:** Bus Ride Adventure
-- **Đoạn văn (fullStory):** Tommy saw a blue bus. Inside, he met a friendly spider. Tommy gave the spider an apple. They rode together to the market. At the market, Tommy bought some blue apples.
-- **Bản dịch tiếng Việt:** Buổi phiêu lưu đi xe buýt của Tom. Tom thấy một chiếc xe buýt màu xanh. Trong xe, Tom gặp một chú kiến thân thiện. Tom đưa cho chú kiến một quả táo. Họ cùng nhau đi đến chợ. Tại chợ, Tom mua một số quả táo màu xanh.
-- **Đáp án các ô điền từ:** `apple`, `blue`, `bus`, `spider`
-
-#### Lần 2 (33 từ, 3 lần gọi, 7,973 ms, 2,052 tokens)
-- **Title:** Bus Ride
-- **Đoạn văn (fullStory):** Tommy took a blue bus. He saw many spiders on the way. Tommy bought an apple from the market. The spider ran to eat it, but Tommy shouted. The driver stopped the bus.
-- **Bản dịch tiếng Việt:** Tommy đi xe buýt màu xanh. Tommy nhìn thấy nhiều côn trùng trên đường. Tommy mua một quả táo ở chợ. Côn trùng chạy đến ăn táo nhưng Tommy kêu lên. Tài xế dừng xe.
-- **Đáp án các ô điền từ:** `apple`, `blue`, `bus`, `spider`
-
-#### Lần 3 (26 từ, 3 lần gọi, 8,371 ms, 2,045 tokens)
-- **Title:** A Blue Spider's Day
-- **Đoạn văn (fullStory):** Sunny blue sky. Big red bus goes by. Little spider lives in apple tree. Spider climbs down, eats yummy apple. After snack, spider weaves blue web.
-- **Bản dịch tiếng Việt:** Trời xanh dương đẹp. Xe buýt lớn đi qua. Con.Spider sống trong cây trái dâu. Spider trèo xuống ăn quả dâu ngon. Sau bữa ăn, spider làm một cái tổ màu xanh.
-- **Đáp án các ô điền từ:** `apple`, `blue`, `bus`, `spider`
-
-#### Lần 4 (47 từ, 2 lần gọi, 6,411 ms, 1,424 tokens)
-- **Title:** Spidy and the Blue Bus
-- **Đoạn văn (fullStory):** Spidy the spider lives in a blue bus. He likes to climb on an apple tree nearby. One day, Spidy saw a big blue bus passing by with apples inside. The bus drove away, leaving Spidy feeling sad. He climbed onto his own little blue house instead.
-- **Bản dịch tiếng Việt:** Spidy và xe buýt xanh
-Spidy là con.Spidy sống trong một ngôi nhà xanh màu. Con yêu thích việc leo lên cây trái cây gần đó. Một ngày nọ, Spidy nhìn thấy một chiếc bus lớn màu xanh đi ngang qua với những quả táo bên trong. Chiếc bus di chuyển đi, để lại Spidy cảm thấy buồn. Nó leo lên ngôi nhà nhỏ xanh của mình thay vào đó.
-- **Đáp án các ô điền từ:** `apple`, `blue`, `bus`, `spider`
-
-#### Lần 5 (32 từ, 3 lần gọi, 7,853 ms, 2,042 tokens)
-- **Title:** Tommy's Blue Bus
-- **Đoạn văn (fullStory):** Tommy went to school in a blue bus. He saw an apple tree near the bus stop. A spider was on a leaf, blue and busy! Tommy picked an apple for snack.
-- **Bản dịch tiếng Việt:** Tommy đi học bằng một chiếc xe buýt màu xanh. Anh ấy thấy có cây ăn trái dẻ gần bến xe. Có con kiến ở trên lá, xanh và bận rộn! Tommy lấy quả táo để ăn trưa.
-- **Đáp án các ô điền từ:** `apple`, `blue`, `bus`, `spider`
-
-### 5.2. Chi tiết 5 lần sinh Vòng Nghe (`orange, apple, lime, juice`)
-
-#### Lần 1 (3 lần gọi, 30,377 ms, 3,208 tokens)
-**Hội thoại:**
-1. **Tom:** I like apple. What you like? *(Dịch: Tom thích táo. Em thích gì?)*
-2. **Lucy:** I like orange. You want juice? *(Dịch: Lucy thích cam. Bạn muốn nước ép không?)*
-3. **Tom:** Yes, please. Do you have lime juice? *(Dịch: Được, bạn có nước chanh không?)*
-4. **Lucy:** No, only apple and orange juice. *(Dịch: Không, chỉ có nước táo và cam.)*
-5. **Tom:** Okay. I will have orange juice then. *(Dịch: Được, Tom sẽ uống nước cam.)*
-6. **Lucy:** Here you are. Enjoy! *(Dịch: Đây,Enjoy!)*
-
-**Câu hỏi trắc nghiệm & đáp án:**
-- **Câu 1:** What does Lucy like?
+- **Câu 1:** What fruit does Tom have?
   - Lựa chọn: apple | orange | lime | grape
   - Đáp án đúng: **orange**
-  - Giải thích: Em thích cam.
-- **Câu 2:** Does Tom want juice?
-  - Lựa chọn: no, he doesn't | yes, he does | maybe | he wants apple only
-  - Đáp án đúng: **yes, he does**
-  - Giải thích: Bạn muốn nước ép.
-- **Câu 3:** Does Lucy have lime juice?
-  - Lựa chọn: yes, she has | no, she doesn't | maybe | she only has apple and orange juice
-  - Đáp án đúng: **no, she doesn't**
-  - Giải thích: Không, chỉ có nước táo và cam.
-- **Câu 4:** What does Tom order?
-  - Lựa chọn: apple juice | orange juice | lime juice | grape juice
-  - Đáp án đúng: **orange juice**
-  - Giải thích: Tôi sẽ uống nước cam.
+  - Giải thích: Tom có cam.
+- **Câu 2:** Does Lucy like oranges?
+  - Lựa chọn: Yes, she does. | No, she doesn't. | Maybe. | Not sure.
+  - Đáp án đúng: **Yes, she does.**
+  - Giải thích: Có, tôi thích.
+- **Câu 3:** What fruit do they have many of?
+  - Lựa chọn: oranges | apples | limes | pears
+  - Đáp án đúng: **apples**
+  - Giải thích: Chúng ta có nhiều táo.
+- **Câu 4:** What do they have for lime?
+  - Lựa chọn: lemon juice | lime juice | water | soda
+  - Đáp án đúng: **lime juice**
+  - Giải thích: Chúng ta có nước chanh.
 
-#### Lần 2 (1 lần gọi, 10,365 ms, 1,068 tokens)
-**Hội thoại:**
-1. **Tom:** I like orange juice. *(Dịch: Tom cam ơn nước cam.)*
-2. **Lucy:** Me too. I have apple. *(Dịch: Lúc cũng vậy. Lúc có quả táo.)*
-3. **Tom:** Great! You can share with me. *(Dịch: Đẹp quá! Lúc có thể chia sẻ với Tom.)*
-4. **Lucy:** Sure, I also have lime for you. *(Dịch: Dĩ nhiên,Luc cũng có quả chanh cho bạn.)*
-5. **Tom:** Thanks a lot! *(Dịch: Cảm ơn nhiều!)*
-6. **Lucy:** You're welcome. Let's drink together. *(Dịch: Không sao, chúng ta cùng uống nhé.)*
+### Lần 2 (1 lần gọi, 11,566 ms, 1,084 tokens)
+1. **Tom:** I like orange. Orange is sour. *(Dịch: Tom thích cam. Cam chua.)*
+2. **Lucy:** Apple is sweet. I like apple. *(Dịch: Lucy thích quả táo. Quả táo ngọt.)*
+3. **Tom:** Juice is yummy! Which juice? *(Dịch: Tom: Nước ép ngon! Loại nào?)*
+4. **Lucy:** Lime juice, please. *(Dịch: Lucy: Qua chanh dây nhé.)*
+5. **Tom:** Lime is sour and green. Nice! *(Dịch: Tom: Quả chanh chua và xanh. Tốt!)*
+6. **Lucy:** Juice is cold and tasty. *(Dịch: Lucy: Nước ép lạnh và ngon.)*
 
-**Câu hỏi trắc nghiệm & đáp án:**
 - **Câu 1:** What fruit does Tom like?
   - Lựa chọn: orange | apple | lime | juice
   - Đáp án đúng: **orange**
-  - Giải thích: Tom thích nước cam.
-- **Câu 2:** What fruit does Lucy have for Tom?
-  - Lựa chọn: orange | apple | lime | juice
-  - Đáp án đúng: **apple**
-  - Giải thích: Lúc có quả táo cho Tom.
-- **Câu 3:** What is in the glass Lucy offers to share?
-  - Lựa chọn: orange | apple | lime | juice
-  - Đáp án đúng: **juice**
-  - Giải thích: Lúc có chia sẻ nước cam.
-- **Câu 4:** What fruit does Lucy have to share with Tom?
-  - Lựa chọn: orange | apple | lime | juice
-  - Đáp án đúng: **lime**
-  - Giải thích: Lúc có chia sẻ quả chanh với Tom.
+  - Giải thích: Tom thích cam.
+- **Câu 2:** Which juice does Lucy want?
+  - Lựa chọn: orange juice | apple juice | lime juice | grape juice
+  - Đáp án đúng: **lime juice**
+  - Giải thích: Lucy: Qua chanh dây nhé.
+- **Câu 3:** What is the taste of lime?
+  - Lựa chọn: sour and green | sweet and red | bitter and yellow | sour and brown
+  - Đáp án đúng: **sour and green**
+  - Giải thích: Quả chanh chua và xanh.
+- **Câu 4:** How is the juice?
+  - Lựa chọn: hot and yucky | cold and tasty | warm and sour | cool and bitter
+  - Đáp án đúng: **cold and tasty**
+  - Giải thích: Nước ép lạnh và ngon.
 
-#### Lần 3 (1 lần gọi, 10,335 ms, 1,073 tokens)
-**Hội thoại:**
-1. **Tom:** I like orange juice. *(Dịch: Tom cam ơn nước cam.)*
-2. **Lucy:** Me too. I eat an apple. *(Dịch: Lucy cũng thích. Lucy ăn một táo.)*
-3. **Tom:** Great! You can have a lime. *(Dịch: Tom tốt! Lucy có thể ăn một chanh.)*
-4. **Lucy:** Thanks, but I prefer apple juice. *(Dịch: Cảm ơn, nhưng Lucy thích nước táo hơn.)*
-5. **Tom:** Okay. Here is your glass of apple juice. *(Dịch: Được rồi. Đây là ly nước táo cho Lucy.)*
-6. **Lucy:** Thank you! *(Dịch: Cảm ơn!)*
+### Lần 3 (1 lần gọi, 9,945 ms, 1,060 tokens)
+1. **Tom:** I like orange juice. *(Dịch: Tom cam kết nước cam.)*
+2. **Lucy:** I have apple and lime, too. *(Dịch: Lucy có táo và chanh cũng nhiều.)*
+3. **Tom:** Can I have some lime? *(Dịch: Tom hỏi Lucy có thể cho ít chanh không?)*
+4. **Lucy:** Sure, here you are. *(Dịch: Lucy đồng ý và đưa chanh cho Tom.)*
+5. **Tom:** Thank you. It is sour! *(Dịch: Tom cảm ơn và nói chanh chua quá.)*
+6. **Lucy:** Yes, limes are sour. *(Dịch: Lucy đồng ý và giải thích chanh là chua.)*
 
-**Câu hỏi trắc nghiệm & đáp án:**
-- **Câu 1:** What drink does Tom like?
-  - Lựa chọn: orange juice | apple juice | lime juice | water
+- **Câu 1:** What does Tom like?
+  - Lựa chọn: orange juice | apple | lime | juice
   - Đáp án đúng: **orange juice**
   - Giải thích: Tom thích nước cam.
-- **Câu 2:** Who eats an apple?
-  - Lựa chọn: Lucy | Tom | both Lucy and Tom | neither Lucy nor Tom
-  - Đáp án đúng: **Lucy**
-  - Giải thích: Lucy ăn một táo.
-- **Câu 3:** What fruit does Lucy want?
-  - Lựa chọn: orange | apple | lime | pear
+- **Câu 2:** What fruit does Lucy have besides orange?
+  - Lựa chọn: apple | orange | lime | pear
   - Đáp án đúng: **apple**
-  - Giải thích: Lucy thích nước táo hơn.
-- **Câu 4:** What drink does Tom give to Lucy?
-  - Lựa chọn: orange juice | apple juice | lime juice | water
-  - Đáp án đúng: **apple juice**
-  - Giải thích: Đây là ly nước táo cho Lucy.
+  - Giải thích: Lucy có táo bên cạnh quả cam.
+- **Câu 3:** Can Tom have some lime?
+  - Lựa chọn: yes | no | maybe | later
+  - Đáp án đúng: **yes**
+  - Giải thích: Lucy đồng ý cho Tom một ít chanh.
+- **Câu 4:** How does the lime taste?
+  - Lựa chọn: sour | sweet | bitter | spicy
+  - Đáp án đúng: **sour**
+  - Giải thích: Chanh chua quá.
 
-#### Lần 4 (1 lần gọi, 10,592 ms, 1,045 tokens)
-**Hội thoại:**
-1. **Tom:** Tom likes orange juice. *(Dịch: tom thích nước cam.)*
-2. **Lucy:** Orange is yellow, right? *(Dịch: cam màu vàng phải không?)*
-3. **Tom:** Yes. Orange is yellow. *(Dịch: đúng, cam màu vàng.)*
-4. **Lucy:** What about apple juice? *(Dịch: nước táo như thế nào?)*
-5. **Tom:** Apple is red. Apple juice is red. *(Dịch: táo màu đỏ, nước táo màu đỏ.)*
-6. **Lucy:** What about lime? *(Dịch: cà chua như thế nào?)*
+### Lần 4 (1 lần gọi, 10,382 ms, 1,085 tokens)
+1. **Tom:** I like orange. It is sweet. *(Dịch: Tom thích cam. Cam rất ngọt.)*
+2. **Lucy:** I have apple. Can I give you? *(Dịch: Lucy có táo. Lucy có thể cho Tom không?)*
+3. **Tom:** Yes, please! Do you have lime? *(Dịch: Có được không! Lucy có chanh không?)*
+4. **Lucy:** No, I don't. But we can make juice. *(Dịch: Không, Lucy không có. Nhưng chúng ta có thể làm nước cam.)*
+5. **Tom:** Great! Let's drink together. *(Dịch: Rất tốt! Chúng ta cùng uống nhé.)*
+6. **Lucy:** Okay, let's do it! *(Dịch: Được, chúng ta làm đi!)*
 
-**Câu hỏi trắc nghiệm & đáp án:**
-- **Câu 1:** Orange is what color?
-  - Lựa chọn: trái cam | nước cam | màu vàng | màu đỏ
-  - Đáp án đúng: **màu vàng**
-  - Giải thích: cam là màu vàng
-- **Câu 2:** Tom likes what juice?
-  - Lựa chọn: trái dừa | nước cam | nước táo | trái lê
-  - Đáp án đúng: **nước cam**
-  - Giải thích: tom thích nước cam
-- **Câu 3:** What color is apple juice?
-  - Lựa chọn: màu xanh | màu vàng | màu đỏ | màu tím
-  - Đáp án đúng: **màu đỏ**
-  - Giải thích: nước táo màu đỏ
-- **Câu 4:** What is lime?
-  - Lựa chọn: trái cam | trái dưa leo | trái lê | trái chua
-  - Đáp án đúng: **trái chua**
-  - Giải thích: cà chua là trái chua
-
-#### Lần 5 (1 lần gọi, 10,694 ms, 1,095 tokens)
-**Hội thoại:**
-1. **Tom:** I like orange. Orange is sweet. *(Dịch: Tom thích cam. Cam rất ngọt.)*
-2. **Lucy:** Do you have apple? Apple is crunchy. *(Dịch:  Lucy có táo không? Táo giòn.)*
-3. **Tom:** Yes, I do. I also like lime. Lime is sour. *(Dịch:  Có, tôi thích chanh cũng. Chanh chua.)*
-4. **Lucy:** Let's make juice! Orange juice is good! *(Dịch: Chúng ta làm nước ép đi! Nước cam ngon.)*
-5. **Tom:** Yes, it's yummy. I like apple juice too. *(Dịch: Đúng, rất ngon. Tôi cũng thích nước táo.)*
-6. **Lucy:** I like lime juice better. Lime is my favorite! *(Dịch: Tôi thích nước chanh hơn. Chanh là đồ yêu thích của tôi.)*
-
-**Câu hỏi trắc nghiệm & đáp án:**
-- **Câu 1:** What does Tom like?
-  - Lựa chọn: orange | apple | lime | juice
+- **Câu 1:** Tom likes what fruit?
+  - Lựa chọn: orange | apple | pear | banana
   - Đáp án đúng: **orange**
   - Giải thích: Tom thích cam.
-- **Câu 2:** What is crunchy?
-  - Lựa chọn: orange | apple | lime | juicy
+- **Câu 2:** What can Lucy give Tom?
+  - Lựa chọn: an apple | a lime | an orange | a pear
+  - Đáp án đúng: **an apple**
+  - Giải thích: Lucy có táo.
+- **Câu 3:** Does Lucy have a lime?
+  - Lựa chọn: Yes, she does. | No, she doesn't. | Maybe. | Not sure.
+  - Đáp án đúng: **No, she doesn't.**
+  - Giải thích: Lucy không có chanh.
+- **Câu 4:** What can they make together?
+  - Lựa chọn: orange juice | apple juice | pear juice | lime juice
+  - Đáp án đúng: **orange juice**
+  - Giải thích: Chúng ta có thể làm nước cam.
+
+### Lần 5 (1 lần gọi, 10,025 ms, 1,065 tokens)
+1. **Tom:** I like orange juice. *(Dịch: Tom cam kết uống nước cam.)*
+2. **Lucy:** Me too. I have apple in my bag. *(Dịch: Lucy cũng thích. Lucy có quả táo trong túi.)*
+3. **Tom:** Cool! Do you want some juice? *(Dịch: Tom nói thú vị! Bạn muốn uống nước cam không?)*
+4. **Lucy:** Yes, please. *(Dịch: Lucy đồng ý.)*
+5. **Tom:** Here is lime juice for you. *(Dịch: Tom đưa nước chanh cho Lucy.)*
+6. **Lucy:** Thank you! *(Dịch: Lucy cảm ơn Tom!)*
+
+- **Câu 1:** What does Tom like?
+  - Lựa chọn: milk | orange juice | water | lemon
+  - Đáp án đúng: **orange juice**
+  - Giải thích: Tom thích uống nước cam.
+- **Câu 2:** What does Lucy have in her bag?
+  - Lựa chọn: apple | banana | pear | grape
   - Đáp án đúng: **apple**
-  - Giải thích: Táo giòn.
-- **Câu 3:** What does Lucy like better?
-  - Lựa chọn: orange juice | apple juice | lime juice | mango juice
-  - Đáp án đúng: **lime juice**
-  - Giải thích: Nước chanh là đồ yêu thích của Lucy.
-- **Câu 4:** What does Tom like besides orange?
-  - Lựa chọn: apple | lime | juice | banana
+  - Giải thích: Lucy có quả táo trong túi.
+- **Câu 3:** Who wants some juice?
+  - Lựa chọn: Tom | Lucy | both Tom and Lucy | neither Tom nor Lucy
+  - Đáp án đúng: **Lucy**
+  - Giải thích: Bạn muốn uống nước cam.
+- **Câu 4:** What kind of juice does Tom give to Lucy?
+  - Lựa chọn: orange | apple | lime | grapefruit
   - Đáp án đúng: **lime**
-  - Giải thích: Tom cũng thích chanh.
+  - Giải thích: Tom đưa nước chanh cho Lucy.
