@@ -13,16 +13,20 @@ import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
 import { ArrowLeftIcon, BookOpenIcon, SpeakerWaveIcon, TrophyIcon, CheckBadgeIcon, LockOpenIcon, AcademicCapIcon } from '@heroicons/react/24/solid';
 
 type PracticeRound = 'READING' | 'LISTENING' | 'SUMMARY';
+type PracticeMode = 'READING' | 'LISTENING' | 'BOTH';
 
 export const PersonalizedPracticePage: React.FC = () => {
   const { user } = useAuthStore();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const topicParam = searchParams.get('topic') || 'ALL';
+  const roundParam = searchParams.get('round')?.toUpperCase();
+  const practiceMode: PracticeMode =
+    roundParam === 'READING' ? 'READING' : roundParam === 'LISTENING' ? 'LISTENING' : 'BOTH';
+  const topicParam = practiceMode === 'READING' ? 'ALL' : (searchParams.get('topic') || 'ALL');
 
   const [loading, setLoading] = useState<boolean>(true);
   const [generatingAi, setGeneratingAi] = useState<boolean>(false);
-  const [round, setRound] = useState<PracticeRound>('READING');
+  const [round, setRound] = useState<PracticeRound>(practiceMode === 'LISTENING' ? 'LISTENING' : 'READING');
 
   // Toàn bộ từ yếu của topic
   const [weakWords, setWeakWords] = useState<TopicWeakWordDetail[]>([]);
@@ -34,21 +38,27 @@ export const PersonalizedPracticePage: React.FC = () => {
   const [readingExercises, setReadingExercises] = useState<Record<number, ReadingExerciseData>>({});
   const [listeningExercises, setListeningExercises] = useState<Record<number, ListeningExerciseData>>({});
 
-  // Tải danh sách từ yếu khi mount
+  // Tải danh sách từ yếu khi mount hoặc đổi chế độ / topic
   useEffect(() => {
     if (!user?.id) return;
     setLoading(true);
+    setReadingExercises({});
+    setListeningExercises({});
+    setRound(practiceMode === 'LISTENING' ? 'LISTENING' : 'READING');
 
     personalizedPracticeService
       .loadWeakWords(Number(user.id), topicParam)
       .then((words) => {
         setWeakWords(words);
-        const pages = personalizedPracticeService.chunkWordsIntoPages(words);
+        const pages =
+          practiceMode === 'READING'
+            ? personalizedPracticeService.chunkAllWordsIntoPages(words)
+            : personalizedPracticeService.chunkWordsIntoPages(words);
         setWordPages(pages);
         setCurrentPageIndex(0);
       })
       .finally(() => setLoading(false));
-  }, [user?.id, topicParam]);
+  }, [user?.id, topicParam, practiceMode]);
 
   // Sinh bài tập AI cho trang hiện tại khi chuyển trang hoặc đổi vòng
   useEffect(() => {
@@ -61,7 +71,11 @@ export const PersonalizedPracticePage: React.FC = () => {
         if (round === 'READING' && !readingExercises[currentPageIndex]) {
           const ex = await personalizedPracticeService.generateReadingExercise(
             currentPageIndex,
-            topicParam === 'ALL' ? currentWords[0]?.topic || 'Chủ đề tổng hợp' : topicParam,
+            practiceMode === 'READING'
+              ? 'Chủ đề tổng hợp'
+              : topicParam === 'ALL'
+              ? currentWords[0]?.topic || 'Chủ đề tổng hợp'
+              : topicParam,
             currentWords
           );
           setReadingExercises((prev) => ({ ...prev, [currentPageIndex]: ex }));
@@ -81,12 +95,27 @@ export const PersonalizedPracticePage: React.FC = () => {
     };
 
     generateCurrentPage();
-  }, [round, currentPageIndex, wordPages, topicParam]);
+  }, [round, currentPageIndex, wordPages, topicParam, practiceMode]);
+
+  const markWeakWordsCompleted = async () => {
+    if (user?.id && weakWords.length > 0) {
+      for (const w of weakWords) {
+        try {
+          await vocabStatsApi.completeWord(Number(user.id), w.word, w.topic);
+        } catch (err) {
+          console.warn(`Lỗi khi cập nhật hoàn thành từ ${w.word}:`, err);
+        }
+      }
+    }
+  };
 
   // Xử lý khi hoàn thành 1 trang Đọc
-  const handleReadingPageComplete = () => {
+  const handleReadingPageComplete = async () => {
     if (currentPageIndex + 1 < wordPages.length) {
       setCurrentPageIndex((prev) => prev + 1);
+    } else if (practiceMode === 'READING') {
+      await markWeakWordsCompleted();
+      setRound('SUMMARY');
     } else {
       // Hoàn thành hết các trang đọc -> Chuyển sang Vòng Nghe
       setRound('LISTENING');
@@ -99,23 +128,18 @@ export const PersonalizedPracticePage: React.FC = () => {
     if (currentPageIndex + 1 < wordPages.length) {
       setCurrentPageIndex((prev) => prev + 1);
     } else {
-      // Hoàn thành hết các vòng -> Cập nhật trạng thái hoàn thành vào backend
-      if (user?.id && weakWords.length > 0) {
-        for (const w of weakWords) {
-          try {
-            await vocabStatsApi.completeWord(Number(user.id), w.word, w.topic);
-          } catch (err) {
-            console.warn(`Lỗi khi cập nhật hoàn thành từ ${w.word}:`, err);
-          }
-        }
-      }
+      await markWeakWordsCompleted();
       setRound('SUMMARY');
     }
   };
 
   const availableTopics = Array.from(new Set(weakWords.map((w) => w.topic).filter(Boolean)));
-  const currentPageTopic = wordPages[currentPageIndex]?.[0]?.topic || (topicParam === 'ALL' ? 'Tất cả các chủ đề' : topicParam);
-  const currentTopicDisplay = topicParam === 'ALL' ? 'Tất cả các chủ đề' : topicParam;
+  const currentPageTopic =
+    practiceMode === 'READING'
+      ? 'Tổng hợp tất cả từ vựng'
+      : wordPages[currentPageIndex]?.[0]?.topic || (topicParam === 'ALL' ? 'Tất cả các chủ đề' : topicParam);
+  const currentTopicDisplay =
+    practiceMode === 'READING' || topicParam === 'ALL' ? 'Tất cả các chủ đề' : topicParam;
 
   if (loading) {
     return (
@@ -176,26 +200,30 @@ export const PersonalizedPracticePage: React.FC = () => {
 
           {/* Stepper Tabs */}
           <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-2xl text-xs font-bold">
-            <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
-                round === 'READING'
-                  ? 'bg-white text-emerald-800 shadow-sm font-extrabold'
-                  : 'text-gray-500'
-              }`}
-            >
-              <BookOpenIcon className="w-4 h-4 text-emerald-600" />
-              <span>Vòng Đọc</span>
-            </div>
-            <div
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
-                round === 'LISTENING'
-                  ? 'bg-white text-violet-800 shadow-sm font-extrabold'
-                  : 'text-gray-500'
-              }`}
-            >
-              <SpeakerWaveIcon className="w-4 h-4 text-violet-600" />
-              <span>Vòng Nghe</span>
-            </div>
+            {practiceMode !== 'LISTENING' && (
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
+                  round === 'READING'
+                    ? 'bg-white text-emerald-800 shadow-sm font-extrabold'
+                    : 'text-gray-500'
+                }`}
+              >
+                <BookOpenIcon className="w-4 h-4 text-emerald-600" />
+                <span>Vòng Đọc</span>
+              </div>
+            )}
+            {practiceMode !== 'READING' && (
+              <div
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
+                  round === 'LISTENING'
+                    ? 'bg-white text-violet-800 shadow-sm font-extrabold'
+                    : 'text-gray-500'
+                }`}
+              >
+                <SpeakerWaveIcon className="w-4 h-4 text-violet-600" />
+                <span>Vòng Nghe</span>
+              </div>
+            )}
             <div
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all ${
                 round === 'SUMMARY'
@@ -210,13 +238,19 @@ export const PersonalizedPracticePage: React.FC = () => {
         </div>
       </div>
 
-      {/* ── Topic Filter Chips ── */}
-      {availableTopics.length > 1 && (
+      {/* ── Topic Filter Chips (chỉ hiển thị cho Vòng Nghe / chế độ đầy đủ, Vòng Đọc gom toàn bộ) ── */}
+      {practiceMode !== 'READING' && availableTopics.length > 1 && (
         <div className="bg-white/80 backdrop-blur border-b border-slate-100 px-6 py-2">
           <div className="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto py-1">
             <span className="text-[11px] font-bold text-slate-500 shrink-0">Chủ đề bài thi:</span>
             <button
-              onClick={() => navigate('/practice/personalization?topic=ALL')}
+              onClick={() =>
+                navigate(
+                  practiceMode === 'LISTENING'
+                    ? '/practice/personalization?round=LISTENING&topic=ALL'
+                    : '/practice/personalization?topic=ALL'
+                )
+              }
               className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 topicParam === 'ALL'
                   ? 'bg-sky-600 text-white shadow-xs'
@@ -230,7 +264,13 @@ export const PersonalizedPracticePage: React.FC = () => {
               return (
                 <button
                   key={top}
-                  onClick={() => navigate(`/practice/personalization?topic=${encodeURIComponent(top)}`)}
+                  onClick={() =>
+                    navigate(
+                      practiceMode === 'LISTENING'
+                        ? `/practice/personalization?round=LISTENING&topic=${encodeURIComponent(top)}`
+                        : `/practice/personalization?topic=${encodeURIComponent(top)}`
+                    )
+                  }
                   className={`px-3 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     topicParam === top
                       ? 'bg-sky-600 text-white shadow-xs'
@@ -292,10 +332,18 @@ export const PersonalizedPracticePage: React.FC = () => {
                     Xuất sắc
                   </span>
                   <h2 className="text-2xl md:text-3xl font-display font-extrabold text-slate-900 mt-2">
-                    Bé đã hoàn thành trọn vẹn 2 Vòng!
+                    {practiceMode === 'READING'
+                      ? 'Bé đã hoàn thành Vòng Đọc!'
+                      : practiceMode === 'LISTENING'
+                      ? 'Bé đã hoàn thành Vòng Nghe!'
+                      : 'Bé đã hoàn thành trọn vẹn 2 Vòng!'}
                   </h2>
                   <p className="text-sm text-slate-500 mt-2">
-                    Các từ vựng lỗi sai của chủ đề <strong>{currentTopicDisplay}</strong> đã được củng cố cả về kỹ năng đọc hiểu và nghe hiểu hội thoại.
+                    {practiceMode === 'READING'
+                      ? 'Toàn bộ các từ vựng lỗi sai đã được củng cố qua bài đọc đục lỗ.'
+                      : practiceMode === 'LISTENING'
+                      ? <>Các từ vựng lỗi sai của chủ đề <strong>{currentTopicDisplay}</strong> đã được củng cố qua kỹ năng nghe hiểu hội thoại.</>
+                      : <>Các từ vựng lỗi sai của chủ đề <strong>{currentTopicDisplay}</strong> đã được củng cố cả về kỹ năng đọc hiểu và nghe hiểu hội thoại.</>}
                   </p>
                 </div>
 
