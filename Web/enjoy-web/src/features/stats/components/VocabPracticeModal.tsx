@@ -645,7 +645,7 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
           )}
 
           {/* ══════════════════════════════════════════════════════════════ */}
-          {/* STEP 4: AI GRAMMAR CHALLENGE (ĐỤC LỖ NHIỀU VỊ TRÍ) */}
+          {/* STEP 4: AI GRAMMAR CHALLENGE (ĐIỀN TỪ NHIỀU VỊ TRÍ) */}
           {/* ══════════════════════════════════════════════════════════════ */}
           {currentStep === 4 && (
             <div className="w-full flex flex-col items-center gap-5">
@@ -653,7 +653,7 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
                 <div className="flex flex-col items-center gap-3 py-12">
                   <div className="w-10 h-10 border-3 border-sky-500 border-t-transparent rounded-full animate-spin" />
                   <p className="text-sm font-bold text-slate-500 flex items-center gap-2">
-                    <SparklesIcon className="w-4 h-4 text-sky-500 animate-pulse" /> AI đang phân tích và tạo câu đục lỗ ngữ pháp...
+                    <SparklesIcon className="w-4 h-4 text-sky-500 animate-pulse" /> AI đang phân tích và tạo câu điền từ ngữ pháp...
                   </p>
                 </div>
               ) : aiChallenge ? (
