@@ -325,10 +325,17 @@ export const personalizedPracticeService = {
     const wordList = words.map((w) => w.word);
     const wordListStr = wordList.join(', ');
 
+    // Truy xuất ngẫu nhiên 3 cấu trúc ngữ pháp Pre-A1 rút gọn từ Qdrant (grammar.text)
+    const randomGrammarContext = await chatbotApi.getRandomGrammar(topic, wordList, 3);
+    const grammarSection = randomGrammarContext
+      ? `\nPRE-A1 GRAMMAR PATTERNS FROM QDRANT (naturally apply 2-3 patterns below in the story):\n${randomGrammarContext}\n`
+      : '';
+
     const prompt = `You are an expert Cambridge English: Starters (Pre-A1) test creator.
 Write a simple, charming, and highly logical children's story for the topic "${topic}".
 The story MUST naturally and meaningfully use ALL of these target words: [${wordListStr}].
 Target audience: 6-8 year old young learners (Pre-A1).
+${grammarSection}
 
 CRITICAL CONTEXT & CLUE RULES (MAKE IT 100% CLEAR AND LOGICAL):
 Every target word MUST have a clear, specific, and unambiguous reason for being used in its sentence:
