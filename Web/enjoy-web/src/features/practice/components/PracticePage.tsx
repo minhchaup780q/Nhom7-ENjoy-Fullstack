@@ -26,18 +26,32 @@ export const PracticePage: React.FC = () => {
 
   const [vocabStats, setVocabStats] = useState<VocabStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statsError, setStatsError] = useState(false);
   const [selectedPracticeTopic, setSelectedPracticeTopic] = useState<string | null>(null);
 
-  const fetchStats = () => {
+  const fetchStats = (retryCount = 0) => {
     if (!user?.id) {
       setLoading(false);
       return;
     }
+    setLoading(true);
+    setStatsError(false);
     vocabStatsApi
       .getVocabStats(Number(user.id))
-      .then(setVocabStats)
-      .catch(() => setVocabStats({ noExamHistory: true, topics: [] }))
-      .finally(() => setLoading(false));
+      .then((data) => {
+        setVocabStats(data);
+        setLoading(false);
+      })
+      .catch(() => {
+        // Khi learning-service vừa khởi động lại, Eureka/Gateway có thể mất vài giây để đồng bộ
+        if (retryCount < 3) {
+          setTimeout(() => fetchStats(retryCount + 1), 3000);
+          return;
+        }
+        setStatsError(true);
+        setVocabStats({ noExamHistory: true, topics: [] });
+        setLoading(false);
+      });
   };
 
   useEffect(() => {
@@ -468,6 +482,24 @@ export const PracticePage: React.FC = () => {
               </div>
             </div>
           </div>
+        </div>
+      ) : loading ? (
+        <div className="flex flex-col items-center justify-center py-10 gap-2 text-slate-400 text-sm">
+          <ArrowPathIcon className="w-6 h-6 animate-spin text-sky-600" />
+          <span>Đang tải nội dung luyện tập cá nhân hoá...</span>
+        </div>
+      ) : statsError ? (
+        <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
+          <p className="text-sm text-rose-500 font-semibold">
+            Không thể kết nối tới learning-service (có thể dịch vụ đang khởi động).
+          </p>
+          <button
+            type="button"
+            onClick={() => fetchStats(0)}
+            className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer"
+          >
+            Thử lại
+          </button>
         </div>
       ) : (
         <p className="text-center text-sm text-slate-400 py-8">
