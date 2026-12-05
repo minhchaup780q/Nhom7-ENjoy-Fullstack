@@ -393,9 +393,9 @@ Return ONLY raw JSON with NO markdown formatting:
         !VIETNAMESE_CHAR_REGEX.test(candidateStory) &&
         !CJK_CHAR_REGEX.test(candidateStory);
       const isCleanTrans = !CJK_CHAR_REGEX.test(candidateTrans);
-      const isGoodLength = wordCount >= 46 && wordCount <= 62;
+      const isGoodLength = wordCount >= 25 && wordCount <= 62;
 
-      // Ưu tiên đạt chuẩn 100% (đủ từ, đúng độ dài 46-62 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
+      // Ưu tiên đạt chuẩn 100% (đủ từ, độ dài hợp lý 25-62 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
       if ((isPureEnglish && hasAllWords && isCleanTrans && isGoodLength) || (attempt === 2 && isPureEnglish && hasAllWords)) {
         parsedFullStory = candidateStory;
         if (candidateTitle && !VIETNAMESE_CHAR_REGEX.test(candidateTitle) && !CJK_CHAR_REGEX.test(candidateTitle)) {
