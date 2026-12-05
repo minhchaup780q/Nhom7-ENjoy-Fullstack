@@ -1,4 +1,5 @@
 import { apiClient } from '../../../services/apiClient';
+import { logAiTokenUsage } from '../../../utils/aiTokenLogger';
 import type { VocabStatsResponse } from '../../exam/types';
 import type { UserExamTarget } from '../../learning/types/placementTest';
 
@@ -56,12 +57,19 @@ export const parentApi = {
     ),
 
   getAiWeeklyInsight: async (payload: ParentInsightPayload): Promise<ParentWeeklyInsight> => {
+    const startedAt = performance.now();
     try {
       const res = await apiClient.post<{ data?: { reply?: string }; reply?: string }>(
         '/api/v1/chatbot/parent-insight',
         payload
       );
       const raw = res?.data?.reply || res?.reply || '';
+      logAiTokenUsage({
+        feature: 'Parent Insight (AI)',
+        inputText: JSON.stringify(payload),
+        outputText: raw,
+        durationMs: performance.now() - startedAt,
+      });
       const cleaned = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
       const first = cleaned.indexOf('{');
       const last = cleaned.lastIndexOf('}');
