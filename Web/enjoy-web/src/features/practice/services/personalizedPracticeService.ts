@@ -552,31 +552,26 @@ Return ONLY raw JSON with NO markdown formatting:
       ? `\nMIXED GRAMMAR STRUCTURES FROM QDRANT (actively use 2-3 different patterns below — including for Line 1 — so every conversation has fresh grammar):\n${randomGrammarContext}\n`
       : '';
 
-    const prompt = `Create ONE natural, connected 6-line Pre-A1 Starters conversation between Tom and Lucy about "${topic}" using all target words: [${wordListStr}].
+    const prompt = `Create ONE natural, connected 6-line Pre-A1 Starters conversation between Tom and Lucy about "${topic}" using ALL ${words.length} target words: [${wordListStr}].
 ${grammarSection}
-RULES (STRICT):
-1. LANGUAGE (STRICT): "dialogue[].text", "questions[].question", and "questions[].options" MUST be 100% ENGLISH ONLY. Never put Vietnamese words inside English fields.
-2. COMPLETE SENTENCES: Every line MUST be a full grammatical sentence with a clear Subject + Verb (no fragments like "Very nice!" or "Six apples!").
-3. SINGLE SCENE & COHERENCE: Stay in one shared situation from line 1 to 6. Each line must directly reply to or build on the previous line; never jump to unrelated objects.
-4. VARIED GRAMMAR & OPENING: Mix the Qdrant grammar structures above naturally. Do NOT start with "Hi, Lucy! Look at..." or "Oh, it is nice!".
-5. SIMPLE ENGLISH: Use only easy everyday Pre-A1 words (6-12 words per line).
-6. FORMAT: Exactly 6 lines alternating Tom, Lucy, Tom, Lucy, Tom, Lucy.
-
-MULTIPLE-CHOICE QUESTION RULES (STRICT):
-1. Create EXACTLY ${words.length} questions — 1 question per target word in [${wordListStr}].
-2. Each question must be short (Pre-A1 English) and test a concrete detail EXPLICITLY stated in the dialogue.
-3. Exactly 4 distinct English options of the same word/phrase type (no "A./B./C./D." prefix). "correctAnswer" MUST be an exact character-for-character copy of ONE item in "options" (never combine two options like "A or B").
-4. "explanation" must briefly explain the answer in 100% Vietnamese (no Chinese characters), quoting the key English phrase from the dialogue.
+STRICT RULES (CHECK EVERY ITEM BEFORE RESPONDING):
+1. ENGLISH ONLY IN DIALOGUE & QUIZ: "dialogue[].text", "questions[].question", "options", and "correctAnswer" MUST be 100% English. Never use Vietnamese or Chinese anywhere.
+2. COMPLETE SENTENCES (NO FRAGMENTS): Every "text" MUST have a clear Subject + Verb (e.g. "I have a blue ball." — NEVER "Show me blue." or "Blue."). Keep each line 6-12 words.
+3. COHERENCE: Stay in one shared scene from line 1 to 6; each line replies naturally to the previous line. Do NOT start with "Hi, Lucy! Look at..." or "Oh, it is nice!".
+4. EXACT LINE COUNT: "dialogue" MUST have EXACTLY 6 items (Tom, Lucy, Tom, Lucy, Tom, Lucy).
+5. EXACT QUESTION COUNT: "questions" MUST have EXACTLY ${words.length} items (id 1 to ${words.length}) — 1 question per target word in [${wordListStr}]. Do NOT output fewer than ${words.length} questions!
+6. OPTIONS & ANSWER: Each question has 4 distinct English options of the same type (no "A./B./C./D."). "correctAnswer" MUST exactly match one item in "options".
+7. VIETNAMESE FIELDS: "vietnamese" and "explanation" MUST be written in Vietnamese ONLY (chỉ dùng tiếng Việt có dấu, tuyệt đối KHÔNG viết chữ Hán/tiếng Trung).
 
 Return ONLY raw JSON (no markdown):
 {
   "dialogue": [
-    {"speaker": "Tom", "text": "<English line 1>", "vietnamese": "<Vietnamese translation 1>"},
-    {"speaker": "Lucy", "text": "<English line 2>", "vietnamese": "<Vietnamese translation 2>"},
-    {"speaker": "Tom", "text": "<English line 3>", "vietnamese": "<Vietnamese translation 3>"},
-    {"speaker": "Lucy", "text": "<English line 4>", "vietnamese": "<Vietnamese translation 4>"},
-    {"speaker": "Tom", "text": "<English line 5>", "vietnamese": "<Vietnamese translation 5>"},
-    {"speaker": "Lucy", "text": "<English line 6>", "vietnamese": "<Vietnamese translation 6>"}
+    {"speaker": "Tom", "text": "<full English sentence 1>", "vietnamese": "<dịch tiếng Việt 1>"},
+    {"speaker": "Lucy", "text": "<full English sentence 2>", "vietnamese": "<dịch tiếng Việt 2>"},
+    {"speaker": "Tom", "text": "<full English sentence 3>", "vietnamese": "<dịch tiếng Việt 3>"},
+    {"speaker": "Lucy", "text": "<full English sentence 4>", "vietnamese": "<dịch tiếng Việt 4>"},
+    {"speaker": "Tom", "text": "<full English sentence 5>", "vietnamese": "<dịch tiếng Việt 5>"},
+    {"speaker": "Lucy", "text": "<full English sentence 6>", "vietnamese": "<dịch tiếng Việt 6>"}
   ],
   "questions": [
     {
@@ -584,7 +579,7 @@ Return ONLY raw JSON (no markdown):
       "question": "<short Pre-A1 English question>",
       "options": ["<opt1>", "<opt2>", "<opt3>", "<opt4>"],
       "correctAnswer": "<exact matching option>",
-      "explanation": "<short Vietnamese explanation>"
+      "explanation": "<giải thích ngắn bằng tiếng Việt>"
     }
   ]
 }`;
@@ -617,7 +612,7 @@ Return ONLY raw JSON (no markdown):
         Array.isArray(questionsArr) &&
         questionsArr.length > 0;
 
-      if (!hasStructure || CJK_CHAR_REGEX.test(reply)) {
+      if (!hasStructure) {
         console.warn(
           `[PersonalizedPractice] ⚠️ Vòng Nghe lần ${attempt + 1} không hợp lệ (dialogue=${dialogueArr?.length ?? 0}, questions=${questionsArr?.length ?? 0}). Raw reply:`,
           reply?.slice(0, 250)
@@ -626,15 +621,31 @@ Return ONLY raw JSON (no markdown):
       }
 
       const allDialogueEng = dialogueArr.map((d) => d.text || '').join(' ');
+      const allQuizEng = questionsArr
+        .map((q) => `${q.question || ''} ${(q.options || []).join(' ')}`)
+        .join(' ');
       const isExact6 = dialogueArr.length === 6;
       const hasAllWords = words.every((w) => buildTargetWordRegex(w.word).test(allDialogueEng));
-      const isPureEng = !VIETNAMESE_CHAR_REGEX.test(allDialogueEng);
+      const isPureEng =
+        !VIETNAMESE_CHAR_REGEX.test(allDialogueEng) &&
+        !CJK_CHAR_REGEX.test(allDialogueEng) &&
+        !VIETNAMESE_CHAR_REGEX.test(allQuizEng) &&
+        !CJK_CHAR_REGEX.test(allQuizEng);
       const validMcqCount = questionsArr.length === words.length && questionsArr.every(
         (q) => Array.isArray(q.options) && q.options.length === 4 && q.options.some((o) => o.toLowerCase() === (q.correctAnswer || '').toLowerCase())
       );
 
-      if ((isExact6 && hasAllWords && isPureEng && validMcqCount) || attempt === 2) {
-        parsed = { dialogue: dialogueArr, questions: questionsArr };
+      if ((isExact6 && hasAllWords && isPureEng && validMcqCount) || (attempt === 2 && isPureEng)) {
+        // Làm sạch ký tự tiếng Trung nếu vô tình xuất hiện trong bản dịch tiếng Việt
+        const cleanedDialogue = dialogueArr.map((d) => ({
+          ...d,
+          vietnamese: d.vietnamese && !CJK_CHAR_REGEX.test(d.vietnamese) ? d.vietnamese : undefined,
+        }));
+        const cleanedQuestions = questionsArr.map((q) => ({
+          ...q,
+          explanation: q.explanation && !CJK_CHAR_REGEX.test(q.explanation) ? q.explanation : undefined,
+        }));
+        parsed = { dialogue: cleanedDialogue, questions: cleanedQuestions };
         break;
       }
 
