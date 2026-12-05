@@ -33,6 +33,7 @@ import java.util.stream.Collectors;
 public class GrammarRAGService {
 
     private final VectorStore vectorStore;
+    private final List<Document> cachedGrammarDocs = new ArrayList<>();
 
     private boolean initialized = false;
 
@@ -87,6 +88,8 @@ public class GrammarRAGService {
         }
 
         if (!documents.isEmpty()) {
+            cachedGrammarDocs.clear();
+            cachedGrammarDocs.addAll(documents);
             log.info("📚 GrammarRAGService: Đang embed {} cấu trúc ngữ pháp vào Qdrant...", documents.size());
             vectorStore.add(documents);
             log.info("📚 GrammarRAGService: Embed thành công {} documents", documents.size());
@@ -170,5 +173,102 @@ public class GrammarRAGService {
      */
     public String getGrammarContext(String word, String topic, String avoidGrammarName) {
         return queryRelevantGrammar(word, topic, avoidGrammarName, 5);
+    }
+
+    /**
+     * Truy vấn Qdrant và chọn ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text
+     * để làm phong phú và tự nhiên cho bài hội thoại Vòng Nghe (Pre-A1 Starters).
+     *
+     * @param words Danh sách từ vựng mục tiêu
+     * @param topic Chủ đề bài luyện tập
+     * @param count Số lượng cấu trúc ngẫu nhiên cần lấy (mặc định 4)
+     * @return Chuỗi mô tả các cấu trúc ngữ pháp được chọn ngẫu nhiên
+     */
+    public String getRandomGrammarForListening(List<String> words, String topic, int count) {
+        int safeCount = Math.max(1, Math.min(count, 6));
+        List<Document> candidates = new ArrayList<>();
+
+        if (initialized) {
+            String wordsJoined = (words != null && !words.isEmpty()) ? String.join(", ", words) : "everyday objects";
+            String safeTopic = (topic != null && !topic.isBlank()) ? topic : "Daily Life";
+            String queryText = String.format(
+                "Simple Pre-A1 English conversation grammar structures for children talking about %s with words: %s.",
+                safeTopic, wordsJoined
+            );
+
+            try {
+                List<Document> qdrantResults = vectorStore.similaritySearch(
+                    SearchRequest.builder()
+                        .query(queryText)
+                        .topK(15)
+                        .build()
+                );
+                if (qdrantResults != null && !qdrantResults.isEmpty()) {
+                    candidates.addAll(qdrantResults);
+                }
+            } catch (Exception e) {
+                log.warn("⚠️ GrammarRAGService: Lỗi khi query Qdrant cho Listening, dùng cache grammar.text", e);
+            }
+        }
+
+        if (candidates.isEmpty() && !cachedGrammarDocs.isEmpty()) {
+            candidates.addAll(cachedGrammarDocs);
+        }
+
+        if (candidates.isEmpty()) {
+            return "";
+        }
+
+        // Loại bỏ trùng lặp theo grammarId (nếu có) rồi xáo trộn ngẫu nhiên
+        Map<String, Document> uniqueById = new LinkedHashMap<>();
+        for (Document doc : candidates) {
+            String key = String.valueOf(doc.getMetadata().getOrDefault("grammarId", doc.getText().hashCode()));
+            uniqueById.putIfAbsent(key, doc);
+        }
+
+        List<Document> pool = new ArrayList<>(uniqueById.values());
+        Collections.shuffle(pool);
+        List<Document> selected = pool.stream().limit(safeCount).collect(Collectors.toList());
+
+        StringBuilder sb = new StringBuilder();
+        for (Document doc : selected) {
+            String compactLine = formatCompactEnglishGrammar(doc);
+            if (!compactLine.isEmpty()) {
+                sb.append("- ").append(compactLine).append("\n");
+            }
+        }
+
+        log.info("🎲 GrammarRAG: Chọn ngẫu nhiên {} cấu trúc rút gọn từ grammar.text (Qdrant) cho Listening", selected.size());
+        return sb.toString().trim();
+    }
+
+    /**
+     * Rút gọn 1 chunk grammar.text thành dạng tiếng Anh súc tích (Tên ngữ pháp + 1 ví dụ ngắn),
+     * loại bỏ phần giải thích tiếng Việt để tiết kiệm token và tránh AI sinh nhầm tiếng Việt.
+     */
+    private String formatCompactEnglishGrammar(Document doc) {
+        String raw = doc.getText();
+        if (raw == null || raw.isBlank()) return "";
+
+        String grammarName = String.valueOf(doc.getMetadata().getOrDefault("grammarName", "")).trim();
+        String exampleLine = "";
+
+        for (String line : raw.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.toLowerCase().startsWith("examples:")) {
+                exampleLine = trimmed.replaceFirst("(?i)^examples:\\s*", "").trim();
+                // Chỉ lấy tối đa 2 câu ví dụ đầu tiên để tiết kiệm token
+                String[] parts = exampleLine.split("(?<=[.!?])\\s+");
+                if (parts.length > 2) {
+                    exampleLine = parts[0] + " " + parts[1];
+                }
+                break;
+            }
+        }
+
+        if (!grammarName.isEmpty() && !exampleLine.isEmpty()) {
+            return grammarName + " (e.g. " + exampleLine + ")";
+        }
+        return !grammarName.isEmpty() ? grammarName : exampleLine;
     }
 }
