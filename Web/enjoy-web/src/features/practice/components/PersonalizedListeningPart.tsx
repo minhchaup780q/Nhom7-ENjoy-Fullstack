@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { BASE_URL } from '../../../services/apiClient';
 import type { ListeningExerciseData } from '../services/personalizedPracticeService';
 import {
   SpeakerWaveIcon,
@@ -30,62 +31,135 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [currentSpeakingIndex, setCurrentSpeakingIndex] = useState<number | null>(null);
+  const [isLoadingAudio, setIsLoadingAudio] = useState<boolean>(false);
 
-  // Text-To-Speech trình duyệt đọc từng lượt đối thoại để không bị gián đoạn và highlight trực tiếp
-  const speakLineAt = (lineIdx: number) => {
-    if (!window.speechSynthesis) return;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCacheRef = useRef<Map<string, string>>(new Map());
+  const playbackSessionRef = useRef<number>(0);
+  const timeoutRef = useRef<number | null>(null);
 
-    if (lineIdx >= data.dialogue.length) {
-      setIsPlaying(false);
-      setCurrentSpeakingIndex(null);
+  const stopAllPlayback = () => {
+    playbackSessionRef.current += 1;
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlaying(false);
+    setIsLoadingAudio(false);
+    setCurrentSpeakingIndex(null);
+  };
+
+  // Fallback về Web Speech API nếu speech-assessment-service chưa chạy hoặc mất mạng
+  const speakLineWithBrowserFallback = (lineIdx: number, sessionId: number) => {
+    if (sessionId !== playbackSessionRef.current || !window.speechSynthesis) {
+      stopAllPlayback();
       return;
     }
-
-    setCurrentSpeakingIndex(lineIdx);
     const line = data.dialogue[lineIdx];
-    // Đọc tên nhân vật + câu thoại để bé nghe rõ ai đang nói
     const utterance = new SpeechSynthesisUtterance(`${line.speaker} says: ${line.text}`);
     utterance.lang = 'en-US';
     utterance.rate = 0.88;
 
     utterance.onend = () => {
-      // Tạm dừng 350ms giữa 2 lượt đối đáp cho tự nhiên
-      setTimeout(() => {
-        speakLineAt(lineIdx + 1);
+      if (sessionId !== playbackSessionRef.current) return;
+      timeoutRef.current = window.setTimeout(() => {
+        speakLineAt(lineIdx + 1, sessionId);
       }, 350);
     };
 
     utterance.onerror = () => {
-      setIsPlaying(false);
-      setCurrentSpeakingIndex(null);
+      if (sessionId === playbackSessionRef.current) {
+        stopAllPlayback();
+      }
     };
 
     window.speechSynthesis.speak(utterance);
   };
 
+  // Gọi edge-tts từ speech-assessment-service cho giọng Tom/Lucy tự nhiên, có cache & fallback
+  const speakLineAt = async (lineIdx: number, sessionId: number) => {
+    if (sessionId !== playbackSessionRef.current) return;
+
+    if (lineIdx >= data.dialogue.length) {
+      stopAllPlayback();
+      return;
+    }
+
+    setCurrentSpeakingIndex(lineIdx);
+    const line = data.dialogue[lineIdx];
+    const cacheKey = `${line.speaker}::${line.text}`;
+
+    try {
+      let audioUrl = audioCacheRef.current.get(cacheKey);
+      if (!audioUrl) {
+        setIsLoadingAudio(true);
+        const res = await fetch(`${BASE_URL.replace(/\/$/, '')}/api/v1/speech/tts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: line.text,
+            speaker: line.speaker,
+            rate: '-10%',
+          }),
+        });
+        if (!res.ok) {
+          throw new Error(`TTS HTTP ${res.status}`);
+        }
+        const blob = await res.blob();
+        audioUrl = URL.createObjectURL(blob);
+        audioCacheRef.current.set(cacheKey, audioUrl);
+      }
+
+      if (sessionId !== playbackSessionRef.current) return;
+      setIsLoadingAudio(false);
+
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => {
+        if (sessionId !== playbackSessionRef.current) return;
+        timeoutRef.current = window.setTimeout(() => {
+          speakLineAt(lineIdx + 1, sessionId);
+        }, 350);
+      };
+      audio.onerror = () => {
+        if (sessionId === playbackSessionRef.current) {
+          speakLineWithBrowserFallback(lineIdx, sessionId);
+        }
+      };
+
+      await audio.play();
+    } catch (err) {
+      console.warn('[PersonalizedListening] edge-tts unavailable, fallback to browser TTS:', err);
+      setIsLoadingAudio(false);
+      speakLineWithBrowserFallback(lineIdx, sessionId);
+    }
+  };
+
   const handlePlayAudio = () => {
-    if (!window.speechSynthesis) {
-      alert('Trình duyệt của bạn không hỗ trợ tính năng đọc phát âm tự động.');
-      return;
-    }
-
     if (isPlaying) {
-      window.speechSynthesis.cancel();
-      setIsPlaying(false);
-      setCurrentSpeakingIndex(null);
+      stopAllPlayback();
       return;
     }
 
-    window.speechSynthesis.cancel();
+    stopAllPlayback();
+    const nextSession = playbackSessionRef.current;
     setIsPlaying(true);
-    speakLineAt(0);
+    speakLineAt(0, nextSession);
   };
 
   useEffect(() => {
     return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllPlayback();
+      audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
+      audioCacheRef.current.clear();
     };
   }, []);
 
@@ -168,7 +242,7 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
               {isPlaying ? (
                 <>
                   <PauseIcon className="w-5 h-5" />
-                  <span>Đang phát âm thanh...</span>
+                  <span>{isLoadingAudio ? 'Đang tải giọng đọc...' : 'Đang phát âm thanh...'}</span>
                 </>
               ) : (
                 <>
@@ -179,7 +253,7 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
             </button>
 
             <span className="text-xs font-bold text-violet-700 bg-white px-3 py-1.5 rounded-xl border border-violet-200">
-              Giọng đọc Starters (0.85x)
+              Giọng đọc AI Neural (Tom &amp; Lucy)
             </span>
           </div>
 
