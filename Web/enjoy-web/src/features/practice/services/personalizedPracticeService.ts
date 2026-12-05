@@ -345,14 +345,14 @@ Every target word MUST have a clear, specific, and unambiguous reason for being 
 
 FORMATTING & WORD COUNT REQUIREMENTS (STRICT):
 1. "title": A catchy, simple ENGLISH title (3-6 words). 100% English only.
-2. "fullStory": Write 5 to 6 connected Pre-A1 English sentences (about 9-11 words per sentence) containing ALL target words: [${wordListStr}]. Total length MUST be 50 to 60 words (do NOT write fewer than 48 words or more than 60 words). 100% English only — NO Vietnamese, NO blanks, NO brackets.
+2. "fullStory": Write 4 to 5 connected Pre-A1 English sentences (about 7-9 words per sentence) containing ALL target words: [${wordListStr}]. Total length MUST be 30 to 40 words. 100% English only — NO Vietnamese, NO blanks, NO brackets.
 3. "vietnameseTranslation": Accurate 100% Vietnamese translation ONLY (no Chinese characters, no English words).
 4. Keep sentences simple, grammatically correct, and vary the character name and setting.
 
 Return ONLY raw JSON with NO markdown formatting:
 {
   "title": "<short title>",
-  "fullStory": "<50-60 word story>",
+  "fullStory": "<30-40 word story>",
   "vietnameseTranslation": "<Vietnamese translation>"
 }`;
 
@@ -393,9 +393,9 @@ Return ONLY raw JSON with NO markdown formatting:
         !VIETNAMESE_CHAR_REGEX.test(candidateStory) &&
         !CJK_CHAR_REGEX.test(candidateStory);
       const isCleanTrans = !CJK_CHAR_REGEX.test(candidateTrans);
-      const isGoodLength = wordCount >= 25 && wordCount <= 62;
+      const isGoodLength = wordCount >= 25 && wordCount <= 45;
 
-      // Ưu tiên đạt chuẩn 100% (đủ từ, độ dài hợp lý 25-62 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
+      // Ưu tiên đạt chuẩn 100% (đủ từ, độ dài hợp lý 25-45 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
       if ((isPureEnglish && hasAllWords && isCleanTrans && isGoodLength) || (attempt === 2 && isPureEnglish && hasAllWords)) {
         parsedFullStory = candidateStory;
         if (candidateTitle && !VIETNAMESE_CHAR_REGEX.test(candidateTitle) && !CJK_CHAR_REGEX.test(candidateTitle)) {
@@ -433,20 +433,20 @@ Return ONLY raw JSON with NO markdown formatting:
       .replace(/\s+/g, ' ')
       .trim();
 
-    // Giới hạn độ dài tối đa 60 từ theo câu hoàn chỉnh nếu AI viết quá dài (vẫn giữ các câu chứa từ mục tiêu)
+    // Giới hạn độ dài tối đa 45 từ theo câu hoàn chỉnh nếu AI viết quá dài (vẫn giữ các câu chứa từ mục tiêu)
     const storyWords = cleanStory.split(/\s+/).filter(Boolean);
-    if (storyWords.length > 60) {
+    if (storyWords.length > 45) {
       const sentences = cleanStory.match(/[^.!?]+[.!?]+/g) || [cleanStory];
       const kept: string[] = [];
       let totalW = 0;
-      // Ưu tiên giữ các câu chứa target word trước, sau đó thêm các câu khác nếu còn dưới 60 từ
+      // Ưu tiên giữ các câu chứa target word trước, sau đó thêm các câu khác nếu còn dưới 45 từ
       const hasTarget = (s: string) =>
-        words.some((w) => new RegExp(`\\b${w.word.trim()}(?:s|es)?\\b`, 'i').test(s));
+        words.some((w) => buildTargetWordRegex(w.word).test(s));
 
       for (const s of sentences) {
         const sWords = s.trim().split(/\s+/).length;
-        if (hasTarget(s) || totalW + sWords <= 60) {
-          if (totalW + sWords <= 65 || hasTarget(s)) {
+        if (hasTarget(s) || totalW + sWords <= 45) {
+          if (totalW + sWords <= 48 || hasTarget(s)) {
             kept.push(s.trim());
             totalW += sWords;
           }
