@@ -38,6 +38,8 @@ public class VocabStatsResponse {
     public static class TopicStat {
         private String topicName;
         private int weakCount;    // Số từ đang cần cải thiện (status=WEAK)
+        private int readingWeakCount;   // Số từ chưa hoàn thành ở Vòng Đọc
+        private int listeningWeakCount; // Số từ chưa hoàn thành ở Vòng Nghe
         private int correctCount; // Số từ đã cải thiện (status=CORRECT)
         /** "Developing" nếu correct > weak, "Weak" nếu ngược lại */
         private String status;
