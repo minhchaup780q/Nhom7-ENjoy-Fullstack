@@ -93,9 +93,11 @@ function extractJsonFromAiReply<T>(reply: string): T | null {
       return JSON.parse(raw) as T;
     } catch {
       try {
-        // Thử sửa lỗi dấu phẩy thừa trước } hoặc ]
-        const noTrailingCommas = raw.replace(/,\s*([}\]])/g, '$1');
-        return JSON.parse(noTrailingCommas) as T;
+        // Sửa lỗi phổ biến của LLM: dấu phẩy thừa hoặc đóng ngoặc ) thay cho }
+        const repaired = raw
+          .replace(/,\s*([}\]])/g, '$1')
+          .replace(/"\s*\)\s*([,\n\r])/g, '"}$1');
+        return JSON.parse(repaired) as T;
       } catch {
         return null;
       }
@@ -120,6 +122,7 @@ function extractJsonFromAiReply<T>(reply: string): T | null {
 }
 
 const VIETNAMESE_CHAR_REGEX = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const CJK_CHAR_REGEX = /[\u4e00-\u9fff\u3400-\u4dbf]/;
 
 function isAiServiceErrorReply(reply: string): boolean {
   const lower = (reply || '').trim().toLowerCase();
@@ -342,10 +345,9 @@ Every target word MUST have a clear, specific, and unambiguous reason for being 
 
 FORMATTING & WORD COUNT REQUIREMENTS (STRICT):
 1. "title": A catchy, simple ENGLISH title (3-6 words). 100% English only.
-2. "fullStory": A complete, natural ENGLISH story containing ALL target words: [${wordListStr}]. 100% English only — NO Vietnamese words, NO blanks, NO brackets, NO numbers.
-3. LENGTH RULE (STRICT): "fullStory" MUST BE EXACTLY BETWEEN 50 AND 60 WORDS TOTAL. Do NOT exceed 60 words and do NOT write fewer than 50 words.
-4. "vietnameseTranslation": Natural Vietnamese translation of the fullStory.
-5. Keep sentences short, simple (Pre-A1 Starters vocabulary), grammatically correct, and easy for kids to understand.
+2. "fullStory": Write 5 to 6 connected Pre-A1 English sentences (about 9-11 words per sentence) containing ALL target words: [${wordListStr}]. Total length MUST be 50 to 60 words (do NOT write fewer than 48 words or more than 60 words). 100% English only — NO Vietnamese, NO blanks, NO brackets.
+3. "vietnameseTranslation": Accurate 100% Vietnamese translation ONLY (no Chinese characters, no English words).
+4. Keep sentences simple, grammatically correct, and vary the character name and setting.
 
 Return ONLY raw JSON with NO markdown formatting:
 {
@@ -359,7 +361,7 @@ Return ONLY raw JSON with NO markdown formatting:
     let parsedTranslation = '';
     let lastServiceError = false;
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       const reply = await chatbotApi.ask(prompt, undefined, 'Vòng Đọc (Reading Part 4)');
       if (isAiServiceErrorReply(reply)) {
         lastServiceError = true;
@@ -379,25 +381,32 @@ Return ONLY raw JSON with NO markdown formatting:
 
       const candidateStory = (parsed?.fullStory || parsed?.story || parsed?.text || '').trim();
       const candidateTitle = (parsed?.title || '').trim();
+      const candidateTrans = (parsed?.vietnameseTranslation || '').trim();
+      const wordCount = candidateStory ? candidateStory.split(/\s+/).filter(Boolean).length : 0;
 
       const hasAllWords =
         candidateStory.length > 0 &&
         words.every((w) => buildTargetWordRegex(w.word).test(candidateStory));
 
-      const isPureEnglish = candidateStory.length > 0 && !VIETNAMESE_CHAR_REGEX.test(candidateStory);
+      const isPureEnglish =
+        candidateStory.length > 0 &&
+        !VIETNAMESE_CHAR_REGEX.test(candidateStory) &&
+        !CJK_CHAR_REGEX.test(candidateStory);
+      const isCleanTrans = !CJK_CHAR_REGEX.test(candidateTrans);
+      const isGoodLength = wordCount >= 46 && wordCount <= 62;
 
-      // Lần 1: ưu tiên chuẩn 100% tiếng Anh và đủ từ mục tiêu; lần 2: chấp nhận bất kỳ đoạn văn hợp lệ nào từ AI
-      if ((isPureEnglish && hasAllWords) || (attempt === 1 && candidateStory.length > 0)) {
+      // Ưu tiên đạt chuẩn 100% (đủ từ, đúng độ dài 46-62 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
+      if ((isPureEnglish && hasAllWords && isCleanTrans && isGoodLength) || (attempt === 2 && isPureEnglish && hasAllWords)) {
         parsedFullStory = candidateStory;
-        if (candidateTitle && !VIETNAMESE_CHAR_REGEX.test(candidateTitle)) {
+        if (candidateTitle && !VIETNAMESE_CHAR_REGEX.test(candidateTitle) && !CJK_CHAR_REGEX.test(candidateTitle)) {
           parsedTitle = candidateTitle;
         }
-        parsedTranslation = (parsed?.vietnameseTranslation || '').trim();
+        parsedTranslation = isCleanTrans ? candidateTrans : '';
         break;
       }
       console.warn(
-        `[PersonalizedPractice] ⚠️ Vòng Đọc lần ${attempt + 1} chưa đạt (hasAllWords=${hasAllWords}, pureEng=${isPureEnglish}), thử lại...`,
-        reply.slice(0, 250)
+        `[PersonalizedPractice] ⚠️ Vòng Đọc lần ${attempt + 1} chưa đạt (words=${wordCount}, hasAllWords=${hasAllWords}, pureEng=${isPureEnglish}, cleanTrans=${isCleanTrans}), thử lại...`,
+        reply.slice(0, 200)
       );
     }
 
@@ -549,8 +558,8 @@ RULES (STRICT):
 MULTIPLE-CHOICE QUESTION RULES (STRICT):
 1. Create EXACTLY ${words.length} questions — 1 question per target word in [${wordListStr}].
 2. Each question must be short (Pre-A1 English) and test a concrete detail EXPLICITLY stated in the dialogue.
-3. Exactly 4 distinct English options of the same word/phrase type (no "A./B./C./D." prefix); "correctAnswer" must match one option verbatim.
-4. "explanation" must briefly explain the answer in Vietnamese, quoting the key English phrase from the dialogue.
+3. Exactly 4 distinct English options of the same word/phrase type (no "A./B./C./D." prefix). "correctAnswer" MUST be an exact character-for-character copy of ONE item in "options" (never combine two options like "A or B").
+4. "explanation" must briefly explain the answer in 100% Vietnamese (no Chinese characters), quoting the key English phrase from the dialogue.
 
 Return ONLY raw JSON (no markdown):
 {
@@ -578,8 +587,13 @@ Return ONLY raw JSON (no markdown):
       questions: ListeningQuestion[];
     } | null = null;
 
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0; attempt < 3; attempt++) {
       const reply = await chatbotApi.ask(prompt, undefined, 'Vòng Nghe (Listening)');
+      if (isAiServiceErrorReply(reply)) {
+        console.warn(`[PersonalizedPractice] ⚠️ Vòng Nghe lần ${attempt + 1} lỗi kết nối AI:`, reply);
+        continue;
+      }
+
       const rawParsed = extractJsonFromAiReply<{
         dialogue?: ListeningDialogueLine[];
         conversation?: ListeningDialogueLine[];
@@ -590,19 +604,35 @@ Return ONLY raw JSON (no markdown):
       const dialogueArr = rawParsed?.dialogue || rawParsed?.conversation;
       const questionsArr = rawParsed?.questions || rawParsed?.mcqs;
 
-      if (
+      const hasStructure =
         Array.isArray(dialogueArr) &&
         dialogueArr.length >= 4 &&
         Array.isArray(questionsArr) &&
-        questionsArr.length > 0
-      ) {
+        questionsArr.length > 0;
+
+      if (!hasStructure || CJK_CHAR_REGEX.test(reply)) {
+        console.warn(
+          `[PersonalizedPractice] ⚠️ Vòng Nghe lần ${attempt + 1} không hợp lệ (dialogue=${dialogueArr?.length ?? 0}, questions=${questionsArr?.length ?? 0}). Raw reply:`,
+          reply?.slice(0, 250)
+        );
+        continue;
+      }
+
+      const allDialogueEng = dialogueArr.map((d) => d.text || '').join(' ');
+      const isExact6 = dialogueArr.length === 6;
+      const hasAllWords = words.every((w) => buildTargetWordRegex(w.word).test(allDialogueEng));
+      const isPureEng = !VIETNAMESE_CHAR_REGEX.test(allDialogueEng);
+      const validMcqCount = questionsArr.length === words.length && questionsArr.every(
+        (q) => Array.isArray(q.options) && q.options.length === 4 && q.options.some((o) => o.toLowerCase() === (q.correctAnswer || '').toLowerCase())
+      );
+
+      if ((isExact6 && hasAllWords && isPureEng && validMcqCount) || attempt === 2) {
         parsed = { dialogue: dialogueArr, questions: questionsArr };
         break;
       }
 
       console.warn(
-        `[PersonalizedPractice] ⚠️ Vòng Nghe lần ${attempt + 1} không hợp lệ (dialogue=${dialogueArr?.length ?? 0}, questions=${questionsArr?.length ?? 0}). Raw reply:`,
-        reply?.slice(0, 300)
+        `[PersonalizedPractice] ⚠️ Vòng Nghe lần ${attempt + 1} chưa đạt chuẩn (exact6=${isExact6}, allWords=${hasAllWords}, pureEng=${isPureEng}, validMcq=${validMcqCount}), thử lại...`
       );
     }
 
