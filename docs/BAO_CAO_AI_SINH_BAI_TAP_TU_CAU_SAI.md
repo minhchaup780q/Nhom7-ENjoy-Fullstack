@@ -31,6 +31,26 @@ Kết quả thực nghiệm cho thấy độ ổn định cao của hệ thống
 
 ---
 
-## 3. Hạn chế và hướng phát triển
+## 3. Thông số kỹ thuật, công thức và số liệu đo đạc thực tế (trích dẫn bài báo)
+
+### 3.1. Cấu hình cơ sở dữ liệu vector Qdrant & công thức truy xuất
+
+Kho ngữ pháp chuẩn Pre-A1 gồm **22 điểm dữ liệu** (`points_count = 22`) được nhúng bởi mô hình `nomic-embed-text` (137M tham số) thành các vector **768 chiều** (`vector_size = 768`) và lưu trữ trong collection `grammar_docs` của Qdrant sử dụng chỉ mục HNSW (`m = 16`, `ef_construct = 100`). Độ tương đồng giữa vector truy vấn $\mathbf{q}$ (tạo từ chủ đề và danh sách từ vựng yếu) và vector cấu trúc ngữ pháp $\mathbf{d}$ trong không gian 768 chiều được tính theo công thức Cosine Similarity:
+
+$$\text{sim}(\mathbf{q}, \mathbf{d}) = \frac{\mathbf{q} \cdot \mathbf{d}}{\|\mathbf{q}\| \, \|\mathbf{d}\|} = \frac{\sum_{i=1}^{768} q_i d_i}{\sqrt{\sum_{i=1}^{768} q_i^2} \, \sqrt{\sum_{i=1}^{768} d_i^2}}$$
+
+### 3.2. Kết quả đo đạc truy xuất RAG và hiệu năng sinh LLM (`qwen2.5:7b` — 7,6B, `Q4_K_M`)
+
+| Thành phần đo đạc | Đầu vào / Điều kiện thử | Thông số & Kết quả đo thực tế |
+| :--- | :--- | :--- |
+| **Truy xuất RAG (Vòng Nghe)** | `orange, apple, lime, juice` (*Food & drink*) | Thời gian nhúng truy vấn: **49 ms**; tìm kiếm vector: **2,22 ms** (tổng ~**51 ms**). Top-5 Cosine score: *Determiners* (**0,6820**), *Nouns* (**0,6574**), *Would like + n/v* (**0,6493**), *There is/There are* (**0,6458**), *Can for ability* (**0,6264**). |
+| **Truy xuất RAG (Vòng Đọc)** | `apple, blue, bus, spider` (*Everyday Life*) | Thời gian nhúng truy vấn: **29 ms**; tìm kiếm vector: **0,04 ms** (tổng ~**29 ms**). Top-5 Cosine score: *Determiners* (**0,6746**), *There is/There are* (**0,6565**), *Story about + ing* (**0,6530**), *Nouns* (**0,6282**), *Adjectives* (**0,6162**). |
+| **Sinh bài Vòng Đọc (LLM)** | Tổng hợp 20 lượt đạt chuẩn (2 bộ từ) | Tỷ lệ đạt chuẩn: **20/20 (100%)**; độ dài trung bình: **28,9 từ/bài** (trong khoảng 16–41 từ); thời gian sinh trung bình: **4,32 giây/bài** (`4.319 ms`); tiêu tốn trung bình: **1.118 tokens/bài**. |
+| **Sinh bài Vòng Nghe (LLM)** | Tổng hợp 19/20 lượt đạt chuẩn (2 bộ từ) | Tỷ lệ đạt chuẩn: **19/20 (95%)**; cấu trúc cố định **6 lượt (3 Tom / 3 Lucy)** và **4 câu hỏi 4 lựa chọn**; thời gian sinh trung bình: **12,45 giây/bài** (`12.452 ms`); tiêu tốn trung bình: **1.293 tokens/bài**. |
+| **Khôi phục từ DB Cache** | Thoát giữa chừng và mở lại bài đã sinh | Tiêu tốn **0 token** LLM; không phát sinh độ trễ sinh ngôn ngữ. |
+
+---
+
+## 4. Hạn chế và hướng phát triển
 
 Do đặc thù của bài toán sinh ngôn ngữ tự nhiên mang tính mở, việc đánh giá chất lượng ngữ nghĩa, độ tự nhiên của hội thoại và mức độ phù hợp sư phạm hiện vẫn được thực hiện thủ công bởi nhóm tác giả dựa trên bộ tiêu chí tự thiết kế với quy mô bốn mươi mẫu thử. Ngoài ra, mô hình ngôn ngữ cục bộ kích thước nhỏ đôi khi vẫn phát sinh sai lệch định dạng ở tỷ lệ thấp hoặc dịch nghĩa tiếng Việt chưa thật sát sắc thái từ vựng. Trong hướng phát triển tiếp theo, hệ thống có thể bổ sung cơ chế chấm điểm ngữ nghĩa tự động bằng một mô hình giám khảo độc lập, kết hợp khảo sát thực nghiệm với giáo viên tiếng Anh tiểu học và người học thực tế trên nhiều chủ đề đa dạng hơn để nâng cao toàn diện độ tin cậy của kho bài tập cá nhân hóa.
