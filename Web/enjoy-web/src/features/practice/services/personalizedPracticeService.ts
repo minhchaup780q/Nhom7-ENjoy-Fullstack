@@ -345,14 +345,14 @@ Every target word MUST have a clear, specific, and unambiguous reason for being 
 
 FORMATTING & WORD COUNT REQUIREMENTS (STRICT):
 1. "title": A catchy, simple ENGLISH title (3-6 words). 100% English only.
-2. "fullStory": Write 4 to 5 connected Pre-A1 English sentences (about 7-9 words per sentence) containing ALL target words: [${wordListStr}]. Total length MUST be 30 to 40 words. 100% English only — NO Vietnamese, NO blanks, NO brackets.
+2. "fullStory": Write 5 connected Pre-A1 English sentences containing ALL target words: [${wordListStr}]. Total length MUST be 40 to 50 words. 100% English only — NO Vietnamese, NO blanks, NO brackets.
 3. "vietnameseTranslation": Accurate 100% Vietnamese translation ONLY (no Chinese characters, no English words).
 4. Keep sentences simple, grammatically correct, and vary the character name and setting.
 
 Return ONLY raw JSON with NO markdown formatting:
 {
   "title": "<short title>",
-  "fullStory": "<30-40 word story>",
+  "fullStory": "<40-50 word story>",
   "vietnameseTranslation": "<Vietnamese translation>"
 }`;
 
@@ -393,9 +393,9 @@ Return ONLY raw JSON with NO markdown formatting:
         !VIETNAMESE_CHAR_REGEX.test(candidateStory) &&
         !CJK_CHAR_REGEX.test(candidateStory);
       const isCleanTrans = !CJK_CHAR_REGEX.test(candidateTrans);
-      const isGoodLength = wordCount >= 25 && wordCount <= 45;
+      const isGoodLength = wordCount >= 30;
 
-      // Ưu tiên đạt chuẩn 100% (đủ từ, độ dài hợp lý 25-45 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
+      // Ưu tiên đạt chuẩn (đủ từ, độ dài >= 30 từ, sạch tiếng Anh, dịch không lẫn tiếng Trung)
       if ((isPureEnglish && hasAllWords && isCleanTrans && isGoodLength) || (attempt === 2 && isPureEnglish && hasAllWords)) {
         parsedFullStory = candidateStory;
         if (candidateTitle && !VIETNAMESE_CHAR_REGEX.test(candidateTitle) && !CJK_CHAR_REGEX.test(candidateTitle)) {
