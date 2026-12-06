@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { BASE_URL } from '../../../services/apiClient';
 import type { ListeningExerciseData } from '../services/personalizedPracticeService';
 import {
   SpeakerWaveIcon,
@@ -10,6 +11,7 @@ import {
   ArrowRightIcon,
   EyeIcon,
   EyeSlashIcon,
+  UserIcon,
 } from '@heroicons/react/24/solid';
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   currentPage: number;
   totalPages: number;
   onPageComplete: () => void;
+  onRegenerate?: () => void;
+  isRegenerating?: boolean;
 }
 
 export const PersonalizedListeningPart: React.FC<Props> = ({
@@ -24,68 +28,144 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
   currentPage,
   totalPages,
   onPageComplete,
+  onRegenerate,
+  isRegenerating = false,
 }) => {
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [showTranscript, setShowTranscript] = useState<boolean>(true);
+  const [showTranslation, setShowTranslation] = useState<boolean>(false);
   const [userAnswers, setUserAnswers] = useState<Record<number, string>>({});
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [currentSpeakingIndex, setCurrentSpeakingIndex] = useState<number | null>(null);
+  const [isLoadingAudio, setIsLoadingAudio] = useState<boolean>(false);
 
-  // Text-To-Speech trình duyệt đọc từng lượt đối thoại để không bị gián đoạn và highlight trực tiếp
-  const speakLineAt = (lineIdx: number) => {
-    if (!window.speechSynthesis) return;
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioCacheRef = useRef<Map<string, string>>(new Map());
+  const playbackSessionRef = useRef<number>(0);
+  const timeoutRef = useRef<number | null>(null);
 
-    if (lineIdx >= data.dialogue.length) {
-      setIsPlaying(false);
-      setCurrentSpeakingIndex(null);
+  const stopAllPlayback = () => {
+    playbackSessionRef.current += 1;
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+      timeoutRef.current = null;
+    }
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+      audioRef.current = null;
+    }
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    setIsPlaying(false);
+    setIsLoadingAudio(false);
+    setCurrentSpeakingIndex(null);
+  };
+
+  // Fallback về Web Speech API nếu speech-assessment-service chưa chạy hoặc mất mạng
+  const speakLineWithBrowserFallback = (lineIdx: number, sessionId: number) => {
+    if (sessionId !== playbackSessionRef.current || !window.speechSynthesis) {
+      stopAllPlayback();
       return;
     }
-
-    setCurrentSpeakingIndex(lineIdx);
     const line = data.dialogue[lineIdx];
-    // Đọc tên nhân vật + câu thoại để bé nghe rõ ai đang nói
     const utterance = new SpeechSynthesisUtterance(`${line.speaker} says: ${line.text}`);
     utterance.lang = 'en-US';
     utterance.rate = 0.88;
 
     utterance.onend = () => {
-      // Tạm dừng 350ms giữa 2 lượt đối đáp cho tự nhiên
-      setTimeout(() => {
-        speakLineAt(lineIdx + 1);
+      if (sessionId !== playbackSessionRef.current) return;
+      timeoutRef.current = window.setTimeout(() => {
+        speakLineAt(lineIdx + 1, sessionId);
       }, 350);
     };
 
     utterance.onerror = () => {
-      setIsPlaying(false);
-      setCurrentSpeakingIndex(null);
+      if (sessionId === playbackSessionRef.current) {
+        stopAllPlayback();
+      }
     };
 
     window.speechSynthesis.speak(utterance);
   };
 
+  // Gọi edge-tts từ speech-assessment-service cho giọng Tom/Lucy tự nhiên, có cache & fallback
+  const speakLineAt = async (lineIdx: number, sessionId: number) => {
+    if (sessionId !== playbackSessionRef.current) return;
+
+    if (lineIdx >= data.dialogue.length) {
+      stopAllPlayback();
+      return;
+    }
+
+    setCurrentSpeakingIndex(lineIdx);
+    const line = data.dialogue[lineIdx];
+    const cacheKey = `${line.speaker}::${line.text}`;
+
+    try {
+      let audioUrl = audioCacheRef.current.get(cacheKey);
+      if (!audioUrl) {
+        setIsLoadingAudio(true);
+        const res = await fetch(`${BASE_URL.replace(/\/$/, '')}/api/v1/speech/tts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            text: line.text,
+            speaker: line.speaker,
+            rate: '-10%',
+          }),
+        });
+        if (!res.ok) {
+          throw new Error(`TTS HTTP ${res.status}`);
+        }
+        const blob = await res.blob();
+        audioUrl = URL.createObjectURL(blob);
+        audioCacheRef.current.set(cacheKey, audioUrl);
+      }
+
+      if (sessionId !== playbackSessionRef.current) return;
+      setIsLoadingAudio(false);
+
+      const audio = new Audio(audioUrl);
+      audioRef.current = audio;
+      audio.onended = () => {
+        if (sessionId !== playbackSessionRef.current) return;
+        timeoutRef.current = window.setTimeout(() => {
+          speakLineAt(lineIdx + 1, sessionId);
+        }, 350);
+      };
+      audio.onerror = () => {
+        if (sessionId === playbackSessionRef.current) {
+          speakLineWithBrowserFallback(lineIdx, sessionId);
+        }
+      };
+
+      await audio.play();
+    } catch (err) {
+      console.warn('[PersonalizedListening] edge-tts unavailable, fallback to browser TTS:', err);
+      setIsLoadingAudio(false);
+      speakLineWithBrowserFallback(lineIdx, sessionId);
+    }
+  };
+
   const handlePlayAudio = () => {
-    if (!window.speechSynthesis) {
-      alert('Trình duyệt của bạn không hỗ trợ tính năng đọc phát âm tự động.');
-      return;
-    }
-
     if (isPlaying) {
-      window.speechSynthesis.cancel();
-      setIsPlaying(false);
-      setCurrentSpeakingIndex(null);
+      stopAllPlayback();
       return;
     }
 
-    window.speechSynthesis.cancel();
+    stopAllPlayback();
+    const nextSession = playbackSessionRef.current;
     setIsPlaying(true);
-    speakLineAt(0);
+    speakLineAt(0, nextSession);
   };
 
   useEffect(() => {
     return () => {
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      stopAllPlayback();
+      audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
+      audioCacheRef.current.clear();
     };
   }, []);
 
@@ -101,6 +181,7 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
   const handleRetry = () => {
     setUserAnswers({});
     setIsSubmitted(false);
+    setShowTranslation(false);
   };
 
   const isAllAnswered = data.questions.length > 0 && data.questions.every((q) => !!userAnswers[q.id]);
@@ -119,92 +200,72 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
   const scoreCount = data.questions.filter(
     (q) => isAnswerMatch(userAnswers[q.id] || '', q.correctAnswer)
   ).length;
+  const isCorrectAll = data.questions.length > 0 && scoreCount === data.questions.length;
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-5xl mx-auto">
-      {/* ── Header ── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-gray-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-violet-100 text-violet-800 text-xs font-black uppercase tracking-wider">
-              Vòng 2: Nghe hội thoại
-            </span>
-            <span className="text-xs font-bold text-gray-500">
-              Trang {currentPage + 1} / {totalPages}
-            </span>
-          </div>
-          <h2 className="text-lg md:text-xl font-display font-extrabold text-gray-800 mt-1 uppercase tracking-tight">
-            LISTEN TO THE CONVERSATION AND CHOOSE THE BEST ANSWERS.
-          </h2>
-          <p className="text-xs md:text-sm text-text-muted mt-0.5">
-            Lắng nghe đoạn đối thoại giữa hai bạn nhỏ, sau đó chọn đáp án đúng cho từng câu hỏi phía dưới.
-          </p>
-        </div>
-
-        {/* Nút hoàn thành */}
-        {isSubmitted && (
-          <button
-            onClick={onPageComplete}
-            className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer"
-          >
-            <span>{currentPage + 1 < totalPages ? 'Sang trang tiếp' : 'Hoàn thành bài luyện tập'}</span>
-            <ArrowRightIcon className="w-5 h-5 stroke-[2.5]" />
-          </button>
-        )}
-      </div>
+    <div className="flex flex-col gap-5 w-full max-w-5xl mx-auto">
+      <p className="text-sm text-slate-600 font-medium">
+        Bấm nghe đoạn hội thoại giữa <strong>Tom</strong> và <strong>Lucy</strong>, sau đó chọn đáp án đúng bên dưới.
+      </p>
 
       {/* ── Bảng Audio Player & Đoạn hội thoại ── */}
-      <div className="bg-gradient-to-br from-violet-50 to-indigo-50 border-2 border-violet-200 rounded-3xl p-6 shadow-sm flex flex-col gap-5">
-        <div className="flex items-center justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handlePlayAudio}
-              className={`flex items-center gap-2.5 px-6 py-3 rounded-2xl font-display font-extrabold text-sm uppercase tracking-wider shadow-md transition-all cursor-pointer ${
-                isPlaying
-                  ? 'bg-amber-500 hover:bg-amber-600 text-white animate-pulse'
-                  : 'bg-violet-600 hover:bg-violet-700 text-white active:scale-95'
-              }`}
-            >
-              {isPlaying ? (
-                <>
-                  <PauseIcon className="w-5 h-5" />
-                  <span>Đang phát âm thanh...</span>
-                </>
-              ) : (
-                <>
-                  <PlayIcon className="w-5 h-5" />
-                  <span>Bấm để nghe hội thoại</span>
-                </>
-              )}
-            </button>
-
-            <span className="text-xs font-bold text-violet-700 bg-white px-3 py-1.5 rounded-xl border border-violet-200">
-              Giọng đọc Starters (0.85x)
-            </span>
-          </div>
-
+      <div className="bg-gradient-to-br from-violet-50 to-indigo-50 border-2 border-violet-200 rounded-3xl p-5 shadow-sm flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
           <button
-            onClick={() => setShowTranscript(!showTranscript)}
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-violet-200 text-xs font-extrabold text-violet-700 transition-colors cursor-pointer"
+            onClick={handlePlayAudio}
+            className={`flex items-center gap-2.5 px-5 py-2.5 rounded-2xl font-display font-extrabold text-sm shadow-md transition-all cursor-pointer ${
+              isPlaying
+                ? 'bg-amber-500 hover:bg-amber-600 text-white animate-pulse'
+                : 'bg-violet-600 hover:bg-violet-700 text-white active:scale-95'
+            }`}
           >
-            {showTranscript ? <EyeSlashIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
-            <span>{showTranscript ? 'Ẩn lời thoại' : 'Hiện lời thoại'}</span>
+            {isPlaying ? (
+              <>
+                <PauseIcon className="w-5 h-5" />
+                <span>{isLoadingAudio ? 'Đang tải giọng đọc...' : 'Đang phát...'}</span>
+              </>
+            ) : (
+              <>
+                <PlayIcon className="w-5 h-5" />
+                <span>Nghe hội thoại</span>
+              </>
+            )}
           </button>
+
+          <div className="flex items-center gap-2 flex-wrap">
+            {onRegenerate && (
+              <button
+                type="button"
+                disabled={isRegenerating}
+                onClick={onRegenerate}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-violet-200 text-xs font-bold text-slate-600 hover:text-violet-700 transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <ArrowPathIcon className={`w-4 h-4 ${isRegenerating ? 'animate-spin' : ''}`} />
+                <span>Đổi câu khác</span>
+              </button>
+            )}
+            {data.dialogue.some((d) => !!d.vietnamese) && (
+              <button
+                type="button"
+                onClick={() => setShowTranslation((prev) => !prev)}
+                className="px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-violet-200 text-xs font-bold text-slate-600 hover:text-violet-700 transition-colors cursor-pointer"
+              >
+                {showTranslation ? 'Ẩn dịch' : 'Xem dịch'}
+              </button>
+            )}
+            <button
+              onClick={() => setShowTranscript(!showTranscript)}
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-gray-50 border border-violet-200 text-xs font-bold text-violet-700 transition-colors cursor-pointer"
+            >
+              {showTranscript ? <EyeSlashIcon className="w-4 h-4" /> : <EyeIcon className="w-4 h-4" />}
+              <span>{showTranscript ? 'Ẩn lời thoại' : 'Hiện lời thoại'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Bong bóng chat hội thoại đối đáp qua lại */}
         {showTranscript && (
-          <div className="bg-white/90 backdrop-blur rounded-2xl p-5 border border-violet-100 flex flex-col gap-3.5 max-h-[440px] overflow-y-auto shadow-inner">
-            <div className="flex items-center justify-between pb-2 border-b border-gray-100 text-[11px] font-bold text-gray-400">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-violet-500 inline-block" />
-                👦 Tom (Xanh tím)
-              </span>
-              <span className="flex items-center gap-1.5">
-                👧 Lucy (Xanh ngọc)
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
-              </span>
-            </div>
+          <div className="bg-white/90 backdrop-blur rounded-2xl p-4 border border-violet-100 flex flex-col gap-3 max-h-[420px] overflow-y-auto shadow-inner">
 
             {data.dialogue.map((line, idx) => {
               const isTom = line.speaker.toLowerCase().includes('tom') || idx % 2 === 0;
@@ -221,7 +282,7 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
                         isSpeakingNow ? 'bg-amber-500 text-white scale-110 shadow-md' : 'bg-violet-600 text-white'
                       }`}
                     >
-                      👦
+                      <UserIcon className="w-5 h-5" />
                     </div>
                   )}
 
@@ -244,7 +305,12 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
                         </span>
                       )}
                     </div>
-                    <span className="leading-relaxed">{line.text}</span>
+                    <span className="leading-relaxed block">{line.text}</span>
+                    {showTranslation && line.vietnamese && (
+                      <span className="block text-xs opacity-70 italic mt-1 leading-snug">
+                        {line.vietnamese}
+                      </span>
+                    )}
                   </div>
 
                   {!isTom && (
@@ -253,7 +319,7 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
                         isSpeakingNow ? 'bg-amber-500 text-white scale-110 shadow-md' : 'bg-emerald-600 text-white'
                       }`}
                     >
-                      👧
+                      <UserIcon className="w-5 h-5" />
                     </div>
                   )}
                 </div>
@@ -360,10 +426,21 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
             </button>
           ) : (
             <div className="flex items-center justify-between w-full gap-4 flex-wrap">
-              <div className="flex items-center gap-2 text-sm font-extrabold">
-                <span className="px-3.5 py-1.5 rounded-xl bg-violet-100 text-violet-900 border border-violet-200">
+              <div className="flex items-center gap-2.5 flex-wrap text-sm font-extrabold">
+                <span
+                  className={`px-3.5 py-1.5 rounded-xl border ${
+                    isCorrectAll
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                  }`}
+                >
                   Điểm số: {scoreCount} / {data.questions.length} câu đúng
                 </span>
+                {!isCorrectAll && (
+                  <span className="text-xs font-bold text-rose-600">
+                    Bé cần làm đúng hết tất cả câu hỏi để tiếp tục nhé!
+                  </span>
+                )}
               </div>
 
               <div className="flex items-center gap-3">
@@ -374,13 +451,15 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
                   <ArrowPathIcon className="w-4 h-4 text-gray-500" />
                   Làm lại
                 </button>
-                <button
-                  onClick={onPageComplete}
-                  className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
-                >
-                  <span>{currentPage + 1 < totalPages ? 'Tiếp tục' : 'Hoàn thành bài luyện tập'}</span>
-                  <ArrowRightIcon className="w-4 h-4" />
-                </button>
+                {isCorrectAll && (
+                  <button
+                    onClick={onPageComplete}
+                    className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
+                  >
+                    <span>{currentPage + 1 < totalPages ? 'Tiếp tục' : 'Hoàn thành'}</span>
+                    <ArrowRightIcon className="w-4 h-4" />
+                  </button>
+                )}
               </div>
             </div>
           )}

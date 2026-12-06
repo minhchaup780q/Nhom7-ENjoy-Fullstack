@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { apiClient, BASE_URL } from '../../../services/apiClient';
 import { mistakeApi, type MistakeItem } from './mistakeApi';
+import { logAiTokenUsage } from '../../../utils/aiTokenLogger';
 
 export interface ChatbotResponse {
   reply: string;
@@ -18,8 +19,10 @@ const DIRECT_CHATBOT_URL = 'http://localhost:8085';
 
 export const chatbotApi = {
   // Gửi tin nhắn tự do cho AI
-  ask: async (message: string, context?: string): Promise<string> => {
-    console.log('[ChatbotAPI] 🚀 Đang gửi yêu cầu tới AI:', { message, context, gateway: `${BASE_URL}/api/v1/chatbot/ask` });
+  ask: async (message: string, context?: string, featureName = 'Chatbot Ask'): Promise<string> => {
+    const startedAt = performance.now();
+    const inputText = context ? `${context}\n${message}` : message;
+    console.log('[ChatbotAPI] 🚀 Đang gửi yêu cầu tới AI:', { featureName, message, context, gateway: `${BASE_URL}/api/v1/chatbot/ask` });
 
     // Bước 1: Thử gọi qua API Gateway (port 8888)
     try {
@@ -27,8 +30,14 @@ export const chatbotApi = {
         message,
         context,
       });
-      console.log('[ChatbotAPI] ✅ AI phản hồi thành công qua Gateway:', res);
-      return res.data?.reply || 'Không có nội dung phản hồi từ AI.';
+      const reply = res.data?.reply || 'Không có nội dung phản hồi từ AI.';
+      logAiTokenUsage({
+        feature: featureName,
+        inputText,
+        outputText: reply,
+        durationMs: performance.now() - startedAt,
+      });
+      return reply;
     } catch (gatewayErr: unknown) {
       console.warn('[ChatbotAPI] ⚠️ Gọi qua Gateway thất bại, đang thử gọi trực tiếp port 8085...', gatewayErr);
 
@@ -37,10 +46,16 @@ export const chatbotApi = {
         const directRes = await axios.post<ApiResponseWrapper<ChatbotResponse>>(
           `${DIRECT_CHATBOT_URL}/api/v1/chatbot/ask`,
           { message, context },
-          { headers: { 'Content-Type': 'application/json' }, timeout: 15000 }
+          { headers: { 'Content-Type': 'application/json' }, timeout: 30000 }
         );
-        console.log('[ChatbotAPI] ✅ AI phản hồi thành công qua direct port 8085:', directRes.data);
-        return directRes.data.data?.reply || directRes.data.message || 'Không có phản hồi từ AI.';
+        const reply = directRes.data.data?.reply || directRes.data.message || 'Không có phản hồi từ AI.';
+        logAiTokenUsage({
+          feature: `${featureName} (Direct 8085)`,
+          inputText,
+          outputText: reply,
+          durationMs: performance.now() - startedAt,
+        });
+        return reply;
       } catch (directErr: unknown) {
         console.error('[ChatbotAPI] ❌ Cả 2 cổng Gateway (8888) và Trực tiếp (8085) đều không kết nối được:', directErr);
         return 'Trợ lý AI đang khởi động hoặc tạm thời gián đoạn kết nối. Bé hãy xem lại từ vựng và đáp án đúng phía trên nhé!';
@@ -54,15 +69,23 @@ export const chatbotApi = {
    * Frontend CHỈ gửi {word, topic} — KHÔNG gửi grammar docs nữa.
    */
   grammarChallenge: async (word: string, topic: string, avoidGrammarName?: string): Promise<string> => {
+    const startedAt = performance.now();
     console.log('[ChatbotAPI] 🧠 Gọi RAG Grammar Challenge:', { word, topic, avoidGrammarName });
 
     const payload = { word, topic, avoidGrammarName: avoidGrammarName || null };
+    const inputText = JSON.stringify(payload);
 
     // Bước 1: Thử qua Gateway
     try {
       const res = await apiClient.post<ApiResponseWrapper<ChatbotResponse>>('/api/v1/chatbot/grammar-challenge', payload);
-      console.log('[ChatbotAPI] ✅ RAG Grammar Challenge thành công qua Gateway');
-      return res.data?.reply || '{}';
+      const reply = res.data?.reply || '{}';
+      logAiTokenUsage({
+        feature: `Grammar Challenge RAG (${word})`,
+        inputText,
+        outputText: reply,
+        durationMs: performance.now() - startedAt,
+      });
+      return reply;
     } catch (gatewayErr: unknown) {
       console.warn('[ChatbotAPI] ⚠️ Gateway thất bại, thử direct port 8085...');
 
@@ -73,11 +96,41 @@ export const chatbotApi = {
           payload,
           { headers: { 'Content-Type': 'application/json' }, timeout: 30000 }
         );
-        console.log('[ChatbotAPI] ✅ RAG Grammar Challenge thành công qua direct 8085');
-        return directRes.data.data?.reply || directRes.data.message || '{}';
+        const reply = directRes.data.data?.reply || directRes.data.message || '{}';
+        logAiTokenUsage({
+          feature: `Grammar Challenge RAG (${word} - Direct)`,
+          inputText,
+          outputText: reply,
+          durationMs: performance.now() - startedAt,
+        });
+        return reply;
       } catch (directErr: unknown) {
         console.error('[ChatbotAPI] ❌ RAG Grammar Challenge thất bại cả 2 cổng:', directErr);
         return '{}';
+      }
+    }
+  },
+
+  /**
+   * [RAG] Lấy ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text (Qdrant) cho Vòng Nghe.
+   */
+  getRandomGrammar: async (topic: string, words: string[], count = 4): Promise<string> => {
+    const params = { topic, words: words.join(','), count };
+    try {
+      const res = await apiClient.get<ApiResponseWrapper<ChatbotResponse>>('/api/v1/chatbot/grammar-random', {
+        params,
+      });
+      return res.data?.reply || '';
+    } catch {
+      try {
+        const directRes = await axios.get<ApiResponseWrapper<ChatbotResponse>>(
+          `${DIRECT_CHATBOT_URL}/api/v1/chatbot/grammar-random`,
+          { params, timeout: 10000 }
+        );
+        return directRes.data?.data?.reply || '';
+      } catch {
+        console.warn('[ChatbotAPI] ⚠️ Không lấy được grammar ngẫu nhiên từ Qdrant, tiếp tục với prompt mặc định.');
+        return '';
       }
     }
   },

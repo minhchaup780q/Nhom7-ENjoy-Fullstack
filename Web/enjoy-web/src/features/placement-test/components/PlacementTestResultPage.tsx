@@ -126,7 +126,7 @@ export const PlacementTestResultPage: React.FC<PlacementTestResultPageProps> = (
       )}
 
       {/* ---- VÒNG 2: NỐI TỪ VỚI NGHĨA ---- */}
-      {r2 && (
+      {r2 && r2.total > 0 && (
         <div className="pt-result-section">
           <h2 className="pt-result-section-title flex items-center gap-2">
             <BookOpenIcon className="w-5 h-5 text-indigo-600 shrink-0" />
@@ -165,7 +165,7 @@ export const PlacementTestResultPage: React.FC<PlacementTestResultPageProps> = (
         <div className="pt-result-section">
           <h2 className="pt-result-section-title flex items-center gap-2">
             <PencilSquareIcon className="w-5 h-5 text-amber-600 shrink-0" />
-            <span>Vòng 3 · Sắp xếp câu hoàn chỉnh</span>
+            <span>Vòng 2 · Ngữ pháp</span>
             <span className="pt-result-score">
               {r3.correct}/{r3.total} đúng
             </span>

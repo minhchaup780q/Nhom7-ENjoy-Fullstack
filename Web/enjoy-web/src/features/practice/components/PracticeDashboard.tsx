@@ -34,15 +34,35 @@ const getAssetUrl = (url?: string | null) => {
   return `${BASE_URL.replace(/\/$/, '')}/${trimmed.replace(/^\//, '')}`;
 };
 
-const ROUND_INFO: Record<number, { name: string }> = {
-  1: { name: 'Vòng 1: Học từ vựng' },
-  2: { name: 'Vòng 2: Nối từ vựng' },
-  3: { name: 'Vòng 3: Luyện nói' },
-  4: { name: 'Vòng 4: Sắp xếp chữ cái' },
-  5: { name: 'Vòng 5: Kéo thả toạ độ' },
-  6: { name: 'Vòng 6: Ngữ pháp trắc nghiệm' },
-  7: { name: 'Vòng 7: Điền từ vào chỗ trống' },
-};
+const RoadmapWordList: React.FC<{ items: MistakeItem[]; emptyMessage: string }> = ({
+  items,
+  emptyMessage,
+}) => (
+  <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
+    {items.length === 0 ? (
+      <p className="text-xs text-slate-400 text-center py-8">{emptyMessage}</p>
+    ) : (
+      items.map((item) => (
+        <div key={item.id} className="p-2 bg-slate-50 rounded-xl border border-slate-200">
+          <div className="flex items-center gap-3">
+            {item.imageUrl && (
+              <div className="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
+                <img
+                  src={getAssetUrl(item.imageUrl)}
+                  alt={item.contentText || item.keyword || 'Từ vựng'}
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            )}
+            <p className="text-xs font-bold text-slate-800 truncate">
+              {item.contentText || item.keyword}
+            </p>
+          </div>
+        </div>
+      ))
+    )}
+  </div>
+);
 
 const PAGE_SIZE = 6;
 
@@ -51,10 +71,11 @@ export const PracticeDashboard: React.FC = () => {
   const [stats, setStats] = useState<MistakeStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  // Main View Tab: 'list' (Danh sách câu hỏi) | 'roadmap' (Lộ trình nhắc nhở 1-2-3 ngày)
+  // Main View Tab: 'list' (Danh sách câu hỏi) | 'roadmap' (Lộ trình nhắc nhở 1-3-7 ngày)
   const [mainViewTab, setMainViewTab] = useState<'list' | 'roadmap'>('list');
   const [roadmapMistakes, setRoadmapMistakes] = useState<MistakeItem[]>([]);
   const [roadmapLoading, setRoadmapLoading] = useState(false);
+  const [roadmapFetchedAt, setRoadmapFetchedAt] = useState(0);
 
   // Pagination states (0-indexed)
   const [currentPage, setCurrentPage] = useState(0);
@@ -63,7 +84,7 @@ export const PracticeDashboard: React.FC = () => {
 
   // Filters - Mặc định tự sort theo 'NEEDS_REVIEW' (Cần ôn tập)
   const [statusFilter, setStatusFilter] = useState<MistakeStatus>('NEEDS_REVIEW');
-  const [roundFilter, setRoundFilter] = useState<number | 'ALL'>('ALL');
+  const [roundFilter, setRoundFilter] = useState<number | 'ALL'>(2);
 
   // Active Practice Session
   const [practiceQueue, setPracticeQueue] = useState<MistakeItem[] | null>(null);
@@ -79,6 +100,7 @@ export const PracticeDashboard: React.FC = () => {
       const res = await mistakeApi.getRoadmapMistakes();
       const data = (res as any)?.data !== undefined ? (res as any).data : res;
       setRoadmapMistakes(Array.isArray(data) ? data : []);
+      setRoadmapFetchedAt(Date.now());
     } catch (err) {
       console.error('Lỗi khi tải lộ trình ôn tập:', err);
     } finally {
@@ -194,17 +216,6 @@ export const PracticeDashboard: React.FC = () => {
     setPracticeQueue([item]);
   };
 
-  const playSpeech = (text?: string) => {
-    if (!text) return;
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'en-US';
-      u.rate = 0.9;
-      window.speechSynthesis.speak(u);
-    }
-  };
-
   const needsReviewTotal = stats?.needsReviewCount ?? totalElements;
   const masteredTotal = stats?.masteredCount ?? 0;
   const grandTotal = stats?.totalMistakes ?? (needsReviewTotal + masteredTotal);
@@ -254,17 +265,44 @@ export const PracticeDashboard: React.FC = () => {
         </div>
       </div>
 
+      {/* Overview Stat Cards */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Cần Ôn Hôm Nay</p>
+          <p className="text-2xl md:text-3xl font-display font-black text-slate-800 mt-1">
+            {needsReviewTotal}
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Đã Thành Thạo</p>
+          <p className="text-2xl md:text-3xl font-display font-black text-slate-800 mt-1">
+            {masteredTotal}
+          </p>
+        </div>
+
+        <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs col-span-2 md:col-span-1">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tỷ Lệ Khắc Phục</p>
+          <p className="text-2xl md:text-3xl font-display font-black text-sky-600 mt-1">
+            {grandTotal > 0 ? `${Math.round((masteredTotal / grandTotal) * 100)}%` : '100%'}
+          </p>
+        </div>
+      </div>
+
       {/* Top View Selector: Segmented Pill Controls */}
       <div className="bg-slate-100/80 p-1.5 rounded-2xl inline-flex self-start border border-slate-200 gap-1.5 flex-wrap">
         <button
-          onClick={() => setMainViewTab('list')}
+          onClick={() => {
+            handleStatusChange('NEEDS_REVIEW');
+            setMainViewTab('list');
+          }}
           className={`px-5 py-2.5 rounded-xl font-display text-xs font-black transition-all flex items-center gap-2 cursor-pointer border ${
             mainViewTab === 'list'
               ? 'bg-white text-slate-900 border-slate-300 shadow-xs'
               : 'bg-transparent text-slate-600 border-transparent hover:bg-white/60'
           }`}
         >
-          <span>DANH SÁCH BÀI TẬP</span>
+          <span>CẦN ÔN HÔM NAY</span>
           {needsReviewTotal > 0 && (
             <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">
               {needsReviewTotal}
@@ -280,7 +318,7 @@ export const PracticeDashboard: React.FC = () => {
               : 'bg-transparent text-slate-600 border-transparent hover:bg-white/60'
           }`}
         >
-          <span>LỘ TRÌNH ÔN TẬP (1 - 2 - 3 NGÀY)</span>
+          <span>LỘ TRÌNH ÔN TẬP (1 - 3 - 7 NGÀY)</span>
         </button>
       </div>
 
@@ -289,74 +327,9 @@ export const PracticeDashboard: React.FC = () => {
       {/* ========================================================================= */}
       {mainViewTab === 'list' && (
         <div className="space-y-5">
-          {/* Overview Stat Cards */}
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Cần Ôn Hôm Nay</p>
-              <p className="text-2xl md:text-3xl font-display font-black text-slate-800 mt-1">
-                {needsReviewTotal}
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Đã Thành Thạo</p>
-              <p className="text-2xl md:text-3xl font-display font-black text-slate-800 mt-1">
-                {masteredTotal}
-              </p>
-            </div>
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs col-span-2 md:col-span-1">
-              <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tỷ Lệ Khắc Phục</p>
-              <p className="text-2xl md:text-3xl font-display font-black text-sky-600 mt-1">
-                {grandTotal > 0 ? `${Math.round((masteredTotal / grandTotal) * 100)}%` : '100%'}
-              </p>
-            </div>
-          </div>
-
           {/* Action & Filter Bar */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-2xs">
-            {/* Filter Buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handleStatusChange('NEEDS_REVIEW')}
-                className={`px-4 py-2 rounded-xl text-xs font-display font-black transition-all flex items-center gap-2 cursor-pointer border ${
-                  statusFilter === 'NEEDS_REVIEW'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <span>CẦN ÔN HÔM NAY</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold ${
-                    statusFilter === 'NEEDS_REVIEW'
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-200 text-slate-700'
-                  }`}
-                >
-                  {needsReviewTotal}
-                </span>
-              </button>
-
-              <button
-                onClick={() => handleStatusChange('MASTERED')}
-                className={`px-4 py-2 rounded-xl text-xs font-display font-black transition-all flex items-center gap-2 cursor-pointer border ${
-                  statusFilter === 'MASTERED'
-                    ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
-                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                }`}
-              >
-                <span>ĐÃ THÀNH THẠO</span>
-                <span
-                  className={`px-1.5 py-0.2 rounded-md text-[10px] font-mono font-bold ${
-                    statusFilter === 'MASTERED' ? 'bg-white/20 text-white' : 'bg-slate-200 text-slate-700'
-                  }`}
-                >
-                  {masteredTotal}
-                </span>
-              </button>
-            </div>
-
-            {/* Right side: Round Filter & Practice All Button */}
+            {/* Skill Filter & Practice All Button */}
             <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
               <div className="flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
                 <span className="text-[11px] font-bold text-slate-400 uppercase">Kỹ năng:</span>
@@ -367,28 +340,27 @@ export const PracticeDashboard: React.FC = () => {
                   }
                   className="bg-transparent text-xs font-bold text-slate-700 outline-none cursor-pointer"
                 >
-                  <option value="ALL">Tất cả kỹ năng</option>
-                  <option value="1">Vòng 1: Học từ vựng</option>
                   <option value="2">Vòng 2: Nối từ vựng</option>
                   <option value="3">Vòng 3: Luyện nói</option>
                   <option value="4">Vòng 4: Sắp xếp chữ cái</option>
                   <option value="5">Vòng 5: Kéo thả toạ độ</option>
                   <option value="6">Vòng 6: Ngữ pháp trắc nghiệm</option>
                   <option value="7">Vòng 7: Điền từ vào chỗ trống</option>
+                  <option value="8">Vòng 8: Sắp xếp câu</option>
+                  <option value="9">Vòng 9: Luyện nói câu</option>
+                  <option value="10">Vòng 10: Hội thoại</option>
                 </select>
               </div>
 
-              {statusFilter === 'NEEDS_REVIEW' && (
-                <Button3D
-                  variant="blue"
-                  size="sm"
-                  disabled={needsReviewTotal === 0}
-                  onClick={startPracticeAllNeedsReview}
-                  className="text-[11px]"
-                >
-                  ÔN TẬP TẤT CẢ ({needsReviewTotal})
-                </Button3D>
-              )}
+              <Button3D
+                variant="blue"
+                size="sm"
+                disabled={totalElements === 0}
+                onClick={startPracticeAllNeedsReview}
+                className="text-[11px]"
+              >
+                ÔN TẬP TẤT CẢ ({totalElements})
+              </Button3D>
             </div>
           </div>
 
@@ -404,51 +376,22 @@ export const PracticeDashboard: React.FC = () => {
               </h3>
               <p className="text-xs font-medium text-slate-500 max-w-md mx-auto">
                 {statusFilter === 'NEEDS_REVIEW'
-                  ? 'Bé đã hoàn thành xuất sắc các câu cần ôn hôm nay! Các bài tập đang theo dõi sẽ được nhắc lại vào ngày mai (bé có thể xem ở tab Lộ trình ôn tập).'
+                  ? 'Bé đã hoàn thành các câu đến hạn hôm nay! Các câu đang chờ sẽ được nhắc theo lịch ở tab Lộ trình ôn tập.'
                   : 'Bé chưa có câu hỏi nào đạt trạng thái Đã thành thạo trong danh mục này.'}
               </p>
             </div>
           ) : (
             <div className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {mistakes.map((item) => {
-                  const roundInfo = ROUND_INFO[item.roundType] || {
-                    name: `Vòng ${item.roundType}`,
-                  };
-
-                  const isMastered = item.status === 'MASTERED' || (item.correctStreakDays ?? 0) >= 3;
-
                   return (
                     <div
                       key={item.id}
                       className="bg-white border border-slate-200 rounded-2xl p-4.5 shadow-2xs flex flex-col justify-between gap-3.5 hover:border-slate-400 transition-all"
                     >
                       <div className="space-y-3">
-                        {/* Top: Skill & Status */}
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-display font-black bg-slate-100 text-slate-700 border border-slate-200">
-                            {roundInfo.name}
-                          </span>
-
-                          <span
-                            className={`px-2.5 py-0.5 rounded-full text-[10px] font-display font-black border ${
-                              isMastered
-                                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                : (item.correctStreakDays ?? 0) > 0
-                                  ? 'bg-blue-50 text-blue-700 border-blue-200'
-                                  : 'bg-rose-50 text-rose-700 border-rose-200'
-                            }`}
-                          >
-                            {isMastered
-                              ? 'ĐÃ THÀNH THẠO'
-                              : (item.correctStreakDays ?? 0) > 0
-                                ? `ĐANG ÔN (${item.correctStreakDays}/3 LẦN)`
-                                : 'CẦN ÔN TẬP'}
-                          </span>
-                        </div>
-
                         {/* Middle: Image & Details */}
-                        <div className="flex items-center justify-between gap-3 pt-0.5">
+                        <div className="flex items-center gap-3 pt-0.5">
                           <div className="flex items-center gap-3 min-w-0">
                             {item.imageUrl && (
                               <div className="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 shrink-0 p-0.5 flex items-center justify-center">
@@ -475,37 +418,8 @@ export const PracticeDashboard: React.FC = () => {
                             </div>
                           </div>
 
-                          <button
-                            onClick={() => playSpeech(item.contentText || item.keyword)}
-                            className="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-bold border border-slate-200 transition-colors shrink-0 cursor-pointer"
-                          >
-                            Nghe
-                          </button>
                         </div>
 
-                        {/* Error info box */}
-                        <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-1.5 text-xs">
-                          <div className="flex items-center justify-between font-semibold text-[11px]">
-                            <span className="text-slate-500 font-medium">Lần trước sai:</span>
-                            {item.wrongAnswerSubmitted && isImageUrl(item.wrongAnswerSubmitted) ? (
-                              <div className="w-7 h-7 rounded-lg border border-rose-200 overflow-hidden shrink-0 bg-white p-0.5 inline-flex items-center justify-center">
-                                <img
-                                  src={getAssetUrl(item.wrongAnswerSubmitted)}
-                                  alt="Wrong"
-                                  className="w-full h-full object-cover rounded-md"
-                                  onError={(e) => {
-                                    (e.target as HTMLImageElement).src =
-                                      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=400';
-                                  }}
-                                />
-                              </div>
-                            ) : (
-                              <strong className="line-through text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200">
-                                {item.wrongAnswerSubmitted || 'chưa đúng'}
-                              </strong>
-                            )}
-                          </div>
-                        </div>
                       </div>
 
                       {/* Card Action Buttons */}
@@ -602,56 +516,42 @@ export const PracticeDashboard: React.FC = () => {
       )}
 
       {/* ========================================================================= */}
-      {/* VIEW 2: LỘ TRÌNH ÔN TẬP (1 - 2 - 3 NGÀY) SPACED REPETITION (CHỈ ĐỂ XEM)    */}
+      {/* VIEW 2: LỘ TRÌNH ÔN TẬP (1 - 3 - 7 NGÀY) SPACED REPETITION (CHỈ ĐỂ XEM)    */}
       {/* ========================================================================= */}
       {mainViewTab === 'roadmap' &&
         (() => {
+          const now = roadmapFetchedAt;
+          const isMastered = (item: MistakeItem) => item.status === 'MASTERED';
+          const isDue = (item: MistakeItem) =>
+            !item.nextReviewAt || Date.parse(item.nextReviewAt) <= now;
           const dueTodayItems = roadmapMistakes.filter((m) => {
-            const isMastered = m.status === 'MASTERED' || (m.correctStreakDays ?? 0) >= 3;
-            return !isMastered && (!m.correctStreakDays || m.correctStreakDays === 0);
+            return !isMastered(m) && isDue(m);
           });
 
           const waiting1DayItems = roadmapMistakes.filter((m) => {
-            const isMastered = m.status === 'MASTERED' || (m.correctStreakDays ?? 0) >= 3;
-            return !isMastered && m.correctStreakDays === 1;
+            return !isMastered(m) && !isDue(m) && m.correctStreakDays === 1;
           });
 
-          const waiting2DaysItems = roadmapMistakes.filter((m) => {
-            const isMastered = m.status === 'MASTERED' || (m.correctStreakDays ?? 0) >= 3;
-            return !isMastered && m.correctStreakDays === 2;
+          const waiting3DaysItems = roadmapMistakes.filter((m) => {
+            return !isMastered(m) && !isDue(m) && m.correctStreakDays === 2;
+          });
+
+          const waiting7DaysItems = roadmapMistakes.filter((m) => {
+            return !isMastered(m) && !isDue(m) && m.correctStreakDays === 3;
           });
 
           const masteredItems = roadmapMistakes.filter((m) => {
-            return m.status === 'MASTERED' || (m.correctStreakDays ?? 0) >= 3;
+            return isMastered(m);
           });
 
           return (
             <div className="space-y-6 animate-fadeIn">
-              {/* Roadmap Explanation Guide Card - Ngắn gọn, súc tích */}
-              <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-2xs">
-                <div className="space-y-0.5">
-                  <div className="text-slate-800 font-bold text-xs uppercase tracking-wide">
-                    Lộ trình ôn tập lặp lại
-                  </div>
-                  <p className="text-xs text-slate-500 font-medium leading-relaxed">
-                    Hoàn thành <strong>3 lần luyện tập đúng ở 3 ngày khác nhau</strong> để khắc phục hoàn toàn
-                    lỗi sai.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-3 py-1 bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold font-mono">
-                    {roadmapMistakes.length} câu theo dõi
-                  </span>
-                </div>
-              </div>
-
               {roadmapLoading ? (
                 <div className="p-16 text-center text-sm font-bold text-slate-400 flex items-center justify-center gap-2">
                   Đang tải lộ trình ôn tập...
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-start">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-start">
                   {/* 1. HÔM NAY CẦN ÔN */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2">
@@ -659,56 +559,16 @@ export const PracticeDashboard: React.FC = () => {
                         <h4 className="text-xs font-display font-black text-slate-800 uppercase">
                           1. Cần ôn hôm nay
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-semibold">Chưa ôn lần nào (0% đ)</p>
                       </div>
                       <span className="px-2 py-0.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-xs font-bold font-mono">
                         {dueTodayItems.length}
                       </span>
                     </div>
 
-                    <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                      {dueTodayItems.length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-8">Không có câu nào ở mốc này</p>
-                      ) : (
-                        dueTodayItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-slate-600">
-                                {ROUND_INFO[item.roundType]?.name || `Vòng ${item.roundType}`}
-                              </span>
-                              <span className="text-[10px] font-mono font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">
-                                0/3 lần
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {item.imageUrl && (
-                                <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                                  <img
-                                    src={getAssetUrl(item.imageUrl)}
-                                    alt="thumb"
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate">
-                                  {item.contentText || item.keyword}
-                                </p>
-                                {item.translation && (
-                                  <p className="text-[10px] text-slate-500 truncate">
-                                    {item.translation}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                    <RoadmapWordList
+                      items={dueTodayItems}
+                      emptyMessage="Không có câu nào ở mốc này"
+                    />
                   </div>
 
                   {/* 2. NHẮC SAU 1 NGÀY */}
@@ -718,174 +578,73 @@ export const PracticeDashboard: React.FC = () => {
                         <h4 className="text-xs font-display font-black text-slate-800 uppercase">
                           2. Nhắc sau 1 ngày
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-semibold">Đã xong lần 1 (+33% đ)</p>
                       </div>
                       <span className="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-xs font-bold font-mono">
                         {waiting1DayItems.length}
                       </span>
                     </div>
 
-                    <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                      {waiting1DayItems.length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-8">Chưa có câu nào ở mốc này</p>
-                      ) : (
-                        waiting1DayItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-slate-600">
-                                {ROUND_INFO[item.roundType]?.name || `Vòng ${item.roundType}`}
-                              </span>
-                              <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-50 px-1.5 py-0.5 rounded border border-blue-200">
-                                1/3 lần
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {item.imageUrl && (
-                                <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                                  <img
-                                    src={getAssetUrl(item.imageUrl)}
-                                    alt="thumb"
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate">
-                                  {item.contentText || item.keyword}
-                                </p>
-                                {item.translation && (
-                                  <p className="text-[10px] text-slate-500 truncate">
-                                    {item.translation}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                    <RoadmapWordList
+                      items={waiting1DayItems}
+                      emptyMessage="Chưa có câu nào ở mốc này"
+                    />
                   </div>
 
-                  {/* 3. NHẮC SAU 2 NGÀY */}
+                  {/* 3. NHẮC SAU 3 NGÀY */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                       <div>
                         <h4 className="text-xs font-display font-black text-slate-800 uppercase">
-                          3. Nhắc sau 2 ngày
+                          3. Nhắc sau 3 ngày
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-semibold">Đã xong lần 2 (+67% đ)</p>
                       </div>
                       <span className="px-2 py-0.5 bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-full text-xs font-bold font-mono">
-                        {waiting2DaysItems.length}
+                        {waiting3DaysItems.length}
                       </span>
                     </div>
 
-                    <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                      {waiting2DaysItems.length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-8">Chưa có câu nào ở mốc này</p>
-                      ) : (
-                        waiting2DaysItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-slate-600">
-                                {ROUND_INFO[item.roundType]?.name || `Vòng ${item.roundType}`}
-                              </span>
-                              <span className="text-[10px] font-mono font-bold text-indigo-700 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-200">
-                                2/3 lần
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {item.imageUrl && (
-                                <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                                  <img
-                                    src={getAssetUrl(item.imageUrl)}
-                                    alt="thumb"
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate">
-                                  {item.contentText || item.keyword}
-                                </p>
-                                {item.translation && (
-                                  <p className="text-[10px] text-slate-500 truncate">
-                                    {item.translation}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                    <RoadmapWordList
+                      items={waiting3DaysItems}
+                      emptyMessage="Chưa có câu nào ở mốc này"
+                    />
                   </div>
 
-                  {/* 4. ĐÃ THÀNH THẠO (100%) */}
+                  {/* 4. NHẮC SAU 7 NGÀY */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3">
                     <div className="flex items-center justify-between border-b border-slate-100 pb-2">
                       <div>
                         <h4 className="text-xs font-display font-black text-slate-800 uppercase">
-                          4. Đã thành thạo
+                          4. Nhắc sau 7 ngày
                         </h4>
-                        <p className="text-[10px] text-slate-400 font-semibold">Phục hồi 100% điểm</p>
+                      </div>
+                      <span className="px-2 py-0.5 bg-violet-50 text-violet-700 border border-violet-200 rounded-full text-xs font-bold font-mono">
+                        {waiting7DaysItems.length}
+                      </span>
+                    </div>
+
+                    <RoadmapWordList
+                      items={waiting7DaysItems}
+                      emptyMessage="Chưa có câu nào ở mốc này"
+                    />
+                  </div>
+
+                  {/* 5. ĐÃ THÀNH THẠO */}
+                  <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-2xs flex flex-col space-y-3">
+                    <div className="flex items-center justify-between border-b border-slate-100 pb-2">
+                      <div>
+                        <h4 className="text-xs font-display font-black text-slate-800 uppercase">
+                          5. Đã thành thạo
+                        </h4>
                       </div>
                       <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-xs font-bold font-mono">
                         {masteredItems.length}
                       </span>
                     </div>
 
-                    <div className="space-y-2 max-h-[500px] overflow-y-auto pr-1">
-                      {masteredItems.length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-8">Chưa có câu nào đạt thành thạo</p>
-                      ) : (
-                        masteredItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-slate-600">
-                                {ROUND_INFO[item.roundType]?.name || `Vòng ${item.roundType}`}
-                              </span>
-                              <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                                3/3 Đúng
-                              </span>
-                            </div>
-
-                            <div className="flex items-center gap-2">
-                              {item.imageUrl && (
-                                <div className="w-8 h-8 rounded-lg overflow-hidden border border-slate-200 bg-white shrink-0">
-                                  <img
-                                    src={getAssetUrl(item.imageUrl)}
-                                    alt="thumb"
-                                    className="w-full h-full object-cover"
-                                  />
-                                </div>
-                              )}
-                              <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold text-slate-800 truncate">
-                                  {item.contentText || item.keyword}
-                                </p>
-                                {item.translation && (
-                                  <p className="text-[10px] text-slate-500 truncate">
-                                    {item.translation}
-                                  </p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
+                    <RoadmapWordList
+                      items={masteredItems}
+                      emptyMessage="Chưa có câu nào đạt thành thạo"
+                    />
                   </div>
                 </div>
               )}

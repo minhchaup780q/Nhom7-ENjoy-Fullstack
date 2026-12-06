@@ -16,9 +16,6 @@ import type {
   Round1Answer,
   Round2Answer,
   Round3Answer,
-  Round1Question,
-  Round2Question,
-  Round3Question,
 } from '../../learning/types/placementTest';
 
 type Step =
@@ -44,9 +41,8 @@ export const PlacementTestPage: React.FC = () => {
   // Tự động chuyển hướng vào lộ trình nếu user đã hoàn thành bài test trước đó
   useEffect(() => {
     if (userId) {
-      learningApi.getPlacementTestStatus(userId).then((res: any) => {
-        const hasCompleted = Boolean(res?.hasCompleted ?? res?.data?.hasCompleted);
-        if (hasCompleted) {
+      learningApi.hasInitializedLearningPath(userId).then((hasInitializedPath) => {
+        if (hasInitializedPath) {
           navigate('/learn', { replace: true });
         }
       }).catch(() => {});
@@ -57,44 +53,35 @@ export const PlacementTestPage: React.FC = () => {
   const [round1Answers, setRound1Answers] = useState<Round1Answer[]>([]);
   const [round2Answers, setRound2Answers] = useState<Round2Answer[]>([]);
 
-  // Trích xuất danh sách câu hỏi từng vòng từ S3 JSON
-  const round1Data = testData?.rounds?.find(
-    r => r.round_number === 1 || r.type === 'LISTEN_AND_CHOOSE_IMAGE'
-  );
-  const round1Questions = (round1Data?.questions || []) as Round1Question[];
-
-  const round2Data = testData?.rounds?.find(
-    r => r.round_number === 2 || r.type === 'MATCH_PAIR'
-  );
-  const round2Questions = (round2Data?.questions || []) as Round2Question[];
-
-  const round3Data = testData?.rounds?.find(
-    r => r.round_number === 3 || r.type === 'SENTENCE_BUILDER'
-  );
-  const round3Questions = (round3Data?.questions || []) as Round3Question[];
+  const round1Questions = testData?.listeningQuestions || [];
+  const round2Questions = testData?.matchingQuestions || [];
+  const round2Meanings = testData?.matchingMeanings || [];
+  const round3Questions = testData?.grammarQuestions || [];
 
   // ---- Bắt đầu từ cơ bản (bỏ qua bài test) ----
   const handleStartBasic = async () => {
     try {
       await learningApi.submitPlacementTest(userId, {
-        testId: testData?.test_id,
+        testId: testData?.testId,
         round1Answers: [],
         round2Answers: [],
         round3Answers: [],
       });
-    } catch {
-      // Ignore: vẫn tiếp tục sang chọn target
+    } catch (err) {
+      console.error('Error saving basic learning path choice:', err);
+      setError('Không thể lưu lựa chọn học từ cơ bản. Bé vui lòng thử lại nhé!');
+      return;
     }
     setStep('target-selection');
   };
 
-  // ---- Bắt đầu kiểm tra: tải trực tiếp từ S3 ----
+  // ---- Bắt đầu kiểm tra: tải đề đã loại answer key từ backend ----
   const handleStartTest = async () => {
     setStep('loading-test');
     setError(null);
     try {
-      const res = await learningApi.fetchPlacementTestFromS3();
-      if (!res || !res.rounds || res.rounds.length === 0) {
+      const res = await learningApi.fetchPlacementTestFromClasspath();
+      if (!res || (!res.listeningQuestions?.length && !res.matchingQuestions?.length && !res.grammarQuestions?.length)) {
         setError('Hệ thống bài kiểm tra hiện chưa có câu hỏi. Bé vui lòng thử lại sau nhé!');
         setStep('welcome');
         return;
@@ -102,28 +89,18 @@ export const PlacementTestPage: React.FC = () => {
 
       setTestData(res);
 
-      const r1 = res.rounds.find(
-        r => r.round_number === 1 || r.type === 'LISTEN_AND_CHOOSE_IMAGE'
-      );
-      const r2 = res.rounds.find(
-        r => r.round_number === 2 || r.type === 'MATCH_PAIR'
-      );
-      const r3 = res.rounds.find(
-        r => r.round_number === 3 || r.type === 'SENTENCE_BUILDER'
-      );
-
-      if (r1 && r1.questions && r1.questions.length > 0) {
+      if (res.listeningQuestions?.length) {
         setStep('round-1');
-      } else if (r2 && r2.questions && r2.questions.length > 0) {
+      } else if (res.matchingQuestions?.length) {
         setStep('round-2');
-      } else if (r3 && r3.questions && r3.questions.length > 0) {
+      } else if (res.grammarQuestions?.length) {
         setStep('round-3');
       } else {
         setError('Các vòng thi trong đề thi hiện chưa có câu hỏi. Bé vui lòng thử lại sau!');
         setStep('welcome');
       }
     } catch (err) {
-      console.error('Error fetching placement test from S3:', err);
+      console.error('Error fetching placement test content:', err);
       setError('Không thể tải bài kiểm tra từ máy chủ. Bé vui lòng thử lại nhé!');
       setStep('welcome');
     }
@@ -165,7 +142,7 @@ export const PlacementTestPage: React.FC = () => {
     setStep('submitting');
     try {
       const res = await learningApi.submitPlacementTest(userId, {
-        testId: testData?.test_id,
+        testId: testData?.testId,
         round1Answers: r1,
         round2Answers: r2,
         round3Answers: r3,
@@ -205,7 +182,10 @@ export const PlacementTestPage: React.FC = () => {
     return (
       <div className="pt-error">
         <p>{error}</p>
-        <button onClick={() => setStep('welcome')}>Quay lại</button>
+        <button onClick={() => {
+          setError(null);
+          setStep('welcome');
+        }}>Quay lại</button>
       </div>
     );
   }
@@ -229,6 +209,7 @@ export const PlacementTestPage: React.FC = () => {
       {step === 'round-2' && (
         <MatchPairRound
           questions={round2Questions}
+          meanings={round2Meanings}
           onComplete={handleRound2Complete}
         />
       )}

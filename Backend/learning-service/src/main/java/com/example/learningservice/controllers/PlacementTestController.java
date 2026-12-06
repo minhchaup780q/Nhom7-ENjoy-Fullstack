@@ -3,7 +3,7 @@ package com.example.learningservice.controllers;
 import com.example.learningservice.dto.PlacementTestDto;
 import com.example.learningservice.dto.PlacementTestResultResponse;
 import com.example.learningservice.dto.PlacementTestSubmitRequest;
-import com.example.learningservice.dto.S3PlacementTestDto;
+import com.example.learningservice.dto.PlacementTestContentDto;
 import com.example.learningservice.services.PlacementTestService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,12 +19,12 @@ public class PlacementTestController {
     private final PlacementTestService placementTestService;
 
     /**
-     * Lấy trực tiếp nội dung đề thi từ S3 (đã cache trong RAM).
+     * Lấy đề thi đã loại bỏ answer key từ classpath.
      * GET /api/placement-test/content
      */
     @GetMapping("/content")
-    public ResponseEntity<S3PlacementTestDto> getTestContent() {
-        return ResponseEntity.ok(placementTestService.getS3PlacementTest());
+    public ResponseEntity<PlacementTestContentDto> getTestContent() {
+        return ResponseEntity.ok(placementTestService.getPlacementTestContent());
     }
 
     /**

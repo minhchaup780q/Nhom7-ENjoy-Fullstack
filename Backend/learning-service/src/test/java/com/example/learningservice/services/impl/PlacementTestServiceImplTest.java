@@ -1,6 +1,7 @@
 package com.example.learningservice.services.impl;
 
 import com.example.learningservice.dto.PlacementTestDto;
+import com.example.learningservice.dto.PlacementTestContentDto;
 import com.example.learningservice.dto.PlacementTestResultResponse;
 import com.example.learningservice.dto.PlacementTestSubmitRequest;
 import com.example.learningservice.dto.S3PlacementTestDto;
@@ -88,6 +89,27 @@ class PlacementTestServiceImplTest {
         assertThat(result.getVocabRound()).isEmpty();
         assertThat(result.getGrammarRound()).isEmpty();
         assertThat(result.getSpeakingRound()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("getPlacementTestContent: Trả đúng số câu, ảnh fill-in và không lộ đáp án")
+    void getPlacementTestContent_returnsSanitizedExamWithUpdatedCounts() {
+        ReflectionTestUtils.setField(placementTestService, "objectMapper", new ObjectMapper());
+
+        PlacementTestContentDto content = placementTestService.getPlacementTestContent();
+
+        assertThat(content.getListeningQuestions()).hasSize(20)
+                .allSatisfy(question -> assertThat(question.getOptions()).hasSize(3));
+        assertThat(content.getMatchingQuestions()).hasSize(24);
+        assertThat(content.getMatchingMeanings()).hasSize(24);
+        assertThat(content.getGrammarQuestions()).hasSize(20);
+        assertThat(content.getGrammarQuestions())
+                .filteredOn(question -> "FILL_IN_BLANK".equals(question.getType()))
+                .hasSize(8)
+                .allSatisfy(question -> {
+                    assertThat(question.getImageUrl()).isNotBlank();
+                    assertThat(question.getOptions()).hasSize(3);
+                });
     }
 
     /**

@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import {
   AcademicCapIcon as AcademicCapOutline,
@@ -40,6 +40,7 @@ interface SidebarLeftProps {
 
 export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClose }) => {
   const user = useAuthStore((state) => state.user);
+  const location = useLocation();
   const isParent = user?.role === 'ROLE_PARENT';
 
   const studentMenuItems: MenuItem[] = [
@@ -47,7 +48,8 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
     { id: 'explore', label: 'Khám phá', path: '/explore', OutlineIcon: GlobeAltOutline, SolidIcon: GlobeAltSolid },
     { id: 'pronunciation', label: 'Phát âm', path: '/pronunciation', OutlineIcon: MicrophoneOutline, SolidIcon: MicrophoneSolid },
     { id: 'leaderboard', label: 'Bảng xếp hạng', path: '/leaderboard', OutlineIcon: TrophyOutline, SolidIcon: TrophySolid },
-    { id: 'practice', label: 'Luyện tập', path: '/practice', OutlineIcon: BoltOutline, SolidIcon: BoltSolid },
+    { id: 'practice-exam', label: 'Luyện tập thi', path: '/practice', OutlineIcon: BoltOutline, SolidIcon: BoltSolid },
+    { id: 'practice-study', label: 'Luyện tập học', path: '/practice/study', OutlineIcon: BoltOutline, SolidIcon: BoltSolid },
     { id: 'exam', label: 'Đề thi', path: '/exams', OutlineIcon: ClipboardOutline, SolidIcon: ClipboardSolid },
     { id: 'stats', label: 'Thống kê', path: '/stats', OutlineIcon: ChartBarOutline, SolidIcon: ChartBarSolid },
     { id: 'profile', label: 'Hồ sơ', path: '/profile', OutlineIcon: UserOutline, SolidIcon: UserSolid },
@@ -60,15 +62,20 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
 
   const bottomNavItems = isParent
     ? [
-        studentMenuItems[0], // Học
-        studentMenuItems[4], // Luyện tập
-        studentMenuItems[5], // Đề thi
-        parentMenuItems[0],  // Góc Phụ Huynh
-        studentMenuItems[7], // Hồ sơ
+        ...studentMenuItems.filter((item) =>
+          ['learn', 'practice-exam', 'practice-study', 'exam'].includes(item.id)
+        ),
+        parentMenuItems[0],
+        ...studentMenuItems.filter((item) => item.id === 'profile'),
       ]
     : studentMenuItems.filter((item) =>
-        ['learn', 'explore', 'practice', 'exam', 'profile'].includes(item.id)
+        ['learn', 'explore', 'practice-exam', 'practice-study', 'exam', 'profile'].includes(item.id)
       );
+
+  const isMenuItemActive = (item: MenuItem, routeIsActive: boolean) =>
+    item.id === 'practice-exam' && location.pathname.startsWith('/practice/study')
+      ? false
+      : routeIsActive;
 
   return (
     <>
@@ -112,17 +119,18 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
               onClick={onClose}
               className={({ isActive }) =>
                 `nav-menu-item w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl font-display font-bold text-sm tracking-tight ${
-                  isActive ? 'is-active' : 'text-slate-600'
+                  isMenuItemActive(item, isActive) ? 'is-active' : 'text-slate-600'
                 }`
               }
             >
               {({ isActive }) => {
-                const Icon = isActive ? item.SolidIcon : item.OutlineIcon;
+                const active = isMenuItemActive(item, isActive);
+                const Icon = active ? item.SolidIcon : item.OutlineIcon;
                 return (
                   <>
                     <Icon
                       className={`nav-menu-icon w-[22px] h-[22px] shrink-0 ${
-                        isActive ? 'text-sky-600' : 'text-slate-400'
+                        active ? 'text-sky-600' : 'text-slate-400'
                       }`}
                     />
                     <span>{item.label}</span>
@@ -185,11 +193,12 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
             key={item.id}
             to={item.path}
             className={({ isActive }) =>
-              `app-bottom-nav-item ${isActive ? 'is-active' : ''}`
+              `app-bottom-nav-item ${isMenuItemActive(item, isActive) ? 'is-active' : ''}`
             }
           >
             {({ isActive }) => {
-              const Icon = isActive ? item.SolidIcon : item.OutlineIcon;
+              const active = isMenuItemActive(item, isActive);
+              const Icon = active ? item.SolidIcon : item.OutlineIcon;
               return (
                 <>
                   <span className="nav-icon-pill">

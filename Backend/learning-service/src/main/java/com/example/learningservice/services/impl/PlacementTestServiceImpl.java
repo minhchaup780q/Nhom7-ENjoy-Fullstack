@@ -10,12 +10,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.core.io.ClassPathResource;
 
 import java.time.LocalDateTime;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -33,37 +33,116 @@ public class PlacementTestServiceImpl implements PlacementTestService {
     private final PlacementTestDetailRepository placementTestDetailRepository;
     private final ObjectMapper objectMapper;
 
-    private static final String DEFAULT_S3_TEST_URL =
-            "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/placement_test.json";
-
-    private final RestTemplate restTemplate = new RestTemplate();
+    private static final String EXAM_RESOURCE = "placement-test/placement-test.json";
+    private volatile PlacementExamResourceDto cachedExam = null;
+    private volatile PlacementTestContentDto cachedContent = null;
+    // Kept for backwards-compatible unit tests and legacy in-process callers.
     private volatile S3PlacementTestDto cachedS3Test = null;
 
     /**
-     * Đọc file JSON đề thi từ S3 và cache vào RAM.
+     * Đọc đề thi từ classpath và trả cho FE nội dung đã loại bỏ answer key.
      */
-    public S3PlacementTestDto getS3PlacementTest() {
-        if (cachedS3Test != null) {
-            return cachedS3Test;
+    @Override
+    public PlacementTestContentDto getPlacementTestContent() {
+        PlacementExamResourceDto exam = loadExamResource();
+        if (cachedContent != null) {
+            return cachedContent;
         }
         synchronized (this) {
-            if (cachedS3Test != null) {
-                return cachedS3Test;
+            if (cachedContent != null) {
+                return cachedContent;
             }
-            try {
-                log.info("Fetching placement test JSON from S3: {}", DEFAULT_S3_TEST_URL);
-                ResponseEntity<String> response = restTemplate.getForEntity(DEFAULT_S3_TEST_URL, String.class);
-                if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                    cachedS3Test = objectMapper.readValue(response.getBody(), S3PlacementTestDto.class);
-                    log.info("Loaded and cached S3 placement test: testId={}, rounds={}",
-                            cachedS3Test.getTestId(),
-                            cachedS3Test.getRounds() != null ? cachedS3Test.getRounds().size() : 0);
+            List<PlacementTestContentDto.ListeningQuestion> listening = new ArrayList<>();
+            List<PlacementTestContentDto.MatchingQuestion> matching = new ArrayList<>();
+            List<PlacementTestContentDto.MatchingMeaning> matchingMeanings = new ArrayList<>();
+            for (PlacementExamResourceDto.VocabularyEntry entry : exam.getVocabulary()) {
+                if ("LISTEN".equals(entry.getQuestionType())) {
+                    List<PlacementTestContentDto.ListeningOption> options = new ArrayList<>();
+                    options.add(PlacementTestContentDto.ListeningOption.builder()
+                            .id("option-" + entry.getQuestionId())
+                            .imageUrl(entry.getImageUrl())
+                            .build());
+                    if (entry.getDistractorImageUrls() != null) {
+                        for (String distractor : entry.getDistractorImageUrls()) {
+                            options.add(PlacementTestContentDto.ListeningOption.builder()
+                                    .id("distractor-" + UUID.nameUUIDFromBytes(distractor.getBytes(StandardCharsets.UTF_8)))
+                                    .imageUrl(distractor)
+                                    .build());
+                        }
+                    }
+                    Collections.shuffle(options);
+                    listening.add(PlacementTestContentDto.ListeningQuestion.builder()
+                            .questionId(entry.getQuestionId())
+                            .topic(entry.getTopic())
+                            .audioUrl(entry.getAudioUrl())
+                            .options(options)
+                            .build());
+                } else {
+                    matching.add(PlacementTestContentDto.MatchingQuestion.builder()
+                            .questionId(entry.getQuestionId())
+                            .topic(entry.getTopic())
+                            .word(entry.getWord())
+                            .build());
+                    matchingMeanings.add(PlacementTestContentDto.MatchingMeaning.builder()
+                            .id("meaning-" + entry.getQuestionId())
+                            .meaning(entry.getTranslation())
+                            .build());
                 }
-            } catch (Exception e) {
-                log.error("Failed to fetch placement test from S3: {}", e.getMessage(), e);
             }
-            return cachedS3Test;
+
+            List<PlacementTestContentDto.GrammarQuestion> grammar = new ArrayList<>();
+            for (PlacementExamResourceDto.GrammarEntry entry : exam.getGrammar()) {
+                PlacementTestContentDto.GrammarQuestion grammarQuestion = PlacementTestContentDto.GrammarQuestion.builder()
+                        .questionId(entry.getQuestionId())
+                        .topic(entry.getTopic())
+                        .grammarName(entry.getGrammarName())
+                        .type(entry.getType())
+                        .prompt(entry.getPrompt())
+                        .imageUrl(entry.getImageUrl())
+                        .build();
+                if ("FILL_IN_BLANK".equals(entry.getType())) {
+                    List<String> options = new ArrayList<>(entry.getOptions());
+                    Collections.shuffle(options);
+                    grammarQuestion.setOptions(options);
+                } else {
+                    List<String> words = Arrays.asList(entry.getAnswer().split("\\s+"));
+                    words = new ArrayList<>(words);
+                    Collections.shuffle(words);
+                    grammarQuestion.setWords(words);
+                }
+                grammar.add(grammarQuestion);
+            }
+            cachedContent = PlacementTestContentDto.builder()
+                    .testId(exam.getTestId())
+                    .title(exam.getTitle())
+                    .listeningQuestions(listening)
+                    .matchingQuestions(matching)
+                    .matchingMeanings(matchingMeanings)
+                    .grammarQuestions(grammar)
+                    .build();
+            return cachedContent;
         }
+    }
+
+    private PlacementExamResourceDto loadExamResource() {
+        if (cachedExam != null) {
+            return cachedExam;
+        }
+        synchronized (this) {
+            if (cachedExam == null) {
+                try {
+                    ClassPathResource resource = new ClassPathResource(EXAM_RESOURCE);
+                    cachedExam = objectMapper.readValue(resource.getInputStream(), PlacementExamResourceDto.class);
+                    log.info("Loaded placement test from classpath: testId={}, vocabulary={}, grammar={}",
+                            cachedExam.getTestId(),
+                            cachedExam.getVocabulary() != null ? cachedExam.getVocabulary().size() : 0,
+                            cachedExam.getGrammar() != null ? cachedExam.getGrammar().size() : 0);
+                } catch (Exception e) {
+                    throw new IllegalStateException("Cannot load placement test resource: " + EXAM_RESOURCE, e);
+                }
+            }
+        }
+        return cachedExam;
     }
 
     // ==============================================================
@@ -144,113 +223,70 @@ public class PlacementTestServiceImpl implements PlacementTestService {
     }
 
     /**
-     * Chấm bài nộp định dạng mới 3 vòng (so khớp với S3 JSON cache trong RAM).
+     * Chấm bài nộp từ answer key ẩn trong classpath.
      */
     private PlacementTestResultResponse submitS3Test(Long userId, PlacementTestSubmitRequest request) {
-        S3PlacementTestDto s3Test = getS3PlacementTest();
-
-        // Tạo bảng tra cứu nhanh câu hỏi từ S3
-        Map<String, S3PlacementTestDto.QuestionDto> s3Questions = new HashMap<>();
-        if (s3Test != null && s3Test.getRounds() != null) {
-            for (S3PlacementTestDto.RoundDto round : s3Test.getRounds()) {
-                if (round.getQuestions() != null) {
-                    for (S3PlacementTestDto.QuestionDto q : round.getQuestions()) {
-                        if (q.getQuestionId() != null) {
-                            s3Questions.put(q.getQuestionId(), q);
-                        }
-                    }
-                }
-            }
+        if (cachedS3Test != null) {
+            return submitCachedS3Test(userId, request);
+        }
+        PlacementExamResourceDto exam = loadExamResource();
+        Map<String, PlacementExamResourceDto.VocabularyEntry> vocabById = new HashMap<>();
+        for (PlacementExamResourceDto.VocabularyEntry entry : exam.getVocabulary()) {
+            vocabById.put(entry.getQuestionId(), entry);
+        }
+        Map<String, PlacementExamResourceDto.GrammarEntry> grammarById = new HashMap<>();
+        for (PlacementExamResourceDto.GrammarEntry entry : exam.getGrammar()) {
+            grammarById.put(entry.getQuestionId(), entry);
         }
 
         List<QuestionGradingRecord> gradingRecords = new ArrayList<>();
-
-        // ---- Chấm vòng 1: Nghe chọn ảnh (LISTEN_AND_CHOOSE_IMAGE) ----
         int r1Correct = 0;
-        int r1Total = request.getRound1Answers() != null ? request.getRound1Answers().size() : 0;
+        int r1Total = request.getRound1Answers() == null ? 0 : request.getRound1Answers().size();
         List<PlacementTestResultResponse.Round1Mistake> r1Mistakes = new ArrayList<>();
-
-        if (request.getRound1Answers() != null) {
-            for (PlacementTestSubmitRequest.Round1Answer ans : request.getRound1Answers()) {
-                S3PlacementTestDto.QuestionDto s3Q = s3Questions.get(ans.getQuestionId());
-                String expected = (s3Q != null && s3Q.getCorrectAnswer() != null) ? s3Q.getCorrectAnswer().trim() : "";
-                String given = ans.getSelectedOptionId() != null ? ans.getSelectedOptionId().trim() : "";
-                boolean isCorrect = !expected.isEmpty() && expected.equalsIgnoreCase(given);
-
-                if (isCorrect) {
-                    r1Correct++;
-                } else {
-                    r1Mistakes.add(PlacementTestResultResponse.Round1Mistake.builder()
-                            .questionId(ans.getQuestionId())
-                            .topic(ans.getTopic())
-                            .selectedOptionId(ans.getSelectedOptionId())
-                            .correctOptionId(expected)
-                            .build());
-                }
-
-                gradingRecords.add(new QuestionGradingRecord(
-                        1, ans.getQuestionId(), ans.getTopic(), expected, given, isCorrect
-                ));
-            }
+        for (PlacementTestSubmitRequest.Round1Answer ans : Optional.ofNullable(request.getRound1Answers()).orElseGet(List::of)) {
+            PlacementExamResourceDto.VocabularyEntry entry = vocabById.get(ans.getQuestionId());
+            String correctOptionId = entry == null ? "" : "option-" + entry.getQuestionId();
+            String given = ans.getSelectedOptionId() == null ? "" : ans.getSelectedOptionId();
+            boolean isCorrect = !correctOptionId.isEmpty() && correctOptionId.equals(given);
+            if (isCorrect) r1Correct++;
+            else r1Mistakes.add(PlacementTestResultResponse.Round1Mistake.builder()
+                    .questionId(ans.getQuestionId()).topic(ans.getTopic())
+                    .selectedOptionId(given).correctOptionId(correctOptionId).build());
+            gradingRecords.add(new QuestionGradingRecord(1, ans.getQuestionId(), ans.getTopic(), entry == null ? "" : entry.getWord(), given, isCorrect));
         }
 
-        // ---- Chấm vòng 2: Nối từ với nghĩa (MATCH_PAIR) ----
         int r2Correct = 0;
-        int r2Total = request.getRound2Answers() != null ? request.getRound2Answers().size() : 0;
+        int r2Total = request.getRound2Answers() == null ? 0 : request.getRound2Answers().size();
         List<PlacementTestResultResponse.Round2Mistake> r2Mistakes = new ArrayList<>();
-
-        if (request.getRound2Answers() != null) {
-            for (PlacementTestSubmitRequest.Round2Answer ans : request.getRound2Answers()) {
-                S3PlacementTestDto.QuestionDto s3Q = s3Questions.get(ans.getQuestionId());
-                String expectedMeaning = (s3Q != null && s3Q.getMeaning() != null) ? s3Q.getMeaning().trim() : "";
-                String givenMeaning = ans.getSelectedMeaning() != null ? ans.getSelectedMeaning().trim() : "";
-                boolean isCorrect = !expectedMeaning.isEmpty() && expectedMeaning.equalsIgnoreCase(givenMeaning);
-
-                if (isCorrect) {
-                    r2Correct++;
-                } else {
-                    r2Mistakes.add(PlacementTestResultResponse.Round2Mistake.builder()
-                            .questionId(ans.getQuestionId())
-                            .topic(ans.getTopic())
-                            .word(ans.getWord())
-                            .selectedMeaning(ans.getSelectedMeaning())
-                            .correctMeaning(expectedMeaning)
-                            .build());
-                }
-
-                gradingRecords.add(new QuestionGradingRecord(
-                        2, ans.getQuestionId(), ans.getTopic(), (ans.getWord() + " = " + expectedMeaning), givenMeaning, isCorrect
-                ));
-            }
+        for (PlacementTestSubmitRequest.Round2Answer ans : Optional.ofNullable(request.getRound2Answers()).orElseGet(List::of)) {
+            PlacementExamResourceDto.VocabularyEntry entry = vocabById.get(ans.getQuestionId());
+            String expectedMeaning = entry == null ? "" : entry.getTranslation();
+            String givenMeaning = ans.getSelectedMeaning() == null ? "" : ans.getSelectedMeaning();
+            boolean isCorrect = entry != null
+                    && ("meaning-" + entry.getQuestionId()).equals(givenMeaning);
+            if (isCorrect) r2Correct++;
+            else r2Mistakes.add(PlacementTestResultResponse.Round2Mistake.builder()
+                    .questionId(ans.getQuestionId()).topic(ans.getTopic()).word(ans.getWord())
+                    .selectedMeaning(givenMeaning).correctMeaning(expectedMeaning).build());
+            gradingRecords.add(new QuestionGradingRecord(2, ans.getQuestionId(), ans.getTopic(),
+                    entry == null ? "" : entry.getWord() + " = " + expectedMeaning, givenMeaning, isCorrect));
         }
 
-        // ---- Chấm vòng 3: Ghép câu (SENTENCE_BUILDER) ----
         int r3Correct = 0;
-        int r3Total = request.getRound3Answers() != null ? request.getRound3Answers().size() : 0;
+        int r3Total = request.getRound3Answers() == null ? 0 : request.getRound3Answers().size();
         List<PlacementTestResultResponse.Round3Mistake> r3Mistakes = new ArrayList<>();
-
-        if (request.getRound3Answers() != null) {
-            for (PlacementTestSubmitRequest.Round3Answer ans : request.getRound3Answers()) {
-                S3PlacementTestDto.QuestionDto s3Q = s3Questions.get(ans.getQuestionId());
-                String expectedSentence = (s3Q != null && s3Q.getSentence() != null) ? s3Q.getSentence() : "";
-                String userSentence = ans.getUserSentence() != null ? ans.getUserSentence() : "";
-                boolean isCorrect = normalizeSentence(expectedSentence).equalsIgnoreCase(normalizeSentence(userSentence));
-
-                if (isCorrect) {
-                    r3Correct++;
-                } else {
-                    r3Mistakes.add(PlacementTestResultResponse.Round3Mistake.builder()
-                            .questionId(ans.getQuestionId())
-                            .topic(ans.getTopic())
-                            .userSentence(ans.getUserSentence())
-                            .correctSentence(expectedSentence)
-                            .build());
-                }
-
-                gradingRecords.add(new QuestionGradingRecord(
-                        3, ans.getQuestionId(), ans.getTopic(), expectedSentence, userSentence, isCorrect
-                ));
-            }
+        for (PlacementTestSubmitRequest.Round3Answer ans : Optional.ofNullable(request.getRound3Answers()).orElseGet(List::of)) {
+            PlacementExamResourceDto.GrammarEntry entry = grammarById.get(ans.getQuestionId());
+            String expectedSentence = entry == null ? "" : entry.getAnswer();
+            String userSentence = ans.getUserSentence() == null ? "" : ans.getUserSentence();
+            boolean isCorrect = !expectedSentence.isEmpty()
+                    && normalizeSentence(expectedSentence).equals(normalizeSentence(userSentence));
+            if (isCorrect) r3Correct++;
+            else r3Mistakes.add(PlacementTestResultResponse.Round3Mistake.builder()
+                    .questionId(ans.getQuestionId()).topic(ans.getTopic())
+                    .userSentence(userSentence).correctSentence(expectedSentence).build());
+            gradingRecords.add(new QuestionGradingRecord(3, ans.getQuestionId(), ans.getTopic(),
+                    expectedSentence, userSentence, isCorrect));
         }
 
         // Lưu thông tin tổng quan vào DB
@@ -311,6 +347,86 @@ public class PlacementTestServiceImpl implements PlacementTestService {
                         .mistakes(r3Mistakes)
                         .build())
                 .build();
+    }
+
+    private PlacementTestResultResponse submitCachedS3Test(Long userId, PlacementTestSubmitRequest request) {
+        Map<String, S3PlacementTestDto.QuestionDto> questions = new HashMap<>();
+        if (cachedS3Test.getRounds() != null) {
+            for (S3PlacementTestDto.RoundDto round : cachedS3Test.getRounds()) {
+                if (round.getQuestions() != null) {
+                    for (S3PlacementTestDto.QuestionDto question : round.getQuestions()) {
+                        questions.put(question.getQuestionId(), question);
+                    }
+                }
+            }
+        }
+        List<QuestionGradingRecord> records = new ArrayList<>();
+        int r1Correct = 0, r2Correct = 0, r3Correct = 0;
+        List<PlacementTestResultResponse.Round1Mistake> r1Mistakes = new ArrayList<>();
+        List<PlacementTestResultResponse.Round2Mistake> r2Mistakes = new ArrayList<>();
+        List<PlacementTestResultResponse.Round3Mistake> r3Mistakes = new ArrayList<>();
+
+        for (PlacementTestSubmitRequest.Round1Answer ans : Optional.ofNullable(request.getRound1Answers()).orElseGet(List::of)) {
+            S3PlacementTestDto.QuestionDto q = questions.get(ans.getQuestionId());
+            String expected = q == null ? "" : q.getCorrectAnswer();
+            String given = ans.getSelectedOptionId() == null ? "" : ans.getSelectedOptionId();
+            boolean correct = expected != null && expected.equalsIgnoreCase(given);
+            if (correct) r1Correct++;
+            else r1Mistakes.add(PlacementTestResultResponse.Round1Mistake.builder()
+                    .questionId(ans.getQuestionId()).topic(ans.getTopic())
+                    .selectedOptionId(given).correctOptionId(expected).build());
+            records.add(new QuestionGradingRecord(1, ans.getQuestionId(), ans.getTopic(), expected, given, correct));
+        }
+        for (PlacementTestSubmitRequest.Round2Answer ans : Optional.ofNullable(request.getRound2Answers()).orElseGet(List::of)) {
+            S3PlacementTestDto.QuestionDto q = questions.get(ans.getQuestionId());
+            String expected = q == null ? "" : q.getMeaning();
+            String given = ans.getSelectedMeaning() == null ? "" : ans.getSelectedMeaning();
+            boolean correct = expected != null && expected.equalsIgnoreCase(given);
+            if (correct) r2Correct++;
+            else r2Mistakes.add(PlacementTestResultResponse.Round2Mistake.builder()
+                    .questionId(ans.getQuestionId()).topic(ans.getTopic()).word(ans.getWord())
+                    .selectedMeaning(given).correctMeaning(expected).build());
+            records.add(new QuestionGradingRecord(2, ans.getQuestionId(), ans.getTopic(), expected, given, correct));
+        }
+        for (PlacementTestSubmitRequest.Round3Answer ans : Optional.ofNullable(request.getRound3Answers()).orElseGet(List::of)) {
+            S3PlacementTestDto.QuestionDto q = questions.get(ans.getQuestionId());
+            String expected = q == null ? "" : q.getSentence();
+            String given = ans.getUserSentence() == null ? "" : ans.getUserSentence();
+            boolean correct = expected != null && normalizeSentence(expected).equals(normalizeSentence(given));
+            if (correct) r3Correct++;
+            else r3Mistakes.add(PlacementTestResultResponse.Round3Mistake.builder()
+                    .questionId(ans.getQuestionId()).topic(ans.getTopic())
+                    .userSentence(given).correctSentence(expected).build());
+            records.add(new QuestionGradingRecord(3, ans.getQuestionId(), ans.getTopic(), expected, given, correct));
+        }
+
+        int r1Total = Optional.ofNullable(request.getRound1Answers()).orElseGet(List::of).size();
+        int r2Total = Optional.ofNullable(request.getRound2Answers()).orElseGet(List::of).size();
+        int r3Total = Optional.ofNullable(request.getRound3Answers()).orElseGet(List::of).size();
+        LocalDateTime now = LocalDateTime.now();
+        PlacementTestHistory history = placementTestHistoryRepository.save(PlacementTestHistory.builder()
+                .userId(userId).totalQuestions(r1Total + r2Total + r3Total)
+                .vocabCorrect(r1Correct).vocabTotal(r1Total)
+                .grammarCorrect(r2Correct).grammarTotal(r2Total)
+                .speakingCorrect(r3Correct).speakingTotal(r3Total)
+                .completedAt(now).build());
+        List<PlacementTestDetail> details = new ArrayList<>();
+        for (QuestionGradingRecord rec : records) {
+            details.add(PlacementTestDetail.builder().history(history).round(rec.round)
+                    .topicTitle(rec.topic).correctAnswer(rec.correctAnswer)
+                    .userAnswer(rec.userAnswer).isCorrect(rec.isCorrect).build());
+        }
+        placementTestDetailRepository.saveAll(details);
+        List<String> skipped = applySkippedProgressByTopic(userId, records);
+        return PlacementTestResultResponse.builder().historyId(history.getId())
+                .totalQuestions(r1Total + r2Total + r3Total)
+                .totalCorrect(r1Correct + r2Correct + r3Correct).skippedTopics(skipped)
+                .round1Result(PlacementTestResultResponse.Round1Result.builder()
+                        .correct(r1Correct).total(r1Total).mistakes(r1Mistakes).build())
+                .round2Result(PlacementTestResultResponse.Round2Result.builder()
+                        .correct(r2Correct).total(r2Total).mistakes(r2Mistakes).build())
+                .round3Result(PlacementTestResultResponse.Round3Result.builder()
+                        .correct(r3Correct).total(r3Total).mistakes(r3Mistakes).build()).build();
     }
 
     /**

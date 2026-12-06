@@ -38,9 +38,7 @@ export const ExamPage: React.FC = () => {
 
   const isExamLocked = (_exam?: ExamSummary) => {
     // Khi còn từ sai chưa luyện tập xong -> khóa TẤT CẢ các bài thi để tránh loãng biểu đồ
-    // TODO: tạm tắt khóa để test bài thi, bật lại khi test xong
-    // return pendingWeakCount > 0;
-    return false;
+    return pendingWeakCount > 0;
   };
 
   // Lấy danh sách đề thi và thống kê lỗi sai
@@ -204,7 +202,7 @@ export const ExamPage: React.FC = () => {
             </div>
           </div>
           <button
-            onClick={() => navigate('/practice/personalization?topic=ALL')}
+            onClick={() => navigate('/practice')}
             className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-xs active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer shrink-0"
           >
             <PlayIcon className="w-4 h-4 shrink-0" />
@@ -329,7 +327,7 @@ export const ExamPage: React.FC = () => {
               <button
                 onClick={() => {
                   setLockedModalOpen(false);
-                  navigate('/practice/personalization?topic=ALL');
+                  navigate('/practice');
                 }}
                 className="flex-1 py-3 px-4 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
               >

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import type { ReadingExerciseData } from '../services/personalizedPracticeService';
 import {
   CheckCircleIcon,
@@ -13,6 +13,8 @@ interface Props {
   currentPage: number;
   totalPages: number;
   onPageComplete: () => void;
+  onRegenerate?: () => void;
+  isRegenerating?: boolean;
 }
 
 export const PersonalizedReadingPart: React.FC<Props> = ({
@@ -20,6 +22,8 @@ export const PersonalizedReadingPart: React.FC<Props> = ({
   currentPage,
   totalPages,
   onPageComplete,
+  onRegenerate,
+  isRegenerating = false,
 }) => {
   // Đáp án user đã điền cho từng position: { [position]: selectedWord }
   const [filledAnswers, setFilledAnswers] = useState<Record<number, string>>({});
@@ -28,6 +32,15 @@ export const PersonalizedReadingPart: React.FC<Props> = ({
   // Trạng thái đã kiểm tra kết quả chưa
   const [isSubmitted, setIsSubmitted] = useState<boolean>(false);
   const [isCorrectAll, setIsCorrectAll] = useState<boolean>(false);
+  const [showTranslation, setShowTranslation] = useState<boolean>(false);
+
+  useEffect(() => {
+    setFilledAnswers({});
+    setSelectedWord(null);
+    setIsSubmitted(false);
+    setIsCorrectAll(false);
+    setShowTranslation(false);
+  }, [currentPage, data]);
 
   const words = data.words;
   const blanks = data.blanks;
@@ -148,34 +161,20 @@ export const PersonalizedReadingPart: React.FC<Props> = ({
   };
 
   return (
-    <div className="flex flex-col gap-6 w-full max-w-6xl mx-auto">
-      {/* ── Tiêu đề & Chỉ dẫn chuẩn Starters Part 4 ── */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 border-b border-gray-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black uppercase tracking-wider">
-              Vòng 1: Đọc đục lỗ
-            </span>
-            <span className="text-xs font-bold text-gray-500">
-              Trang {currentPage + 1} / {totalPages}
-            </span>
-          </div>
-          <h2 className="text-lg md:text-xl font-display font-extrabold text-gray-800 mt-1 uppercase tracking-tight">
-            READ THIS. CHOOSE A WORD FROM THE BOX. WRITE THE CORRECT WORD NEXT TO NUMBERS.
-          </h2>
-          <p className="text-xs md:text-sm text-text-muted mt-0.5">
-            Đọc đoạn văn dưới đây. Chọn từ thích hợp trong khung <strong>Word Bank</strong> và điền vào chỗ trống tương ứng.
-          </p>
-        </div>
-
-        {/* Nút sang trang / hoàn thành vòng nếu đã làm đúng */}
-        {isSubmitted && (
+    <div className="flex flex-col gap-5 w-full max-w-6xl mx-auto">
+      <div className="flex items-center justify-between gap-3 flex-wrap">
+        <p className="text-sm text-slate-600 font-medium">
+          Chọn từ thích hợp trong <strong>Word Bank</strong> rồi bấm vào ô trống để điền vào đoạn văn.
+        </p>
+        {onRegenerate && (
           <button
-            onClick={onPageComplete}
-            className="flex items-center gap-2 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl shadow-md transition-all active:scale-95 cursor-pointer"
+            type="button"
+            disabled={isRegenerating}
+            onClick={onRegenerate}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-600 hover:text-sky-700 transition-colors cursor-pointer disabled:opacity-50"
           >
-            <span>{currentPage + 1 < totalPages ? 'Sang trang tiếp' : 'Hoàn thành Vòng Đọc'}</span>
-            <ArrowRightIcon className="w-5 h-5 stroke-[2.5]" />
+            <ArrowPathIcon className={`w-3.5 h-3.5 ${isRegenerating ? 'animate-spin' : ''}`} />
+            <span>Đổi câu khác</span>
           </button>
         )}
       </div>
@@ -230,38 +229,44 @@ export const PersonalizedReadingPart: React.FC<Props> = ({
                   <span className="font-display font-extrabold text-sm md:text-base text-slate-800 capitalize">
                     {w.word}
                   </span>
-
-                  {/* Huy hiệu đang chọn */}
-                  {isSelected && (
-                    <span className="absolute -top-2 -right-2 px-2 py-0.5 bg-sky-600 text-white text-[10px] font-black rounded-full shadow">
-                      Đang chọn
-                    </span>
-                  )}
-                  {isUsed && !isSelected && (
-                    <span className="absolute -top-2 -right-2 px-1.5 py-0.5 bg-emerald-600 text-white text-[9px] font-black rounded-full shadow">
-                      ✓ Đã điền
-                    </span>
-                  )}
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* CỘT PHẢI: Khung Đoạn văn đục lỗ (Chiếm 7-8 phần) */}
+        {/* CỘT PHẢI: Khung Đoạn văn điền từ (Chiếm 7-8 phần) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
           <div className="bg-white rounded-3xl border-2 border-indigo-200/80 p-6 md:p-8 shadow-sm flex flex-col gap-6">
-            <div className="flex items-center gap-2">
-              <SparklesIcon className="w-5 h-5 text-amber-500" />
-              <h3 className="font-display font-extrabold text-base md:text-lg text-indigo-950">
-                {data.title || `Chủ đề: ${data.topic}`}
-              </h3>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <SparklesIcon className="w-5 h-5 text-amber-500" />
+                <h3 className="font-display font-extrabold text-base md:text-lg text-indigo-950">
+                  {data.title || `Chủ đề: ${data.topic}`}
+                </h3>
+              </div>
+              {data.vietnameseTranslation && (
+                <button
+                  type="button"
+                  onClick={() => setShowTranslation((prev) => !prev)}
+                  className="px-3 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-600 transition-colors cursor-pointer shrink-0"
+                >
+                  {showTranslation ? 'Ẩn dịch' : 'Xem dịch'}
+                </button>
+              )}
             </div>
 
             {/* Nội dung đoạn văn */}
             <div className="text-base md:text-lg text-slate-800 leading-loose font-medium">
               {renderStoryWithSlots()}
             </div>
+
+            {showTranslation && data.vietnameseTranslation && (
+              <p className="text-xs text-slate-500 italic bg-slate-50 rounded-xl px-3.5 py-2.5 border border-slate-100 leading-relaxed">
+                <span className="font-semibold not-italic text-slate-600 mr-1">Dịch nghĩa:</span>
+                {data.vietnameseTranslation}
+              </p>
+            )}
 
             {/* Bảng điều khiển kiểm tra kết quả */}
             <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4 flex-wrap">
@@ -288,7 +293,7 @@ export const PersonalizedReadingPart: React.FC<Props> = ({
                     ) : (
                       <span className="flex items-center gap-1.5 text-sm font-extrabold text-red-700 bg-red-50 px-3 py-1.5 rounded-xl border border-red-200">
                         <XCircleIcon className="w-5 h-5 text-red-600" />
-                        Còn vị trí chưa đúng, bé hãy quan sát lại đáp án nhé!
+                        Còn vị trí chưa đúng, bé hãy làm lại đúng hết để qua nhé!
                       </span>
                     )}
                   </div>
@@ -301,13 +306,15 @@ export const PersonalizedReadingPart: React.FC<Props> = ({
                       <ArrowPathIcon className="w-4 h-4 text-gray-500" />
                       Làm lại
                     </button>
-                    <button
-                      onClick={onPageComplete}
-                      className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
-                    >
-                      <span>{currentPage + 1 < totalPages ? 'Tiếp tục' : 'Sang Vòng Nghe'}</span>
-                      <ArrowRightIcon className="w-4 h-4" />
-                    </button>
+                    {isCorrectAll && (
+                      <button
+                        onClick={onPageComplete}
+                        className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-2xl text-xs uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
+                      >
+                        <span>{currentPage + 1 < totalPages ? 'Tiếp tục' : 'Hoàn thành'}</span>
+                        <ArrowRightIcon className="w-4 h-4" />
+                      </button>
+                    )}
                   </div>
                 </div>
               )}

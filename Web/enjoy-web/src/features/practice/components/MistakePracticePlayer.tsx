@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useRef } from 'react';
 import { XMarkIcon } from '@heroicons/react/24/solid';
 import { BASE_URL } from '../../../services/apiClient';
 import { mistakeApi, type MistakeItem, type MistakeCreatePayload } from '../../learning/services/mistakeApi';
@@ -54,6 +54,10 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
   const [roundProgress, setRoundProgress] = useState({ current: 0, total: 1 });
   const [showExitModal, setShowExitModal] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const roundResultsRef = useRef<Map<number, boolean>>(new Map());
+  const completedResultsRef = useRef<Map<number, boolean>>(new Map());
+  const hasUnmappedMistakeRef = useRef(false);
+  const completedRoundsRef = useRef<Set<number>>(new Set());
 
   // Nhóm các câu sai theo roundType liên tiếp thành các vòng học hoàn chỉnh
   const rounds: PracticeRound[] = useMemo(() => {
@@ -91,42 +95,79 @@ export const MistakePracticePlayer: React.FC<MistakePracticePlayerProps> = ({
   const handleRoundComplete = useCallback(async () => {
     if (!currentRound) return;
 
-    // Cập nhật mastered status cho các item trong vòng nếu không skip
-    if (!skipStatusUpdate) {
-      await Promise.allSettled(
-        currentRound.items.map((item) =>
-          mistakeApi.submitPracticeStep(item.id, true).catch((e) => {
-            console.warn('Lỗi submit practice step:', e);
+    if (completedRoundsRef.current.has(currentRoundIndex)) return;
+    completedRoundsRef.current.add(currentRoundIndex);
+
+    const hasAnswerEvaluation = currentRound.roundType !== 1;
+    const roundResults = currentRound.items.map((item) => {
+      const isCorrect = roundResultsRef.current.get(item.id) ?? true;
+      roundResultsRef.current.set(item.id, isCorrect);
+      return { item, isCorrect };
+    });
+
+    if (hasAnswerEvaluation && !hasUnmappedMistakeRef.current) {
+      roundResults.forEach(({ item, isCorrect }) => {
+        completedResultsRef.current.set(item.id, isCorrect);
+      });
+
+      if (!skipStatusUpdate) {
+        await Promise.all(
+          roundResults.map(async ({ item, isCorrect }) => {
+            try {
+              await mistakeApi.submitPracticeStep(item.id, isCorrect);
+            } catch (err) {
+              console.warn(`Lỗi submit practice step cho mistake ${item.id}:`, err);
+            }
           })
-        )
-      );
+        );
+      }
     }
+
+    roundResultsRef.current.clear();
+    hasUnmappedMistakeRef.current = false;
 
     if (currentRoundIndex < rounds.length - 1) {
       setCurrentRoundIndex((prev) => prev + 1);
       setRoundProgress({ current: 0, total: 1 });
     } else {
       setIsFinished(true);
+      const correctCount = Array.from(completedResultsRef.current.values()).filter(Boolean).length;
       onFinished({
         total: totalMistakesCount,
-        mastered: totalMistakesCount,
-        score: totalMistakesCount * 20,
+        mastered: correctCount,
+        score: correctCount * 20,
       });
     }
   }, [currentRound, currentRoundIndex, rounds.length, skipStatusUpdate, totalMistakesCount, onFinished]);
 
   // Xử lý khi làm sai trong bài tập
   const handleMistake = useCallback(
-    async (mistakeData?: MistakeCreatePayload) => {
-      if (!skipStatusUpdate && mistakeData?.questionId) {
-        try {
-          await mistakeApi.submitPracticeStep(mistakeData.questionId, false);
-        } catch (err) {
-          console.warn('Lỗi ghi nhận sai khi luyện tập:', err);
-        }
+    (mistakeData?: MistakeCreatePayload) => {
+      if (!currentRound) return;
+      if (!mistakeData) {
+        hasUnmappedMistakeRef.current = true;
+        console.error('Nhận được câu trả lời sai nhưng không có dữ liệu câu hỏi.');
+        return;
       }
+
+      const matchingMistakes = currentRound.items.filter(
+        (item) =>
+          item.questionId === mistakeData.questionId &&
+          item.roundType === mistakeData.roundType
+      );
+
+      if (matchingMistakes.length !== 1) {
+        hasUnmappedMistakeRef.current = true;
+        console.error('Không ánh xạ được câu sai tới một mistake duy nhất.', {
+          questionId: mistakeData.questionId,
+          roundType: mistakeData.roundType,
+        });
+        return;
+      }
+
+      roundResultsRef.current.set(matchingMistakes[0].id, false);
     },
-    [skipStatusUpdate]
+    [currentRound]
   );
 
   // Callback nhận tiến độ từ từng component bài tập

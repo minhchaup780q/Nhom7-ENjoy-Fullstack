@@ -56,17 +56,17 @@ public class Mistake extends BaseEntity {
 
     @Column(name = "correct_streak_days")
     @Builder.Default
-    private Integer correctStreakDays = 0; // 0, 1, 2, 3 lần đúng cách ngày
+    private Integer correctStreakDays = 0; // 0, 1, 2, 3 successful review stages
 
     @Column(name = "mastery_score")
     @Builder.Default
-    private Double masteryScore = 0.0; // 0.0 -> 0.33 -> 0.67 -> 1.0
+    private Double masteryScore = 0.0; // 0.0 -> 0.25 -> 0.5 -> 0.75 -> 1.0
 
     @Column(name = "last_practiced_at")
     private LocalDateTime lastPracticedAt; // Lần gần nhất làm đúng trong bài luyện tập
 
     @Column(name = "next_review_at")
-    private LocalDateTime nextReviewAt; // Ngày tiếp theo có thể ôn tập (+1 ngày)
+    private LocalDateTime nextReviewAt; // Thời điểm đến hạn ôn tiếp theo
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
