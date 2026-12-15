@@ -70,7 +70,7 @@ export const PersonalizedListeningPart: React.FC<Props> = ({
       return;
     }
     const line = data.dialogue[lineIdx];
-    const utterance = new SpeechSynthesisUtterance(`${line.speaker} says: ${line.text}`);
+    const utterance = new SpeechSynthesisUtterance(line.text);
     utterance.lang = 'en-US';
     utterance.rate = 0.88;
 

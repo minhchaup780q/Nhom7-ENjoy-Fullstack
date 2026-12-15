@@ -346,7 +346,7 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
     return (
       <div className="pt-round pt-grammar-round">
         <div className="pt-round-header">
-          <span className="pt-round-badge">Vòng 2</span>
+          <span className="pt-round-badge">Vòng 3</span>
           <h2 className="pt-round-title">Sắp xếp các từ thành câu đúng</h2>
         </div>
         <p className="text-center text-text-muted py-8">Không có câu hỏi cho phần thi này.</p>
@@ -398,7 +398,7 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
   return (
     <div className="pt-round pt-grammar-round">
       <div className="pt-round-header">
-        <span className="pt-round-badge">Vòng 2</span>
+        <span className="pt-round-badge">Vòng 3</span>
         <h2 className="pt-round-title">
           {current.type === 'FILL_IN_BLANK'
             ? 'Quan sát hình và chọn từ thích hợp'
@@ -439,6 +439,15 @@ export const SentenceBuilderRound: React.FC<SentenceBuilderRoundProps> = ({
         </>
       ) : (
         <>
+          {current.imageUrl && (
+            <div className="pt-fill-image-wrap">
+              <img
+                className="pt-fill-image"
+                src={current.imageUrl}
+                alt={`Hình minh họa: ${current.topic}`}
+              />
+            </div>
+          )}
         <div className="pt-sentence-area">
         <div className="pt-sentence-slots">
           {userOrder[currentIdx].length === 0 ? (
