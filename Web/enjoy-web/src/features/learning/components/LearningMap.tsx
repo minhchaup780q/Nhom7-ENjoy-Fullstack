@@ -124,11 +124,16 @@ export const LearningMap: React.FC = () => {
       .then((topicsWithProgress) => {
         if (cancelled) return;
         const topics = Array.isArray(topicsWithProgress) ? topicsWithProgress : [];
+        // Chỉ tính những topic bé thực sự cần học (bỏ qua topic đã miễn toàn bộ = HIDDEN)
+        const studyTopics = topics.filter((t) => t.learningStatus !== 'HIDDEN');
         setRoadmapProgress({
           levelId,
           userId,
-          completedTopics: topics.filter((topic) => (topic.progressPercent ?? 0) >= 100).length,
-          totalTopics: topics.length,
+          // completedTopics: chỉ tính topic bé đã học xong thực tế (phải có completedSessions > 0)
+          completedTopics: studyTopics.filter(
+            (t) => (t.completedSessions ?? 0) > 0 && (t.progressPercent ?? 0) >= 100
+          ).length,
+          totalTopics: studyTopics.length,
         });
       })
       .catch((err: unknown) => {
@@ -542,9 +547,10 @@ export const LearningMap: React.FC = () => {
     // Nếu không còn bài học nào cần học (đã miễn toàn bộ topic) -> 100%
     if (totalActiveSessions === 0) return 100;
 
-    // Nếu chưa học bài nào (chưa có bài FINISH)
+    // Nếu chưa học bài nào (chưa có bài FINISH) → 0% dù backend có trả về progressPercent
+    // (backend tính cả bài SKIPPED vào % nên sẽ nhảy ngay sau placement test)
     if (finishedSessionIds.size === 0) {
-      return topicObj?.progressPercent ?? 0;
+      return 0;
     }
 
     return Math.min(100, Math.round((finishedSessionIds.size / totalActiveSessions) * 100));

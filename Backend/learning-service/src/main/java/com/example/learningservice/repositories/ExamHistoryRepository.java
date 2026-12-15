@@ -15,6 +15,8 @@ public interface ExamHistoryRepository extends JpaRepository<ExamHistory, Long> 
      */
     List<ExamHistory> findByUserIdOrderByCompletedAtDesc(Long userId);
 
+    boolean existsByUserId(Long userId);
+
     /**
      * Đếm tổng số lượt làm bài theo từng đề thi (gộp 1 query tránh N+1).
      * Trả về [examId, count].

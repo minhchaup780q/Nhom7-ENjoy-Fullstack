@@ -31,6 +31,7 @@ export interface Round2Meaning {
 export interface Round3Question {
   questionId: string;
   topic: string;
+  partTitle?: string;
   grammarName: string;
   type: 'FILL_IN_BLANK' | 'RE_ORDER_SENTENCE';
   prompt: string;
@@ -91,6 +92,7 @@ export interface UserExamTarget {
 export interface Round1Mistake {
   questionId: string;
   topic: string;
+  word?: string;
   selectedOptionId: string;
   correctOptionId: string;
 }

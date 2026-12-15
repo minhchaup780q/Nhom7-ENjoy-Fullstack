@@ -25,7 +25,7 @@ VALUES (
     25,
     JSON_OBJECT(
         'part1', JSON_OBJECT(
-            'audio_url', '',
+            'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test2/Collins+2018+-+Pre+A1+Starters+-+Test+2+-+Part++(1).mp3',
             'img_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/Collins_Test2/lis_part1.jpg',
             'coordinates', JSON_ARRAY(
                 JSON_OBJECT(
@@ -79,7 +79,7 @@ VALUES (
             )
         ),
         'part2', JSON_OBJECT(
-            'audio_url', '',
+            'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test2/Collins+2018+-+Pre+A1+Starters+-+Test+2+-+Part++(2).mp3',
             'img_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/Collins_Test2/lis_part2.png',
             'questions', JSON_ARRAY(
                 JSON_OBJECT(
@@ -127,7 +127,7 @@ VALUES (
             )
         ),
         'part3', JSON_OBJECT(
-            'audio_url', '',
+            'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test2/Collins+2018+-+Pre+A1+Starters+-+Test+2+-+Part++(3).mp3',
             'questions', JSON_ARRAY(
                 JSON_OBJECT(
                     'is_example', TRUE,
@@ -192,7 +192,7 @@ VALUES (
             )
         ),
         'part4', JSON_OBJECT(
-            'audio_url', '',
+            'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test2/Collins+2018+-+Pre+A1+Starters+-+Test+2+-+Part++(4).mp3',
             'img_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/Collins_Test2/lis_part4.png',
             'coordinates', JSON_ARRAY(
                 JSON_OBJECT(
