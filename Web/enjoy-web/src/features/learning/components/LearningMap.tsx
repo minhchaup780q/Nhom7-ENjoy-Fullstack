@@ -412,12 +412,11 @@ export const LearningMap: React.FC = () => {
   };
 
   const handleNodeClick = (session: Session) => {
-    if (session.status === SessionStatus.LOCK) return;
     if (selectedNodeId === session.id) {
       setSelectedNodeId(null);
     } else {
       setSelectedNodeId(session.id);
-      selectSession(session);
+      if (session.status !== SessionStatus.LOCK) selectSession(session);
     }
   };
 
@@ -1222,31 +1221,52 @@ export const LearningMap: React.FC = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="absolute bottom-full mb-4 bg-white border border-slate-200/90 rounded-3xl p-5 shadow-2xl z-30 w-72 text-center animate-fade-in-up text-slate-800"
                           >
-                            <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 mx-auto flex items-center justify-center mb-3">
-                              <PlayCircleIcon className="w-[24px] h-[24px]" />
-                            </div>
-                            <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
-                              {SESSION_TYPE_LABELS[session.sessionType]}
-                            </h4>
-                            <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
-                              Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}
-                            </span>
-                            <div className="flex flex-col gap-2">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e?.stopPropagation();
-                                  setSelectedNodeId(null);
-                                  navigate(`/learn/levels/${levelId}/topics/${topicId}/sessions/${session.id}`);
-                                }}
-                                className="w-full py-3 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-display font-bold text-xs tracking-wider uppercase rounded-2xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
-                              >
-                                <span>BẮT ĐẦU</span>
-                                <span className="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">
-                                  {session.status === SessionStatus.FINISH ? '+5 KN' : '+20 KN'}
+                            {session.status === SessionStatus.LOCK ? (
+                              <>
+                                <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 mx-auto flex items-center justify-center mb-3">
+                                  <LockClosedIcon className="w-[20px] h-[20px]" />
+                                </div>
+                                <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
+                                  {SESSION_TYPE_LABELS[session.sessionType]}
+                                </h4>
+                                <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
+                                  Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}
                                 </span>
-                              </button>
-                            </div>
+                                <div className="w-full py-2.5 bg-slate-100 text-slate-400 font-display font-bold text-xs tracking-wider uppercase rounded-2xl flex items-center justify-center gap-2 select-none">
+                                  <LockClosedIcon className="w-[14px] h-[14px]" />
+                                  <span>Chưa mở khóa</span>
+                                </div>
+                                <p className="text-[11px] text-slate-400 mt-2">Hoàn thành bài học trước để mở khóa</p>
+                              </>
+                            ) : (
+                              <>
+                                <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 mx-auto flex items-center justify-center mb-3">
+                                  <PlayCircleIcon className="w-[24px] h-[24px]" />
+                                </div>
+                                <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
+                                  {SESSION_TYPE_LABELS[session.sessionType]}
+                                </h4>
+                                <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
+                                  Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}
+                                </span>
+                                <div className="flex flex-col gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e?.stopPropagation();
+                                      setSelectedNodeId(null);
+                                      navigate(`/learn/levels/${levelId}/topics/${topicId}/sessions/${session.id}`);
+                                    }}
+                                    className="w-full py-3 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-display font-bold text-xs tracking-wider uppercase rounded-2xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                                  >
+                                    <span>BẮT ĐẦU</span>
+                                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">
+                                      {session.status === SessionStatus.FINISH ? '+5 KN' : '+20 KN'}
+                                    </span>
+                                  </button>
+                                </div>
+                              </>
+                            )}
                             {/* Tooltip arrow pointer */}
                             <div className="absolute top-full left-1/2 -translate-x-1/2 border-[8px] border-solid border-t-white border-x-transparent border-b-transparent drop-shadow-xs" />
                           </div>

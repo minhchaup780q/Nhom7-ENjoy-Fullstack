@@ -853,14 +853,6 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                   </div>
                 )}
               </div>
-              {chartData.length > 0 && (
-                <div className="p-4 rounded-2xl bg-white/95 border border-indigo-100 flex items-center justify-between shadow-xs">
-                  <span className="text-xs text-slate-600 font-medium">Lần thi thử sắp tới sẽ cập nhật tỷ lệ này</span>
-                  <button className="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-colors shadow-xs">
-                    Chi tiết
-                  </button>
-                </div>
-              )}
             </div>
 
             {/* Thẻ Score Consistency */}
