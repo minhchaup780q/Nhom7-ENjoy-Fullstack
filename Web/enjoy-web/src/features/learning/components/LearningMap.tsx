@@ -55,6 +55,13 @@ export const LearningMap: React.FC = () => {
   const { user } = useAuthStore();
   const [pendingLevel, setPendingLevel] = useState<any>(null);
   const [showTargetModal, setShowTargetModal] = useState<boolean>(false);
+  const [roadmapProgress, setRoadmapProgress] = useState<{
+    levelId: number;
+    userId: number;
+    completedTopics: number;
+    totalTopics: number;
+    error?: string;
+  } | null>(null);
 
   // Tự động đóng popup khi click ra ngoài hoặc bấm phím Escape
   useEffect(() => {
@@ -103,6 +110,48 @@ export const LearningMap: React.FC = () => {
       fetchLevels();
     }
   }, [levels.length, currentView, fetchLevels]);
+
+  useEffect(() => {
+    if (currentView !== 'levels' || levels.length === 0) return;
+
+    const userId = Number(user?.id);
+    if (!Number.isSafeInteger(userId) || userId <= 0) return;
+
+    let cancelled = false;
+    const levelId = levels[0].id;
+
+    learningApi.getTopicsWithProgress(levelId, userId)
+      .then((topicsWithProgress) => {
+        if (cancelled) return;
+        const topics = Array.isArray(topicsWithProgress) ? topicsWithProgress : [];
+        // Chỉ tính những topic bé thực sự cần học (bỏ qua topic đã miễn toàn bộ = HIDDEN)
+        const studyTopics = topics.filter((t) => t.learningStatus !== 'HIDDEN');
+        setRoadmapProgress({
+          levelId,
+          userId,
+          // completedTopics: chỉ tính topic bé đã học xong thực tế (phải có completedSessions > 0)
+          completedTopics: studyTopics.filter(
+            (t) => (t.completedSessions ?? 0) > 0 && (t.progressPercent ?? 0) >= 100
+          ).length,
+          totalTopics: studyTopics.length,
+        });
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        console.error('Lỗi khi tải tiến độ lộ trình:', err);
+        setRoadmapProgress({
+          levelId,
+          userId,
+          completedTopics: 0,
+          totalTopics: 0,
+          error: 'Không thể tải tiến độ lộ trình.',
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentView, levels, user?.id]);
 
   useEffect(() => {
     fetchUserProgress();
@@ -363,12 +412,11 @@ export const LearningMap: React.FC = () => {
   };
 
   const handleNodeClick = (session: Session) => {
-    if (session.status === SessionStatus.LOCK) return;
     if (selectedNodeId === session.id) {
       setSelectedNodeId(null);
     } else {
       setSelectedNodeId(session.id);
-      selectSession(session);
+      if (session.status !== SessionStatus.LOCK) selectSession(session);
     }
   };
 
@@ -498,9 +546,10 @@ export const LearningMap: React.FC = () => {
     // Nếu không còn bài học nào cần học (đã miễn toàn bộ topic) -> 100%
     if (totalActiveSessions === 0) return 100;
 
-    // Nếu chưa học bài nào (chưa có bài FINISH)
+    // Nếu chưa học bài nào (chưa có bài FINISH) → 0% dù backend có trả về progressPercent
+    // (backend tính cả bài SKIPPED vào % nên sẽ nhảy ngay sau placement test)
     if (finishedSessionIds.size === 0) {
-      return topicObj?.progressPercent ?? 0;
+      return 0;
     }
 
     return Math.min(100, Math.round((finishedSessionIds.size / totalActiveSessions) * 100));
@@ -653,9 +702,17 @@ export const LearningMap: React.FC = () => {
             {/* Level Card 1: PRE A1 - BEGINNER (Active / Current) */}
             {(() => {
               const lvl1 = currentLevels[0] || { id: 1, name: 'Pre A1 - Beginner', code: 'PRE_A1' };
-              const finishedCount = userProgress.filter((p) => p.status === SessionStatus.FINISH).length;
-              const totalCount = Math.max(finishedCount, 8);
-              const percent = Math.min(100, Math.round((finishedCount / Math.max(totalCount, 1)) * 100));
+              const isProgressForCurrentRoute = roadmapProgress?.levelId === lvl1.id &&
+                roadmapProgress.userId === Number(user?.id);
+              const currentProgress = isProgressForCurrentRoute ? roadmapProgress : null;
+              const progressError = !Number.isSafeInteger(Number(user?.id)) || Number(user?.id) <= 0
+                ? 'Không thể xác định tài khoản để tải tiến độ.'
+                : currentProgress?.error;
+              const completedTopics = currentProgress?.completedTopics ?? 0;
+              const totalTopics = currentProgress?.totalTopics ?? 0;
+              const percent = totalTopics > 0
+                ? Math.round((completedTopics / totalTopics) * 100)
+                : 0;
 
               return (
                 <div className="relative bg-white rounded-3xl border-2 border-emerald-500 shadow-md p-6 sm:p-7 transition-all hover:shadow-lg text-left">
@@ -697,7 +754,11 @@ export const LearningMap: React.FC = () => {
                     <div className="flex items-center justify-between text-xs font-semibold">
                       <span className="text-slate-500">Tiến độ hoàn thành</span>
                       <span className="text-emerald-600 font-bold">
-                        {finishedCount}/{totalCount} Bài học ({percent}%)
+                        {progressError
+                          ? progressError
+                          : currentProgress
+                            ? `${completedTopics}/${totalTopics} Chủ đề`
+                            : 'Đang tải tiến độ...'}
                       </span>
                     </div>
                     <div className="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
@@ -1160,31 +1221,52 @@ export const LearningMap: React.FC = () => {
                             onClick={(e) => e.stopPropagation()}
                             className="absolute bottom-full mb-4 bg-white border border-slate-200/90 rounded-3xl p-5 shadow-2xl z-30 w-72 text-center animate-fade-in-up text-slate-800"
                           >
-                            <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 mx-auto flex items-center justify-center mb-3">
-                              <PlayCircleIcon className="w-[24px] h-[24px]" />
-                            </div>
-                            <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
-                              {SESSION_TYPE_LABELS[session.sessionType]}
-                            </h4>
-                            <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
-                              Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}
-                            </span>
-                            <div className="flex flex-col gap-2">
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e?.stopPropagation();
-                                  setSelectedNodeId(null);
-                                  navigate(`/learn/levels/${levelId}/topics/${topicId}/sessions/${session.id}`);
-                                }}
-                                className="w-full py-3 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-display font-bold text-xs tracking-wider uppercase rounded-2xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
-                              >
-                                <span>BẮT ĐẦU</span>
-                                <span className="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">
-                                  {session.status === SessionStatus.FINISH ? '+5 KN' : '+20 KN'}
+                            {session.status === SessionStatus.LOCK ? (
+                              <>
+                                <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 mx-auto flex items-center justify-center mb-3">
+                                  <LockClosedIcon className="w-[20px] h-[20px]" />
+                                </div>
+                                <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
+                                  {SESSION_TYPE_LABELS[session.sessionType]}
+                                </h4>
+                                <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
+                                  Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}
                                 </span>
-                              </button>
-                            </div>
+                                <div className="w-full py-2.5 bg-slate-100 text-slate-400 font-display font-bold text-xs tracking-wider uppercase rounded-2xl flex items-center justify-center gap-2 select-none">
+                                  <LockClosedIcon className="w-[14px] h-[14px]" />
+                                  <span>Chưa mở khóa</span>
+                                </div>
+                                <p className="text-[11px] text-slate-400 mt-2">Hoàn thành bài học trước để mở khóa</p>
+                              </>
+                            ) : (
+                              <>
+                                <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 mx-auto flex items-center justify-center mb-3">
+                                  <PlayCircleIcon className="w-[24px] h-[24px]" />
+                                </div>
+                                <h4 className="text-base font-display font-bold text-slate-900 m-0 leading-tight mb-1 text-center">
+                                  {SESSION_TYPE_LABELS[session.sessionType]}
+                                </h4>
+                                <span className="text-xs font-semibold text-slate-500 block mb-4 text-center">
+                                  Bài học {(session.sessionIdx ?? 0) + 1} / {partSessions.length}
+                                </span>
+                                <div className="flex flex-col gap-2">
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e?.stopPropagation();
+                                      setSelectedNodeId(null);
+                                      navigate(`/learn/levels/${levelId}/topics/${topicId}/sessions/${session.id}`);
+                                    }}
+                                    className="w-full py-3 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-display font-bold text-xs tracking-wider uppercase rounded-2xl shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2"
+                                  >
+                                    <span>BẮT ĐẦU</span>
+                                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold">
+                                      {session.status === SessionStatus.FINISH ? '+5 KN' : '+20 KN'}
+                                    </span>
+                                  </button>
+                                </div>
+                              </>
+                            )}
                             {/* Tooltip arrow pointer */}
                             <div className="absolute top-full left-1/2 -translate-x-1/2 border-[8px] border-solid border-t-white border-x-transparent border-b-transparent drop-shadow-xs" />
                           </div>

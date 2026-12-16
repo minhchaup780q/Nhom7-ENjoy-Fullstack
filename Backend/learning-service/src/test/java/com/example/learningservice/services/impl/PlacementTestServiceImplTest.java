@@ -1,6 +1,7 @@
 package com.example.learningservice.services.impl;
 
 import com.example.learningservice.dto.PlacementTestDto;
+import com.example.learningservice.dto.PlacementTestContentDto;
 import com.example.learningservice.dto.PlacementTestResultResponse;
 import com.example.learningservice.dto.PlacementTestSubmitRequest;
 import com.example.learningservice.dto.S3PlacementTestDto;
@@ -90,6 +91,29 @@ class PlacementTestServiceImplTest {
         assertThat(result.getSpeakingRound()).isEmpty();
     }
 
+    @Test
+    @DisplayName("getPlacementTestContent: Trả đúng số câu, ảnh fill-in và không lộ đáp án")
+    void getPlacementTestContent_returnsSanitizedExamWithUpdatedCounts() {
+        ReflectionTestUtils.setField(placementTestService, "objectMapper", new ObjectMapper());
+
+        PlacementTestContentDto content = placementTestService.getPlacementTestContent();
+
+        assertThat(content.getListeningQuestions()).hasSize(20)
+                .allSatisfy(question -> assertThat(question.getOptions()).hasSize(3));
+        assertThat(content.getMatchingQuestions()).hasSize(24);
+        assertThat(content.getMatchingMeanings()).hasSize(24);
+        assertThat(content.getGrammarQuestions()).hasSize(20);
+        assertThat(content.getGrammarQuestions())
+                .filteredOn(question -> "FILL_IN_BLANK".equals(question.getType()))
+                .hasSize(8)
+                .allSatisfy(question -> {
+                    assertThat(question.getImageUrl()).isNotBlank();
+                    assertThat(question.getOptions()).hasSize(3);
+                });
+        assertThat(content.getGrammarQuestions())
+                .allSatisfy(question -> assertThat(question.getPartTitle()).isNotBlank());
+    }
+
     /**
      * Verifies that the vocabulary round includes at most two words for each topic.
      */
@@ -161,6 +185,25 @@ class PlacementTestServiceImplTest {
         assertThat(response.getRound1Result().getTotal()).isEqualTo(1);
         verify(placementTestHistoryRepository).save(any(PlacementTestHistory.class));
         verify(placementTestDetailRepository).saveAll(any());
+    }
+
+    @Test
+    @DisplayName("submitS3Test: Trả từ đúng trong lỗi chọn ảnh")
+    void submitS3Test_round1WrongAnswer_includesCorrectWord() {
+        ReflectionTestUtils.setField(placementTestService, "objectMapper", new ObjectMapper());
+        PlacementTestSubmitRequest request = PlacementTestSubmitRequest.builder()
+                .testId("placement-2026")
+                .round1Answers(List.of(round1Answer("vocab-043", "option-wrong", "At the Beach")))
+                .build();
+        when(placementTestHistoryRepository.save(any(PlacementTestHistory.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(topicRepository.findByIsDeleteFalseOrderByOrderIndexAsc()).thenReturn(List.of());
+
+        PlacementTestResultResponse response = placementTestService.submitTest(USER_ID, request);
+
+        assertThat(response.getRound1Result().getMistakes())
+                .extracting(PlacementTestResultResponse.Round1Mistake::getWord)
+                .containsExactly("at the beach");
     }
 
     /**

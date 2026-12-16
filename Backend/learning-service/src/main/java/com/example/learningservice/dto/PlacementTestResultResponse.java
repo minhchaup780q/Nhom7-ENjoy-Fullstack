@@ -49,6 +49,7 @@ public class PlacementTestResultResponse {
     public static class Round1Mistake {
         private String questionId;
         private String topic;
+        private String word;
         private String selectedOptionId;
         private String correctOptionId;
     }

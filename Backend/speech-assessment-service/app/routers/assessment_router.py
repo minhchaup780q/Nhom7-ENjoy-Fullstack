@@ -1,10 +1,20 @@
 import os
 from typing import Optional
 from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi.responses import Response
+from pydantic import BaseModel
 from app.schemas.assessment import AssessmentResponse
 from app.services.speech_service import SpeechService
+from app.services.tts_service import synthesize_speech
 
 router = APIRouter(prefix="/api/v1/speech", tags=["Speech Assessment"])
+
+
+class TTSRequest(BaseModel):
+    text: str
+    speaker: Optional[str] = None
+    voice: Optional[str] = None
+    rate: str = "-10%"
 
 @router.post("/assess", response_model=AssessmentResponse)
 async def assess_speech(
@@ -36,3 +46,20 @@ async def assess_speech(
         return result
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Speech assessment failed: {str(e)}")
+
+
+@router.post("/tts")
+async def text_to_speech(request: TTSRequest):
+    if not request.text or not request.text.strip():
+        raise HTTPException(status_code=400, detail="Text is required.")
+
+    try:
+        audio_bytes = await synthesize_speech(
+            text=request.text,
+            speaker=request.speaker,
+            voice=request.voice,
+            rate=request.rate,
+        )
+        return Response(content=audio_bytes, media_type="audio/mpeg")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"TTS generation failed: {str(e)}")

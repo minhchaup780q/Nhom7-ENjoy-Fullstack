@@ -481,9 +481,10 @@ public class UserProgressServiceImpl implements UserProgressService {
             Mistake m = mistakeMap.get(key);
             // Luôn trả masteryScore hiện tại của câu sai:
             // - Mới sai (chưa ôn): masteryScore=0.0 → điểm = 0%
-            // - Đã ôn 1 ngày: masteryScore=0.33 → điểm = 33%
-            // - Đã ôn 2 ngày: masteryScore=0.67 → điểm = 67%
-            // - Đã ôn 3 ngày (MASTERED): masteryScore=1.0 → điểm = 100%
+            // - Đã ôn đúng 1 lần: masteryScore=0.25 → điểm = 25%
+            // - Đã ôn đúng 2 lần: masteryScore=0.5 → điểm = 50%
+            // - Đã ôn đúng 3 lần, chờ mốc 7 ngày: masteryScore=0.75 → điểm = 75%
+            // - Đúng ở mốc 7 ngày (MASTERED): masteryScore=1.0 → điểm = 100%
             return (m.getMasteryScore() != null) ? m.getMasteryScore() : 0.0;
         }
         // Không có trong mistakeMap = chưa sai bao giờ → điểm tuyệt đối

@@ -851,6 +851,42 @@ body {
   font-size: 0.95rem; font-weight: 700;
   cursor: pointer; transition: all 0.15s; border: none;
 }
+.pt-fill-image-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 0 auto 18px;
+}
+.pt-fill-image {
+  width: min(100%, 420px);
+  max-height: 260px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.1);
+}
+.pt-fill-option {
+  min-width: 100px;
+  color: #3b4aff;
+  background: #f0f4ff;
+  border: 2px solid #c7d0ff;
+  box-shadow: 0 2px 6px rgba(59, 74, 255, 0.08);
+}
+.pt-fill-option:hover {
+  background: #e5eaff;
+  border-color: #8998ff;
+  transform: translateY(-2px);
+}
+.pt-fill-option.selected {
+  color: #a31451;
+  background: #ffe3ef;
+  border-color: #ff5e97;
+  box-shadow: 0 0 0 3px rgba(255, 94, 151, 0.2), 0 5px 12px rgba(255, 94, 151, 0.15);
+  transform: translateY(-2px);
+}
+.pt-fill-option:focus-visible {
+  outline: 3px solid rgba(255, 94, 151, 0.45);
+  outline-offset: 2px;
+}
 .pt-word-in-bank {
   background: #f0f4ff; color: #3b4aff;
   border: 2px solid #c7d0ff;
@@ -900,14 +936,19 @@ body {
    RESULT PAGE
    ============================================================ */
 .pt-result-page {
-  width: 100%; max-width: 680px;
+  width: 100%; max-width: 860px;
 }
 .pt-result-header {
-  text-align: center; padding: 40px 36px 28px;
+  text-align: center; padding: 40px 40px 28px;
   background: white; border-radius: 28px 28px 0 0;
   border-bottom: 2px solid #f0f0f0;
 }
-.pt-result-emoji { font-size: 3.5rem; display: block; margin-bottom: 12px; }
+/* Trophy icon wrapper – fixed size, flex centered */
+.pt-result-trophy-wrap {
+  display: flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; border-radius: 18px;
+  background: #fef3c7; margin: 0 auto 14px;
+}
 .pt-result-title {
   font-family: var(--font-display);
   font-size: 1.8rem; font-weight: 900; color: var(--color-text-main);
@@ -915,7 +956,7 @@ body {
 }
 .pt-result-subtitle { font-size: 0.9rem; color: var(--color-text-muted); font-weight: 500; }
 .pt-result-section {
-  background: white; padding: 28px 36px;
+  background: white; padding: 28px 40px;
   border-bottom: 2px solid #f0f0f0;
 }
 .pt-result-section-title {
@@ -926,30 +967,103 @@ body {
 .pt-result-score {
   font-size: 0.82rem; background: var(--color-primary-soft);
   color: var(--color-primary); padding: 4px 12px; border-radius: 99px;
+  white-space: nowrap; flex-shrink: 0;
 }
 .pt-result-all-correct { color: #2d8a00; font-weight: 700; font-size: 0.95rem; }
 .pt-result-na { color: var(--color-text-muted); font-style: italic; font-size: 0.9rem; }
+
+/* Vòng 1 mistakes (keep existing image layout) */
 .pt-result-mistakes { display: flex; flex-direction: column; gap: 12px; }
 .pt-result-mistake-item {
   padding: 14px 18px; border-radius: 14px;
   background: #fafafa; border: 1.5px solid #f0f0f0;
 }
 .pt-result-mistake-item p { margin: 0 0 4px; font-size: 0.88rem; }
-.pt-mistake-topic { color: var(--color-text-muted); }
-.pt-mistake-grammar-tag strong { color: var(--color-primary); }
-.pt-speaking-overall {
-  margin-top: 16px; padding: 16px; border-radius: 14px;
-  border: 2px solid; background: #fafafa;
-  display: flex; gap: 10px; align-items: center;
+.pt-mistake-detail { font-size: 0.88rem; color: var(--color-text-muted); margin-bottom: 4px; }
+.pt-result-image-choices { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+.pt-result-image-choice {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  font-size: 0.85rem; font-weight: 700;
 }
-.pt-speaking-label { font-weight: 700; color: var(--color-text-main); font-size: 0.9rem; }
-.pt-speaking-comment { font-weight: 700; font-size: 0.9rem; }
+.pt-image-choice-wrong { color: #ef4444; }
+.pt-image-choice-correct { color: #16a34a; }
+.pt-result-image-choice img {
+  width: 150px; height: 130px; padding: 8px;
+  object-fit: contain; background: white;
+  border: 2px solid currentColor; border-radius: 12px;
+}
+
+/* ---- VÒNG 2: kid-friendly mistake cards ---- */
+.pt-r2-mistake-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.pt-r2-mistake-card {
+  background: #fafafa; border: 1.5px solid #e5e7eb;
+  border-radius: 16px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pt-r2-word-chip {
+  align-self: flex-start;
+  background: #e0e7ff; color: #3730a3;
+  font-size: 1rem; font-weight: 800;
+  padding: 5px 14px; border-radius: 999px;
+}
+.pt-r2-meaning-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px; border-radius: 10px;
+  font-size: 0.9rem; font-weight: 600;
+}
+.pt-r2-wrong { background: #fee2e2; color: #b91c1c; }
+.pt-r2-correct { background: #dcfce7; color: #15803d; }
+.pt-r2-meaning-text { flex: 1; }
+
+/* ---- VÒNG 3: kid-friendly mistake cards (image left, sentences right) ---- */
+.pt-r3-mistake-list { display: flex; flex-direction: column; gap: 16px; }
+.pt-r3-mistake-card {
+  background: #fafafa; border: 1.5px solid #e5e7eb;
+  border-radius: 16px; padding: 0; overflow: hidden;
+  display: flex; flex-direction: row; align-items: stretch; gap: 0;
+}
+.pt-r3-image {
+  width: 180px; flex-shrink: 0;
+  object-fit: contain; display: block;
+  background: #f0f4ff;
+  align-self: stretch;
+}
+.pt-r3-content {
+  flex: 1; display: flex; flex-direction: column; gap: 10px;
+  min-width: 0; padding: 14px 16px;
+}
+.pt-r3-topic-badge {
+  /* left-aligned, not self-centered */
+  display: inline-block;
+  background: #e0e7ff; color: #3730a3;
+  font-size: 0.78rem; font-weight: 700;
+  padding: 3px 10px; border-radius: 999px;
+  margin-right: auto;
+}
+.pt-r3-sentence-row { display: flex; flex-direction: column; gap: 5px; }
+.pt-r3-row-label { font-size: 0.82rem; font-weight: 700; }
+.pt-r3-wrong .pt-r3-row-label { color: #b91c1c; }
+.pt-r3-correct .pt-r3-row-label { color: #15803d; }
+.pt-r3-sentence-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.pt-r3-chip {
+  padding: 4px 10px; border-radius: 8px;
+  font-size: 0.88rem; font-weight: 700;
+}
+.pt-r3-chip-wrong { background: #fee2e2; color: #b91c1c; }
+.pt-r3-chip-correct { background: #dcfce7; color: #15803d; }
+
+/* CTA */
 .pt-result-cta {
   background: white; border-radius: 0 0 28px 28px;
-  padding: 28px 36px;
+  padding: 28px 40px;
 }
 .pt-start-btn {
-  display: block; width: 100%;
+  display: flex; align-items: center; justify-content: center;
+  gap: 8px; width: 100%;
   padding: 16px; border-radius: 16px;
   background: var(--color-success);
   border: none; border-bottom: 4px solid var(--color-success-dark);
@@ -958,6 +1072,73 @@ body {
   font-family: var(--font-display);
 }
 .pt-start-btn:hover { filter: brightness(1.06); transform: translateY(-2px); }
+
+/* ============================================================
+   TIMER & TIME-UP MODAL
+   ============================================================ */
+.pt-timer-badge {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 100;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: var(--color-surface, #fff);
+  border: 2px solid var(--color-primary, #4f46e5);
+  color: var(--color-primary, #4f46e5);
+  border-radius: 999px;
+  padding: 0.4rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  transition: background 0.3s, color 0.3s, border-color 0.3s;
+}
+.pt-timer-badge.pt-timer-warning {
+  background: #fee2e2;
+  border-color: #ef4444;
+  color: #ef4444;
+  animation: pt-timer-pulse 0.8s ease-in-out infinite;
+}
+@keyframes pt-timer-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+.pt-timer-icon { font-size: 1.1rem; }
+.pt-timer-value { font-variant-numeric: tabular-nums; letter-spacing: 0.05em; }
+
+.pt-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0,0,0,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.pt-modal-box {
+  background: var(--color-surface, #fff);
+  border-radius: 1.5rem;
+  padding: 2.5rem 2rem;
+  max-width: 380px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.22);
+}
+.pt-modal-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+.pt-modal-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--color-text-main, #1e293b);
+  margin-bottom: 0.6rem;
+}
+.pt-modal-desc {
+  font-size: 0.95rem;
+  color: var(--color-text-muted, #64748b);
+  margin-bottom: 1.5rem;
+  line-height: 1.6;
+}
 
 /* ============================================================
    VÒNG 1 MỚI: LISTEN AND CHOOSE IMAGE
@@ -1097,6 +1278,56 @@ body {
   padding: 4px 12px;
   border-radius: 99px;
   border: 1px solid #bbf7d0;
+}
+
+/* Need-study box */
+.pt-need-study-box {
+  border-color: #fcd34d;
+  background: #fffbeb;
+}
+.pt-need-study-tag {
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid #fcd34d;
+}
+
+/* Color legend note */
+.pt-color-legend-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #fffbeb;
+  border: 1.5px solid #fcd34d;
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin-bottom: 4px;
+}
+.pt-color-legend-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #92400e;
+  margin-right: 4px;
+}
+.pt-color-legend-item {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+.pt-color-legend-correct {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+.pt-color-legend-wrong {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
 }
 
 @import "./styles/responsive.css";

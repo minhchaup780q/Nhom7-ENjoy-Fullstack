@@ -16,12 +16,8 @@ async function redirectAfterLogin(userId: number | string | undefined, role: str
     return;
   }
   try {
-    const statusRes = await learningApi.getPlacementTestStatus(Number(userId));
-    // apiClient.get trả về thẳng payload { hasCompleted: boolean }
-    const hasCompleted = Boolean(
-      (statusRes as any)?.hasCompleted ?? (statusRes as any)?.data?.hasCompleted
-    );
-    if (hasCompleted) {
+    const hasInitializedPath = await learningApi.hasInitializedLearningPath(Number(userId));
+    if (hasInitializedPath) {
       navigate('/learn', { replace: true });
     } else {
       navigate('/welcome', { replace: true });

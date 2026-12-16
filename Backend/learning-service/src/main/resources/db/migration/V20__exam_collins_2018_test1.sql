@@ -12,7 +12,7 @@ VALUES (
   25,
   JSON_OBJECT(
     'part1', JSON_OBJECT(
-      'audio_url', '',
+      'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test1/Collins+2018+-+Pre+A1+Starters+-+Test+1+-+Part++(1).mp3',
       'img_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/Collins_Test1/lis_part1.jpg',
       'coordinates', JSON_ARRAY(
         JSON_OBJECT('word', 'Alice', 'x', 0.3369, 'y', 0.2907, 'width', 0.1313, 'height', 0.0442, 'is_example', TRUE),
@@ -24,7 +24,7 @@ VALUES (
       )
     ),
     'part2', JSON_OBJECT(
-      'audio_url', '',
+      'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test1/Collins+2018+-+Pre+A1+Starters+-+Test+1+-+Part++(2).mp3',
       'img_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/Collins_Test1/lis_part2.png',
       'questions', JSON_ARRAY(
         JSON_OBJECT('is_example', TRUE, 'question', 'What''s the number of Lucy''s house?', 'answer_format', '[keyword]', 'keyword', '18'),
@@ -37,7 +37,7 @@ VALUES (
       )
     ),
     'part3', JSON_OBJECT(
-  'audio_url', '',
+  'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test1/Collins+2018+-+Pre+A1+Starters+-+Test+1+-+Part++(3).mp3',
   'questions', JSON_ARRAY(
     JSON_OBJECT(
       'is_example', TRUE,
@@ -102,7 +102,7 @@ VALUES (
   )
 ),
     'part4', JSON_OBJECT(
-      'audio_url', '',
+      'audio_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/exam-final/collins_2018_test1/Collins+2018+-+Pre+A1+Starters+-+Test+1+-+Part++(4).mp3',
       'img_url', 'https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Exam/Collins_Test1/lis_part4.png',
       'coordinates', JSON_ARRAY(
         JSON_OBJECT('word', 'red', 'x', 0.4054, 'y', 0.6253, 'width', 0.1307, 'height', 0.0425, 'is_example', FALSE),

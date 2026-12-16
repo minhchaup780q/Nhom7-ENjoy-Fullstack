@@ -43,6 +43,14 @@ public class UserVocabularyTracking {
     @Column(name = "status", nullable = false, length = 20)
     private VocabTrackingStatus status;
 
+    @Builder.Default
+    @Column(name = "reading_completed")
+    private Boolean readingCompleted = false;
+
+    @Builder.Default
+    @Column(name = "listening_completed")
+    private Boolean listeningCompleted = false;
+
     @Column(name = "image_url", length = 500)
     private String imageUrl;
 

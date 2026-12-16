@@ -207,6 +207,8 @@ export type ExamPhase = 'LIST' | 'INTRO' | 'LISTENING' | 'TRANSITION' | 'READING
 export interface TopicStat {
   topicName: string;
   weakCount: number;
+  readingWeakCount?: number;
+  listeningWeakCount?: number;
   correctCount: number;
   /** "Developing" | "Weak" */
   status: string;

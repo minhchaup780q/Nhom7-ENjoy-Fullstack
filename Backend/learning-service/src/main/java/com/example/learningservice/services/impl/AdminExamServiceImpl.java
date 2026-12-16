@@ -29,7 +29,7 @@ public class AdminExamServiceImpl implements AdminExamService {
 
     private final ExamRepository examRepository;
     private final ExamHistoryRepository examHistoryRepository;
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new com.fasterxml.jackson.databind.ObjectMapper();
 
     private static final List<String> LISTENING_PARTS = List.of("part1", "part2", "part3", "part4");
     private static final List<String> READING_PARTS = List.of("part1", "part2", "part3", "part4", "part5");

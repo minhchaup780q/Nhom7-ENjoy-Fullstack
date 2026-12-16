@@ -142,10 +142,7 @@ public class TopicServiceImpl implements TopicService {
                 learningStatus = "FULL";
             }
 
-            // Không trả về topic đã HIDDEN (ẩn luôn)
-            if ("HIDDEN".equals(learningStatus)) continue;
-
-            // Tính displayTitle
+            // Giữ cả topic HIDDEN trong response để tính tiến độ lộ trình; UI tự ẩn topic này.
             String displayTitle;
             switch (learningStatus) {
                 case "GRAMMAR_ONLY":

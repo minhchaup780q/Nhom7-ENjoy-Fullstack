@@ -22,17 +22,6 @@ import { TargetSelectionScreen } from '../../placement-test/components/TargetSel
 import type { UserExamTarget } from '../../learning/services/learningApi';
 
 // ──────────────────────────────────────────────
-// Fake data dùng cho Target, Progress, Skill
-// ──────────────────────────────────────────────
-const FAKE_GROWTH_DATA = [
-  { date: '01/10', listeningScore: 11, readingScore: 14 },
-  { date: '08/10', listeningScore: 15, readingScore: 19 }, // +4 (+20% -> Xanh), +5 (+20% -> Xanh)
-  { date: '15/10', listeningScore: 16, readingScore: 20 }, // +1 (+5% -> Cam), +1 (+4% -> Cam)
-  { date: '22/10', listeningScore: 12, readingScore: 15 }, // -4 (-20% -> Đỏ), -5 (-20% -> Đỏ)
-  { date: '29/10', listeningScore: 17, readingScore: 21 }, // +5 (+25% -> Xanh), +6 (+24% -> Xanh)
-];
-
-// ──────────────────────────────────────────────
 // Trend Calculation & Chart Helpers
 // Quy định:
 // 1. Ngoại lệ người mới học: Điểm đầu < 25%, chưa từng ≥ 25%, đang tăng → 🟢 Tiến bộ; không tăng → 🔴 Điểm thấp
@@ -548,8 +537,10 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
       const activeTopics = rawTopics.filter((t) => t.learningStatus !== 'HIDDEN');
       const totalTopics = activeTopics.length;
 
-      // 4. Topic hoàn thành khi đã hoàn thành 100% các session chưa skip
-      const completedTopics = activeTopics.filter((t) => (t.progressPercent ?? 0) === 100).length;
+      // 4. Topic hoàn thành khi bé thực sự đã học xong (phải có completedSessions > 0, không tính topic chỉ được miễn)
+      const completedTopics = activeTopics.filter(
+        (t) => (t.completedSessions ?? 0) > 0 && (t.progressPercent ?? 0) >= 100
+      ).length;
       const percentage = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
       const remainingTopics = Math.max(0, totalTopics - completedTopics);
 
@@ -585,7 +576,7 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
 
   const chartData = (vocabStats?.examHistories && vocabStats.examHistories.length > 0)
     ? vocabStats.examHistories
-    : FAKE_GROWTH_DATA;
+    : [];
 
   const achievementStats = calculateAchievementStats(
     chartData,
@@ -834,7 +825,7 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
 
           {/* ── Hàng KPI 2: Target Achievement & Score Consistency ── */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            
+
             {/* Thẻ Target Achievement */}
             <div className="rounded-3xl bg-gradient-to-br from-indigo-50/70 via-sky-50/40 to-white p-7 border border-indigo-200/80 shadow-sm flex flex-col justify-between hover:shadow-md transition-all">
               <div>
@@ -847,20 +838,20 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                   </div>
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100/80 text-indigo-700">Chuẩn kỳ thi</span>
                 </div>
-                <div className="my-4">
-                  <div className="flex items-baseline gap-3">
-                    <span className="text-4xl font-black text-indigo-600 font-display">{achievementStats.percentage}%</span>
-                    <span className="text-sm text-slate-600 font-medium">
-                      {achievementStats.passedCount}/{achievementStats.totalExams} bài đạt mục tiêu
-                    </span>
+                {chartData.length > 0 ? (
+                  <div className="my-4">
+                    <div className="flex items-baseline gap-3">
+                      <span className="text-4xl font-black text-indigo-600 font-display">{achievementStats.percentage}%</span>
+                      <span className="text-sm text-slate-600 font-medium">
+                        {achievementStats.passedCount}/{achievementStats.totalExams} bài đạt mục tiêu
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </div>
-              <div className="p-4 rounded-2xl bg-white/95 border border-indigo-100 flex items-center justify-between shadow-xs">
-                <span className="text-xs text-slate-600 font-medium">Lần thi thử sắp tới sẽ cập nhật tỷ lệ này</span>
-                <button className="px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white font-bold text-xs hover:bg-indigo-700 transition-colors shadow-xs">
-                  Chi tiết
-                </button>
+                ) : (
+                  <div className="my-4 py-4">
+                    <p className="text-sm font-semibold text-slate-500">Hãy bắt đầu làm bài thi khi sẵn sàng để xem sự tiến bộ nhé!</p>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -878,37 +869,45 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                     </div>
                   </div>
                   <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-purple-100 text-purple-700">
-                    {consistencyStats.isReadyForRealExam ? 'Ổn định' : 'Cần rèn luyện'}
+                    {chartData.length > 0 ? (consistencyStats.isReadyForRealExam ? 'Ổn định' : 'Cần rèn luyện') : 'Chưa có dữ liệu'}
                   </span>
                 </div>
-                <div className="my-3">
-                  <span className="text-4xl font-extrabold text-purple-700 tracking-tight font-display">
-                    ±{consistencyStats.stdDev.toString().replace('.', ',')}
-                  </span>
-                </div>
+                {chartData.length > 0 ? (
+                  <div className="my-3">
+                    <span className="text-4xl font-extrabold text-purple-700 tracking-tight font-display">
+                      ±{consistencyStats.stdDev.toString().replace('.', ',')}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="my-4 py-4">
+                    <p className="text-sm font-semibold text-slate-500">Hãy bắt đầu làm bài thi khi sẵn sàng để xem sự tiến bộ nhé!</p>
+                  </div>
+                )}
               </div>
               {/* Kết luận Box */}
-              {consistencyStats.isReadyForRealExam ? (
-                <div className="rounded-2xl bg-gradient-to-r from-emerald-100/95 to-teal-50 p-4 flex items-start gap-3 mt-3 border border-emerald-300 shadow-xs">
-                  <CheckBadgeIcon className="w-[24px] h-[24px] text-emerald-600  shrink-0 mt-0.5" />
-                  <div className="flex flex-col">
-                    <span className="text-xs md:text-sm text-emerald-950 font-bold leading-snug">Đã sẵn sàng để Thử sức thi thật</span>
-                    <span className="text-xs text-emerald-900 mt-0.5 font-medium">
-                      5 bài gần nhất đạt target và độ lệch chuẩn thấp (≤ 3 câu).
-                    </span>
+              {chartData.length > 0 ? (
+                consistencyStats.isReadyForRealExam ? (
+                  <div className="rounded-2xl bg-gradient-to-r from-emerald-100/95 to-teal-50 p-4 flex items-start gap-3 mt-3 border border-emerald-300 shadow-xs">
+                    <CheckBadgeIcon className="w-[24px] h-[24px] text-emerald-600 shrink-0 mt-0.5" />
+                    <div className="flex flex-col">
+                      <span className="text-xs md:text-sm text-emerald-950 font-bold leading-snug">Đã sẵn sàng để Thử sức thi thật</span>
+                      <span className="text-xs text-emerald-900 mt-0.5 font-medium">
+                        5 bài gần nhất đạt target và độ lệch chuẩn thấp (≤ 3 câu).
+                      </span>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl bg-gradient-to-r from-amber-100/95 to-amber-50 p-4 flex items-start gap-3 mt-3 border border-amber-300 shadow-xs">
-                  <ExclamationTriangleIcon className="w-[24px] h-[24px] text-amber-600  shrink-0 mt-0.5" />
-                  <div className="flex flex-col">
-                    <span className="text-xs md:text-sm text-amber-950 font-bold leading-snug">Chưa sẵn sàng, cần luyện tập thêm</span>
-                    <span className="text-xs text-amber-900 mt-0.5 font-medium">
-                      Cần đạt target 5 bài gần nhất và giữ độ lệch chuẩn ≤ 3 câu.
-                    </span>
+                ) : (
+                  <div className="rounded-2xl bg-gradient-to-r from-amber-100/95 to-amber-50 p-4 flex items-start gap-3 mt-3 border border-amber-300 shadow-xs">
+                    <ExclamationTriangleIcon className="w-[24px] h-[24px] text-amber-600 shrink-0 mt-0.5" />
+                    <div className="flex flex-col">
+                      <span className="text-xs md:text-sm text-amber-950 font-bold leading-snug">Chưa sẵn sàng, cần luyện tập thêm</span>
+                      <span className="text-xs text-amber-900 mt-0.5 font-medium">
+                        Cần đạt target 5 bài gần nhất và giữ độ lệch chuẩn ≤ 3 câu.
+                      </span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )
+              ) : null}
             </div>
           </div>
 
@@ -930,61 +929,46 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                   </span>
                 </div>
 
-                {/* Legend Bar */}
-                <div className="flex items-center gap-4 py-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span className="text-xs font-medium text-slate-600">Tiến bộ</span>
+                {chartData.length > 0 ? (
+                  <>
+                    {/* Legend Bar */}
+                    <div className="flex items-center gap-4 py-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span className="text-xs font-medium text-slate-600">Tiến bộ</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-1.5 rounded-full bg-amber-500"></span>
+                        <span className="text-xs font-medium text-slate-600">Ổn định</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-1.5 rounded-full bg-rose-500"></span>
+                        <span className="text-xs font-medium text-slate-600">Giảm</span>
+                      </div>
+                    </div>
+                    <div className="h-64 mt-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={chartData} margin={{ top: 15, right: 15, bottom: 5, left: 0 }}>
+                          <defs>
+                            <linearGradient id="listening-growth-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                              {generateGradientStops(chartData, 'listeningScore', 20, '#10b981')}
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" strokeWidth={1} />
+                          <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} tickMargin={10} axisLine={false} tickLine={false} />
+                          <YAxis domain={[0, 20]} ticks={[0, 5, 10, 15, 20]} tickFormatter={(val) => `${val} câu`} tick={{ fontSize: 11, fill: '#94a3b8' }} width={55} axisLine={false} tickLine={false} />
+                          <Tooltip content={<GrowthTooltip maxScore={20} dataKeyName="listeningScore" data={chartData} skillName="Listening" />} />
+                          <ReferenceLine y={userTarget.listeningMinScore} stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="5 5" label={{ position: 'insideTopRight', value: `Mục tiêu: ${userTarget.listeningMinScore} câu (${userTarget.listeningShields} khiên)`, fill: '#d97706', fontSize: 11, fontWeight: 700 }} />
+                          <Line type="monotone" name="Listening" dataKey="listeningScore" stroke="url(#listening-growth-gradient)" strokeWidth={3.5} dot={(props: any) => renderCustomDot(props, chartData, 'listeningScore', 20)} activeDot={(props: any) => renderActiveDot(props, chartData, 'listeningScore', 20)} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </>
+                ) : (
+                  <div className="py-12">
+                    <p className="text-sm font-semibold text-slate-500">Hãy bắt đầu làm bài thi khi sẵn sàng để xem sự tiến bộ nhé!</p>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-amber-500"></span>
-                    <span className="text-xs font-medium text-slate-600">Ổn định</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-rose-500"></span>
-                    <span className="text-xs font-medium text-slate-600">Giảm</span>
-                  </div>
-                </div>
-
-                <div className="h-64 mt-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData} margin={{ top: 15, right: 15, bottom: 5, left: 0 }}>
-                      <defs>
-                        <linearGradient id="listening-growth-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                          {generateGradientStops(chartData, 'listeningScore', 20, '#10b981')}
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" strokeWidth={1} />
-                      <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} tickMargin={10} axisLine={false} tickLine={false} />
-                      <YAxis
-                        domain={[0, 20]}
-                        ticks={[0, 5, 10, 15, 20]}
-                        tickFormatter={(val) => `${val} câu`}
-                        tick={{ fontSize: 11, fill: '#94a3b8' }}
-                        width={55}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip content={<GrowthTooltip maxScore={20} dataKeyName="listeningScore" data={chartData} skillName="Listening" />} />
-                      <ReferenceLine
-                        y={userTarget.listeningMinScore}
-                        stroke="#f59e0b"
-                        strokeWidth={1.5}
-                        strokeDasharray="5 5"
-                        label={{ position: 'insideTopRight', value: `Mục tiêu: ${userTarget.listeningMinScore} câu (${userTarget.listeningShields} khiên)`, fill: '#d97706', fontSize: 11, fontWeight: 700 }}
-                      />
-                      <Line
-                        type="monotone"
-                        name="Listening"
-                        dataKey="listeningScore"
-                        stroke="url(#listening-growth-gradient)"
-                        strokeWidth={3.5}
-                        dot={(props: any) => renderCustomDot(props, chartData, 'listeningScore', 20)}
-                        activeDot={(props: any) => renderActiveDot(props, chartData, 'listeningScore', 20)}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
+                )}
               </div>
             </div>
 
@@ -1003,61 +987,46 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                   </span>
                 </div>
 
-                {/* Legend Bar */}
-                <div className="flex items-center gap-4 py-3">
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-emerald-500"></span>
-                    <span className="text-xs font-medium text-slate-600">Tiến bộ</span>
+                {chartData.length > 0 ? (
+                  <>
+                    {/* Legend Bar */}
+                    <div className="flex items-center gap-4 py-3">
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-1.5 rounded-full bg-emerald-500"></span>
+                        <span className="text-xs font-medium text-slate-600">Tiến bộ</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-1.5 rounded-full bg-amber-500"></span>
+                        <span className="text-xs font-medium text-slate-600">Ổn định</span>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="w-3 h-1.5 rounded-full bg-rose-500"></span>
+                        <span className="text-xs font-medium text-slate-600">Giảm</span>
+                      </div>
+                    </div>
+                    <div className="h-64 mt-2">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={chartData} margin={{ top: 15, right: 15, bottom: 5, left: 0 }}>
+                          <defs>
+                            <linearGradient id="reading-growth-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                              {generateGradientStops(chartData, 'readingScore', 25, '#0284c7')}
+                            </linearGradient>
+                          </defs>
+                          <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" strokeWidth={1} />
+                          <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} tickMargin={10} axisLine={false} tickLine={false} />
+                          <YAxis domain={[0, 25]} ticks={[0, 5, 10, 15, 20, 25]} tickFormatter={(val) => `${val} câu`} tick={{ fontSize: 11, fill: '#94a3b8' }} width={55} axisLine={false} tickLine={false} />
+                          <Tooltip content={<GrowthTooltip maxScore={25} dataKeyName="readingScore" data={chartData} skillName="Reading & Writing" />} />
+                          <ReferenceLine y={userTarget.readingMinScore} stroke="#f59e0b" strokeWidth={1.5} strokeDasharray="5 5" label={{ position: 'insideTopRight', value: `Mục tiêu: ${userTarget.readingMinScore} câu (${userTarget.readingShields} khiên)`, fill: '#d97706', fontSize: 11, fontWeight: 700 }} />
+                          <Line type="monotone" name="Reading & Writing" dataKey="readingScore" stroke="url(#reading-growth-gradient)" strokeWidth={3.5} dot={(props: any) => renderCustomDot(props, chartData, 'readingScore', 25)} activeDot={(props: any) => renderActiveDot(props, chartData, 'readingScore', 25)} />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </>
+                ) : (
+                  <div className="py-12">
+                    <p className="text-sm font-semibold text-slate-500">Hãy bắt đầu làm bài thi khi sẵn sàng để xem sự tiến bộ nhé!</p>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-amber-500"></span>
-                    <span className="text-xs font-medium text-slate-600">Ổn định</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-rose-500"></span>
-                    <span className="text-xs font-medium text-slate-600">Giảm</span>
-                  </div>
-                </div>
-
-                <div className="h-64 mt-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={chartData} margin={{ top: 15, right: 15, bottom: 5, left: 0 }}>
-                      <defs>
-                        <linearGradient id="reading-growth-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-                          {generateGradientStops(chartData, 'readingScore', 25, '#0284c7')}
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" strokeWidth={1} />
-                      <XAxis dataKey="date" tick={{ fontSize: 12, fill: '#64748b' }} tickMargin={10} axisLine={false} tickLine={false} />
-                      <YAxis
-                        domain={[0, 25]}
-                        ticks={[0, 5, 10, 15, 20, 25]}
-                        tickFormatter={(val) => `${val} câu`}
-                        tick={{ fontSize: 11, fill: '#94a3b8' }}
-                        width={55}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip content={<GrowthTooltip maxScore={25} dataKeyName="readingScore" data={chartData} skillName="Reading & Writing" />} />
-                      <ReferenceLine
-                        y={userTarget.readingMinScore}
-                        stroke="#f59e0b"
-                        strokeWidth={1.5}
-                        strokeDasharray="5 5"
-                        label={{ position: 'insideTopRight', value: `Mục tiêu: ${userTarget.readingMinScore} câu (${userTarget.readingShields} khiên)`, fill: '#d97706', fontSize: 11, fontWeight: 700 }}
-                      />
-                      <Line
-                        type="monotone"
-                        name="Reading & Writing"
-                        dataKey="readingScore"
-                        stroke="url(#reading-growth-gradient)"
-                        strokeWidth={3.5}
-                        dot={(props: any) => renderCustomDot(props, chartData, 'readingScore', 25)}
-                        activeDot={(props: any) => renderActiveDot(props, chartData, 'readingScore', 25)}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
+                )}
               </div>
             </div>
 
