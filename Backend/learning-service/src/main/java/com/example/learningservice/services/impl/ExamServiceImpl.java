@@ -3,8 +3,10 @@ package com.example.learningservice.services.impl;
 import com.example.learningservice.dto.*;
 import com.example.learningservice.entities.Exam;
 import com.example.learningservice.entities.ExamHistory;
+import com.example.learningservice.entities.UserRankProfile;
 import com.example.learningservice.repositories.ExamHistoryRepository;
 import com.example.learningservice.repositories.ExamRepository;
+import com.example.learningservice.repositories.UserRankProfileRepository;
 import com.example.learningservice.services.ExamService;
 import com.example.learningservice.services.VocabularyTrackingService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -27,6 +29,7 @@ public class ExamServiceImpl implements ExamService {
 
     private final ExamRepository examRepository;
     private final ExamHistoryRepository examHistoryRepository;
+    private final UserRankProfileRepository userRankProfileRepository;
     private final ObjectMapper objectMapper;
     private final VocabularyTrackingService vocabularyTrackingService;
 
@@ -214,6 +217,64 @@ public class ExamServiceImpl implements ExamService {
                 .listeningPayload(exam.getListeningPayload())
                 .readingPayload(exam.getReadingPayload())
                 .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DecliningStudentResponse> getDecliningStudents() {
+        List<ExamHistory> allHistories = examHistoryRepository.findAllOrderByUserAndDate();
+
+        // Group by userId, maintaining order (ASC by completedAt)
+        Map<Long, List<ExamHistory>> byUser = new java.util.LinkedHashMap<>();
+        for (ExamHistory h : allHistories) {
+            byUser.computeIfAbsent(h.getUserId(), k -> new ArrayList<>()).add(h);
+        }
+
+        List<DecliningStudentResponse> result = new ArrayList<>();
+
+        for (Map.Entry<Long, List<ExamHistory>> entry : byUser.entrySet()) {
+            List<ExamHistory> histories = entry.getValue();
+            if (histories.size() < 3) continue;
+
+            // Check consecutive drops from the end (most recent)
+            int drops = 0;
+            for (int i = histories.size() - 1; i > 0; i--) {
+                if (histories.get(i).getTotalCorrect() < histories.get(i - 1).getTotalCorrect()) {
+                    drops++;
+                } else {
+                    break;
+                }
+            }
+
+            if (drops >= 3) {
+                Long userId = entry.getKey();
+                UserRankProfile profile = userRankProfileRepository.findByUserId(userId).orElse(null);
+
+                // Take last (drops+1) scores to show the decline
+                int start = Math.max(0, histories.size() - drops - 1);
+                List<DecliningStudentResponse.ScoreSnapshot> snapshots = new ArrayList<>();
+                for (int i = start; i < histories.size(); i++) {
+                    ExamHistory h = histories.get(i);
+                    snapshots.add(DecliningStudentResponse.ScoreSnapshot.builder()
+                            .totalCorrect(h.getTotalCorrect())
+                            .totalQuestions(h.getTotalQuestions())
+                            .examTitle(h.getExam().getTitle())
+                            .completedAt(h.getCompletedAt())
+                            .build());
+                }
+
+                result.add(DecliningStudentResponse.builder()
+                        .userId(userId)
+                        .username(profile != null ? profile.getUsername() : "User #" + userId)
+                        .avatarUrl(profile != null ? profile.getAvatarUrl() : null)
+                        .recentScores(snapshots)
+                        .consecutiveDrops(drops)
+                        .build());
+            }
+        }
+
+        result.sort((a, b) -> Integer.compare(b.getConsecutiveDrops(), a.getConsecutiveDrops()));
+        return result;
     }
 
     // -------------------------------------------------------

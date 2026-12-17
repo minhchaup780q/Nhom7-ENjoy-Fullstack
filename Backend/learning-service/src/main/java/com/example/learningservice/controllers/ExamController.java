@@ -1,5 +1,6 @@
 package com.example.learningservice.controllers;
 
+import com.example.learningservice.dto.DecliningStudentResponse;
 import com.example.learningservice.dto.ExamDetailResponse;
 import com.example.learningservice.dto.ExamHistoryDetailResponse;
 import com.example.learningservice.dto.ExamHistoryItemResponse;
@@ -66,5 +67,14 @@ public class ExamController {
     @GetMapping("/history/{historyId}")
     public ResponseEntity<ExamHistoryDetailResponse> getHistoryDetail(@PathVariable Long historyId) {
         return ResponseEntity.ok(examService.getHistoryDetail(historyId));
+    }
+
+    /**
+     * Lấy danh sách học sinh có điểm thi giảm liên tục >= 3 lần (dành cho admin).
+     * GET /api/exams/declining-students
+     */
+    @GetMapping("/declining-students")
+    public ResponseEntity<List<DecliningStudentResponse>> getDecliningStudents() {
+        return ResponseEntity.ok(examService.getDecliningStudents());
     }
 }

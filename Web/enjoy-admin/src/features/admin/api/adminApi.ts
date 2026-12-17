@@ -28,6 +28,21 @@ export interface CohortRow {
   churn14Rate: number | null;
 }
 
+export interface ScoreSnapshot {
+  totalCorrect: number;
+  totalQuestions: number;
+  examTitle: string;
+  completedAt: string;
+}
+
+export interface DecliningStudent {
+  userId: number;
+  username: string;
+  avatarUrl: string | null;
+  recentScores: ScoreSnapshot[];
+  consecutiveDrops: number;
+}
+
 export const adminApi = {
   getUserCount: async (): Promise<UserCountResponse> => {
     return apiClient.get<UserCountResponse>('/api/admin/users/count');
@@ -43,5 +58,8 @@ export const adminApi = {
   },
   getActivityStats: async (): Promise<Record<string, number>> => {
     return apiClient.get<Record<string, number>>('/api/admin/users/activity/stats');
+  },
+  getDecliningStudents: async (): Promise<DecliningStudent[]> => {
+    return apiClient.get<DecliningStudent[]>('/api/exams/declining-students');
   },
 };

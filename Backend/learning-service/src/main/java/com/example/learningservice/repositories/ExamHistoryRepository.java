@@ -23,4 +23,10 @@ public interface ExamHistoryRepository extends JpaRepository<ExamHistory, Long> 
      */
     @Query("SELECT eh.exam.id, COUNT(eh) FROM ExamHistory eh GROUP BY eh.exam.id")
     List<Object[]> countAttemptsGroupedByExam();
+
+    /**
+     * Lấy tất cả lịch sử làm bài, sắp xếp theo userId rồi completedAt tăng dần.
+     */
+    @Query("SELECT eh FROM ExamHistory eh JOIN FETCH eh.exam ORDER BY eh.userId, eh.completedAt ASC")
+    List<ExamHistory> findAllOrderByUserAndDate();
 }
