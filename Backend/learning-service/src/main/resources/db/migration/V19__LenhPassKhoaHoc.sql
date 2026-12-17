@@ -11,6 +11,6 @@ SELECT
 FROM `sessions`
 ON DUPLICATE KEY UPDATE 
   `status` = 'FINISH',
-  `completed_at` = NOW(),
+  `completed_at` = NOW(),12qz
   `duration_seconds` = 120,
   `update_at` = NOW();
