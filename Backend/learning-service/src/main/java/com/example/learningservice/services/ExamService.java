@@ -1,5 +1,6 @@
 package com.example.learningservice.services;
 
+import com.example.learningservice.dto.DecliningStudentResponse;
 import com.example.learningservice.dto.ExamDetailResponse;
 import com.example.learningservice.dto.ExamHistoryDetailResponse;
 import com.example.learningservice.dto.ExamHistoryItemResponse;
@@ -25,4 +26,7 @@ public interface ExamService {
 
     /** Lấy chi tiết một lần làm bài (gồm đáp án user + đề thi để so sánh). */
     ExamHistoryDetailResponse getHistoryDetail(Long historyId);
+
+    /** Lấy danh sách học sinh có điểm thi giảm liên tục >= 3 lần. */
+    List<DecliningStudentResponse> getDecliningStudents();
 }
