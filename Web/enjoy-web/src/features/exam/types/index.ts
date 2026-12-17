@@ -245,6 +245,34 @@ export interface BlankDetail {
   options: string[];
 }
 
+// ================================================================
+// EXAM HISTORY - Lịch sử làm bài
+// ================================================================
+export interface ExamHistoryItem {
+  id: number;
+  examId: number;
+  examTitle: string;
+  examType: string;
+  totalCorrect: number;
+  totalQuestions: number;
+  listeningShields: number;
+  readingShields: number;
+  partScores: {
+    listening: PartScoreDetail;
+    reading: PartScoreDetail;
+  };
+  completedAt: string;
+}
+
+export interface ExamHistoryDetail extends ExamHistoryItem {
+  answersPayload: {
+    listening: Record<string, PartAnswer[]>;
+    reading: Record<string, PartAnswer[]>;
+  };
+  listeningPayload: ListeningPayload;
+  readingPayload: ReadingPayload;
+}
+
 export interface VocabAiChallenge {
   id?: number;
   userId?: number;

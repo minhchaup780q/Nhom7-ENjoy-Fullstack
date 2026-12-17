@@ -589,6 +589,36 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
     userTarget.readingMinScore
   );
 
+  const listeningDropInfo = (() => {
+    const n = chartData.length;
+    if (n < 2) return null;
+    const latest = chartData[n - 1]?.listeningScore ?? 0;
+    const prev = chartData[n - 2]?.listeningScore ?? 0;
+    const drop = prev - latest;
+    const isConsecutive =
+      n >= 3 &&
+      (chartData[n - 1]?.listeningScore ?? 0) < (chartData[n - 2]?.listeningScore ?? 0) &&
+      (chartData[n - 2]?.listeningScore ?? 0) < (chartData[n - 3]?.listeningScore ?? 0);
+    if (isConsecutive) return { type: 'consecutive' as const, drop };
+    if (drop > 3) return { type: 'single' as const, drop };
+    return null;
+  })();
+
+  const readingDropInfo = (() => {
+    const n = chartData.length;
+    if (n < 2) return null;
+    const latest = chartData[n - 1]?.readingScore ?? 0;
+    const prev = chartData[n - 2]?.readingScore ?? 0;
+    const drop = prev - latest;
+    const isConsecutive =
+      n >= 3 &&
+      (chartData[n - 1]?.readingScore ?? 0) < (chartData[n - 2]?.readingScore ?? 0) &&
+      (chartData[n - 2]?.readingScore ?? 0) < (chartData[n - 3]?.readingScore ?? 0);
+    if (isConsecutive) return { type: 'consecutive' as const, drop };
+    if (drop > 3) return { type: 'single' as const, drop };
+    return null;
+  })();
+
   return (
     <div className="min-h-screen bg-surface pb-16">
       <main className="w-full flex-1 max-w-5xl mx-auto px-6 py-8">
@@ -963,6 +993,35 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
+                    {listeningDropInfo && (
+                      listeningDropInfo.type === 'consecutive' ? (
+                        <div className="mt-4 p-4 rounded-2xl bg-indigo-50 border border-indigo-200 flex flex-col gap-3">
+                          <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                              <SpeakerWaveIcon className="w-[18px] h-[18px]" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-bold text-indigo-900">Điểm Listening đang giảm dần qua 3 bài gần nhất</p>
+                              <p className="text-xs text-indigo-700 mt-0.5 font-medium">Hãy dành thời gian ôn lại lỗi sai cũ trước khi làm thêm đề mới — bạn sẽ tiến bộ nhanh thôi!</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => navigate('/practice/personalization?round=LISTENING&topic=ALL')}
+                            className="self-start px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs active:scale-95"
+                          >
+                            Ôn luyện Listening ngay
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                          <SparklesIcon className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                          <p className="text-xs font-semibold text-amber-800">
+                            Bài này Listening giảm {listeningDropInfo.drop} câu so với lần trước. Không sao, giữ vững tinh thần — bài tiếp theo bạn sẽ làm tốt hơn!
+                          </p>
+                        </div>
+                      )
+                    )}
                   </>
                 ) : (
                   <div className="py-12">
@@ -1021,6 +1080,35 @@ export const ExamStatsPage: React.FC<ExamStatsPageProps> = ({ parentMode = false
                         </LineChart>
                       </ResponsiveContainer>
                     </div>
+                    {readingDropInfo && (
+                      readingDropInfo.type === 'consecutive' ? (
+                        <div className="mt-4 p-4 rounded-2xl bg-sky-50 border border-sky-200 flex flex-col gap-3">
+                          <div className="flex items-start gap-3">
+                            <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0">
+                              <BookOpenIcon className="w-[18px] h-[18px]" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-bold text-sky-900">Điểm Reading &amp; Writing đang giảm dần qua 3 bài gần nhất</p>
+                              <p className="text-xs text-sky-700 mt-0.5 font-medium">Hãy dành thời gian ôn lại lỗi sai cũ trước khi làm thêm đề mới — bạn sẽ tiến bộ nhanh thôi!</p>
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => navigate('/practice/personalization?round=READING&topic=ALL')}
+                            className="self-start px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition-colors cursor-pointer shadow-xs active:scale-95"
+                          >
+                            Ôn luyện Reading &amp; Writing ngay
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="mt-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3">
+                          <SparklesIcon className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                          <p className="text-xs font-semibold text-amber-800">
+                            Bài này Reading &amp; Writing giảm {readingDropInfo.drop} câu so với lần trước. Không sao, giữ vững tinh thần — bài tiếp theo bạn sẽ làm tốt hơn!
+                          </p>
+                        </div>
+                      )
+                    )}
                   </>
                 ) : (
                   <div className="py-12">

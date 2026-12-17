@@ -15,16 +15,7 @@ import { PlacementTestPage } from '../features/placement-test/components/Placeme
 import { ExamPage } from '../features/exam/components/ExamPage';
 import { LeaderboardPage } from '../features/leaderboard/components/LeaderboardPage';
 
-import { AdminDashboard } from '../features/admin/components/AdminDashboard';
-import { AdminLessons } from '../features/admin/components/AdminLessons';
-import { AdminExams } from '../features/admin/components/AdminExams';
-import { AdminExamDetail } from '../features/admin/components/AdminExamDetail';
-import { AdminUsers } from '../features/admin/components/AdminUsers';
-import { AdminSystem } from '../features/admin/components/AdminSystem';
-import { AdminProfile } from '../features/admin/components/AdminProfile';
 import { ParentDashboardPage } from '../features/parent/components/ParentDashboardPage';
-
-import { isAdminRole } from '../features/auth/types';
 
 interface ProtectedRouteProps {
   isAuthenticated: boolean;
@@ -39,24 +30,9 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ isAuthenticated }) => {
   return <Outlet />;
 };
 
-interface AdminRouteProps {
-  isAuthenticated: boolean;
-  role?: string;
-}
-
-const AdminRoute: React.FC<AdminRouteProps> = ({ isAuthenticated, role }) => {
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
-  if (!isAdminRole(role)) {
-    return <Navigate to="/learn" replace />;
-  }
-  return <Outlet />;
-};
-
 
 export const AppRoutes: React.FC = () => {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated } = useAuthStore();
 
   return (
     <Routes>
@@ -91,48 +67,14 @@ export const AppRoutes: React.FC = () => {
         <Route path="/pronunciation" element={<PronunciationGuidePage />} />
       </Route>
 
-      {/* Admin Routes */}
-      <Route element={<AdminRoute isAuthenticated={isAuthenticated} role={user?.role} />}>
-        <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
-        <Route path="/admin/dashboard" element={<AdminDashboard />} />
-        <Route path="/admin/lessons" element={<AdminLessons />} />
-        <Route path="/admin/exams" element={<AdminExams />} />
-        <Route path="/admin/exams/:examId" element={<AdminExamDetail />} />
-        <Route path="/admin/users" element={<AdminUsers />} />
-        <Route path="/admin/system" element={<AdminSystem />} />
-        <Route path="/admin/profile" element={<AdminProfile />} />
-      </Route>
-
       {/* Redirect Routes */}
       <Route
         path="/"
-        element={
-          <Navigate
-            to={
-              isAuthenticated
-                ? isAdminRole(user?.role)
-                  ? '/admin/dashboard'
-                  : '/learn'
-                : '/login'
-            }
-            replace
-          />
-        }
+        element={<Navigate to={isAuthenticated ? '/learn' : '/login'} replace />}
       />
       <Route
         path="*"
-        element={
-          <Navigate
-            to={
-              isAuthenticated
-                ? isAdminRole(user?.role)
-                  ? '/admin/dashboard'
-                  : '/learn'
-                : '/login'
-            }
-            replace
-          />
-        }
+        element={<Navigate to={isAuthenticated ? '/learn' : '/login'} replace />}
       />
 
     </Routes>
