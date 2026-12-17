@@ -1,15 +1,14 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useExamStore } from '../store/useExamStore';
-import { ShieldCheckIcon, ArrowPathIcon, BookmarkIcon, SparklesIcon, TrophyIcon, HandThumbUpIcon, FireIcon, LightBulbIcon, LockClosedIcon } from '@heroicons/react/24/solid';
-import { SpeakerWaveIcon, BookOpenIcon, ExclamationCircleIcon } from '@heroicons/react/24/outline';
+import { ShieldCheckIcon, ArrowPathIcon, SparklesIcon, LockClosedIcon } from '@heroicons/react/24/solid';
 
 const Shield: React.FC<{ filled: boolean }> = ({ filled }) => (
-  <ShieldCheckIcon className={`w-8 h-8 ${filled ? 'text-primary' : 'text-gray-200'}`} />
+  <ShieldCheckIcon className={`w-7 h-7 ${filled ? 'text-primary' : 'text-gray-200'}`} />
 );
 
 const ShieldRow: React.FC<{ count: number; max?: number }> = ({ count, max = 5 }) => (
-  <div className="flex gap-1.5">
+  <div className="flex gap-1">
     {Array.from({ length: max }).map((_, i) => (
       <Shield key={i} filled={i < count} />
     ))}
@@ -23,13 +22,6 @@ export const ExamResultPage: React.FC = () => {
 
   const pct = Math.round((result.totalCorrect / result.totalQuestions) * 100);
 
-  const getEmoji = () => {
-    if (pct >= 90) return <TrophyIcon className="w-12 h-12 text-amber-500 mx-auto" />;
-    if (pct >= 70) return <SparklesIcon className="w-12 h-12 text-sky-500 mx-auto" />;
-    if (pct >= 50) return <HandThumbUpIcon className="w-12 h-12 text-emerald-500 mx-auto" />;
-    return <FireIcon className="w-12 h-12 text-orange-500 mx-auto" />;
-  };
-
   const getMessage = () => {
     if (pct >= 90) return 'Xuất sắc! Bạn đã làm rất tốt!';
     if (pct >= 70) return 'Tốt lắm! Kết quả ấn tượng!';
@@ -37,111 +29,93 @@ export const ExamResultPage: React.FC = () => {
     return 'Đừng nản lòng! Luyện tập thêm là bạn sẽ tiến bộ!';
   };
 
-  const PartRow: React.FC<{ label: string; correct: number; total: number }> = ({ label, correct, total }) => (
-    <div className="flex items-center justify-between text-sm py-1.5 border-b border-border/50 last:border-0">
-      <span className="text-text-muted">{label}</span>
-      <span className={`font-bold ${correct === total ? 'text-[#58cc02]' : 'text-text-main'}`}>
-        {correct}/{total}
-      </span>
-    </div>
-  );
-
   const wrongVocabByTopic = result.wrongVocabByTopic;
   const hasWrongVocab = wrongVocabByTopic && Object.keys(wrongVocabByTopic).length > 0;
 
   return (
-    <div className="flex-1 flex flex-col items-center justify-start py-8 px-4 max-w-2xl mx-auto w-full gap-6">
-      {/* Hero */}
-      <div className="text-center">
-        <div className="text-6xl mb-3">{getEmoji()}</div>
-        <h1 className="text-2xl font-display font-extrabold text-text-main mb-1">Kết Quả Bài Thi</h1>
-        <p className="text-sm text-text-muted">{currentExam?.title}</p>
+    <div className="flex-1 flex flex-col items-center justify-start py-10 px-4 max-w-2xl mx-auto w-full gap-5">
+
+      {/* ── Hero ── */}
+      <div className="w-full rounded-3xl bg-gradient-to-br from-primary/10 via-sky-50 to-white border border-primary/15 p-8 text-center shadow-sm">
+        <p className="text-xs font-bold uppercase tracking-widest text-primary/60 mb-1">{currentExam?.title}</p>
+        <h1 className="text-2xl font-display font-extrabold text-slate-900 mb-5">Kết Quả Bài Thi</h1>
+        <div className="flex items-baseline justify-center gap-2 mb-2">
+          <span className="text-6xl font-display font-black text-primary leading-none">{result.totalCorrect}</span>
+          <span className="text-2xl font-bold text-slate-400">/ {result.totalQuestions}</span>
+        </div>
+        <div className="inline-flex items-center gap-2 mt-3 px-4 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs">
+          <span className="text-sm font-black text-slate-700">{pct}%</span>
+          <span className="w-px h-3.5 bg-slate-200" />
+          <span className="text-sm font-medium text-slate-500">{getMessage()}</span>
+        </div>
       </div>
 
-      {/* Total Score */}
-      <div className="bg-primary/10 border-2 border-primary/20 rounded-3xl p-6 text-center w-full">
-        <p className="text-sm font-bold text-primary mb-1">Tổng điểm</p>
-        <p className="text-5xl font-display font-extrabold text-primary">
-          {result.totalCorrect}<span className="text-2xl text-primary/60">/{result.totalQuestions}</span>
-        </p>
-        <p className="text-sm text-primary/70 mt-1">{pct}% · {getMessage()}</p>
-      </div>
-
-      {/* Shields */}
+      {/* ── Shields ── */}
       <div className="grid grid-cols-2 gap-4 w-full">
-        {/* Listening */}
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
-            <SpeakerWaveIcon className="w-5 h-5 text-primary" />
-            <p className="font-bold text-sm text-text-main">Phần Nghe</p>
-          </div>
-          <p className="text-2xl font-display font-extrabold text-text-main mb-2">
-            {result.listeningCorrect}<span className="text-base text-text-muted">/{result.listeningTotal}</span>
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Phần Nghe</p>
+          <p className="text-2xl font-display font-extrabold text-slate-900 mb-3">
+            {result.listeningCorrect}<span className="text-base font-semibold text-slate-400"> / {result.listeningTotal}</span>
           </p>
           <ShieldRow count={result.listeningShields} />
-          <p className="text-xs text-text-muted mt-1.5">{result.listeningShields}/5 khiên</p>
+          <p className="text-xs text-slate-400 mt-2">{result.listeningShields} / 5 khiên</p>
         </div>
 
-        {/* Reading */}
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
-          <div className="flex items-center gap-2 mb-3">
-            <BookOpenIcon className="w-5 h-5 text-emerald-600" />
-            <p className="font-bold text-sm text-text-main">Đọc &amp; Viết</p>
-          </div>
-          <p className="text-2xl font-display font-extrabold text-text-main mb-2">
-            {result.readingCorrect}<span className="text-base text-text-muted">/{result.readingTotal}</span>
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-1">Đọc &amp; Viết</p>
+          <p className="text-2xl font-display font-extrabold text-slate-900 mb-3">
+            {result.readingCorrect}<span className="text-base font-semibold text-slate-400"> / {result.readingTotal}</span>
           </p>
           <ShieldRow count={result.readingShields} />
-          <p className="text-xs text-text-muted mt-1.5">{result.readingShields}/5 khiên</p>
+          <p className="text-xs text-slate-400 mt-2">{result.readingShields} / 5 khiên</p>
         </div>
       </div>
 
-      {/* Chi tiết từng Part */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-        {/* Listening parts */}
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
-          <p className="font-bold text-sm text-text-main mb-3 flex items-center gap-2">
-            <SpeakerWaveIcon className="w-4 h-4 text-primary" /> Chi tiết Nghe
-          </p>
-          <PartRow label="Part 1" correct={result.listeningPartScores.part1Correct} total={result.listeningPartScores.part1Total} />
-          <PartRow label="Part 2" correct={result.listeningPartScores.part2Correct} total={result.listeningPartScores.part2Total} />
-          <PartRow label="Part 3" correct={result.listeningPartScores.part3Correct} total={result.listeningPartScores.part3Total} />
-          <PartRow label="Part 4" correct={result.listeningPartScores.part4Correct} total={result.listeningPartScores.part4Total} />
+      {/* ── Chi tiết từng Part ── */}
+      <div className="grid grid-cols-2 gap-4 w-full">
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Chi tiết Nghe</p>
+          {[
+            { label: 'Part 1', c: result.listeningPartScores.part1Correct, t: result.listeningPartScores.part1Total },
+            { label: 'Part 2', c: result.listeningPartScores.part2Correct, t: result.listeningPartScores.part2Total },
+            { label: 'Part 3', c: result.listeningPartScores.part3Correct, t: result.listeningPartScores.part3Total },
+            { label: 'Part 4', c: result.listeningPartScores.part4Correct, t: result.listeningPartScores.part4Total },
+          ].map(({ label, c, t }) => (
+            <div key={label} className="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+              <span className="text-sm text-slate-500">{label}</span>
+              <span className={`text-sm font-bold ${c === t ? 'text-emerald-600' : 'text-slate-700'}`}>{c}/{t}</span>
+            </div>
+          ))}
         </div>
 
-        {/* Reading parts */}
-        <div className="bg-white border border-border rounded-2xl p-5 shadow-sm">
-          <p className="font-bold text-sm text-text-main mb-3 flex items-center gap-2">
-            <BookOpenIcon className="w-4 h-4 text-emerald-600" /> Chi tiết Đọc
-          </p>
-          <PartRow label="Part 1" correct={result.readingPartScores.part1Correct} total={result.readingPartScores.part1Total} />
-          <PartRow label="Part 2" correct={result.readingPartScores.part2Correct} total={result.readingPartScores.part2Total} />
-          <PartRow label="Part 3" correct={result.readingPartScores.part3Correct} total={result.readingPartScores.part3Total} />
-          <PartRow label="Part 4" correct={result.readingPartScores.part4Correct} total={result.readingPartScores.part4Total} />
-          <PartRow label="Part 5" correct={result.readingPartScores.part5Correct || 0} total={result.readingPartScores.part5Total || 0} />
+        <div className="bg-white border border-slate-100 rounded-2xl p-5 shadow-sm">
+          <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3">Chi tiết Đọc</p>
+          {[
+            { label: 'Part 1', c: result.readingPartScores.part1Correct, t: result.readingPartScores.part1Total },
+            { label: 'Part 2', c: result.readingPartScores.part2Correct, t: result.readingPartScores.part2Total },
+            { label: 'Part 3', c: result.readingPartScores.part3Correct, t: result.readingPartScores.part3Total },
+            { label: 'Part 4', c: result.readingPartScores.part4Correct, t: result.readingPartScores.part4Total },
+            { label: 'Part 5', c: result.readingPartScores.part5Correct || 0, t: result.readingPartScores.part5Total || 0 },
+          ].map(({ label, c, t }) => (
+            <div key={label} className="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0">
+              <span className="text-sm text-slate-500">{label}</span>
+              <span className={`text-sm font-bold ${c === t ? 'text-emerald-600' : 'text-slate-700'}`}>{c}/{t}</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Lỗi sai từ vựng */}
+      {/* ── Từ vựng cần ôn ── */}
       {hasWrongVocab && (
         <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
-          <div className="flex items-center gap-2 mb-4">
-            <ExclamationCircleIcon className="w-5 h-5 text-amber-500 flex-shrink-0" />
-            <p className="font-bold text-sm text-amber-800">Từ vựng cần ôn lại</p>
-          </div>
+          <p className="text-sm font-bold text-amber-800 mb-4">Từ vựng cần ôn lại</p>
           <div className="flex flex-col gap-3">
             {Object.entries(wrongVocabByTopic!).map(([topic, words]) => (
-              <div key={topic} className="flex flex-col gap-1.5">
-                <div className="flex items-center gap-2">
-                  <BookmarkIcon className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />
-                  <span className="text-xs font-bold text-amber-700 uppercase tracking-wide">{topic}</span>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pl-5">
+              <div key={topic}>
+                <p className="text-xs font-bold text-amber-600 uppercase tracking-wide mb-1.5">{topic}</p>
+                <div className="flex flex-wrap gap-1.5">
                   {words.map((word, i) => (
-                    <span
-                      key={i}
-                      className="px-2.5 py-1 bg-white border border-amber-200 text-amber-800 text-xs font-semibold rounded-full shadow-sm"
-                    >
+                    <span key={i} className="px-2.5 py-1 bg-white border border-amber-200 text-amber-800 text-xs font-semibold rounded-full shadow-xs">
                       {word}
                     </span>
                   ))}
@@ -149,61 +123,40 @@ export const ExamResultPage: React.FC = () => {
               </div>
             ))}
           </div>
-          <p className="text-xs text-amber-600 mt-3 pl-1 flex items-center gap-1.5">
-            <LightBulbIcon className="w-4 h-4 text-amber-500 shrink-0" />
-            <span>Xem chi tiết tiến trình ôn tập tại trang <strong>Thống kê</strong>.</span>
+          <p className="text-xs text-amber-600 mt-3">
+            Xem chi tiết tiến trình ôn tập tại trang <strong>Thống kê</strong>.
           </p>
         </div>
       )}
 
-      {/* Actions */}
-      <div className="flex flex-col gap-3 w-full mt-2">
-        {hasWrongVocab ? (
-          <>
-            <div className="p-3 bg-amber-100/70 border border-amber-300 rounded-2xl flex items-center gap-2.5 text-xs text-amber-900 font-semibold">
-              <LockClosedIcon className="w-5 h-5 text-amber-600 shrink-0" />
-              <span>
-                Cần hoàn thành bài luyện tập cá nhân hoá để mở khóa các bài thi và tránh làm loãng biểu đồ.
-              </span>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3 w-full">
-              <button
-                onClick={() => {
-                  reset();
-                  navigate('/practice/personalization?topic=ALL');
-                }}
-                className="flex-1 py-4 px-6 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
-              >
-                <SparklesIcon className="w-5 h-5 text-amber-300" />
-                <span>Luyện tập cá nhân hoá ngay</span>
-              </button>
-              <button
-                onClick={() => {
-                  reset();
-                  navigate('/exams');
-                }}
-                className="py-4 px-6 rounded-2xl border-2 border-slate-200 text-slate-700 font-bold hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <ArrowPathIcon className="w-5 h-5" />
-                <span>Danh sách đề thi</span>
-              </button>
-            </div>
-          </>
-        ) : (
-          <div className="flex gap-4 w-full">
-            <button
-              onClick={() => {
-                reset();
-                navigate('/exams');
-              }}
-              className="flex-1 py-4 rounded-2xl border-2 border-slate-200 text-slate-800 font-bold hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <ArrowPathIcon className="w-5 h-5" />
-              <span>Xem đề thi khác</span>
-            </button>
+      {/* ── Actions ── */}
+      <div className="flex flex-col gap-3 w-full">
+        {hasWrongVocab && (
+          <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl flex items-start gap-2.5 text-xs text-slate-600 font-medium">
+            <LockClosedIcon className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
+            <span>Hoàn thành bài luyện tập cá nhân hoá để mở khóa các bài thi tiếp theo.</span>
           </div>
         )}
+        <div className="flex flex-col sm:flex-row gap-3 w-full">
+          {hasWrongVocab && (
+            <button
+              onClick={() => { reset(); navigate('/practice/personalization?topic=ALL'); }}
+              className="flex-1 py-3.5 px-6 rounded-2xl bg-primary hover:bg-primary/90 text-white font-bold shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <SparklesIcon className="w-4 h-4 text-amber-300" />
+              <span>Luyện tập cá nhân hoá</span>
+            </button>
+          )}
+          <button
+            onClick={() => { reset(); navigate('/exams'); }}
+            className="flex-1 py-3.5 px-6 rounded-2xl border-2 border-slate-200 text-slate-700 font-bold hover:bg-slate-50 transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <ArrowPathIcon className="w-4 h-4" />
+            <span>{hasWrongVocab ? 'Danh sách đề thi' : 'Xem đề thi khác'}</span>
+          </button>
+        </div>
       </div>
+
     </div>
   );
 };

@@ -95,6 +95,7 @@ public class PlacementTestServiceImpl implements PlacementTestService {
                 PlacementTestContentDto.GrammarQuestion grammarQuestion = PlacementTestContentDto.GrammarQuestion.builder()
                         .questionId(entry.getQuestionId())
                         .topic(entry.getTopic())
+                        .partTitle(entry.getPartTitle())
                         .grammarName(entry.getGrammarName())
                         .type(entry.getType())
                         .prompt(entry.getPrompt())
@@ -251,6 +252,7 @@ public class PlacementTestServiceImpl implements PlacementTestService {
             if (isCorrect) r1Correct++;
             else r1Mistakes.add(PlacementTestResultResponse.Round1Mistake.builder()
                     .questionId(ans.getQuestionId()).topic(ans.getTopic())
+                    .word(entry == null ? "" : entry.getWord())
                     .selectedOptionId(given).correctOptionId(correctOptionId).build());
             gradingRecords.add(new QuestionGradingRecord(1, ans.getQuestionId(), ans.getTopic(), entry == null ? "" : entry.getWord(), given, isCorrect));
         }
@@ -374,6 +376,7 @@ public class PlacementTestServiceImpl implements PlacementTestService {
             if (correct) r1Correct++;
             else r1Mistakes.add(PlacementTestResultResponse.Round1Mistake.builder()
                     .questionId(ans.getQuestionId()).topic(ans.getTopic())
+                    .word(q == null ? "" : q.getWord())
                     .selectedOptionId(given).correctOptionId(expected).build());
             records.add(new QuestionGradingRecord(1, ans.getQuestionId(), ans.getTopic(), expected, given, correct));
         }

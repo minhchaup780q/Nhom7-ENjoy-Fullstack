@@ -508,7 +508,7 @@
       "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/at_the_beach.webp",
       "questionType": "LISTEN",
       "distractorImageUrls": [
-        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/beach.webp",
+        "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/fish.webp",
         "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/boat.webp"
       ]
     },
@@ -531,6 +531,7 @@
       "grammarName": "Greetings, Names & Age",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Number/re_order_sentence_what_is_your_name.webp",
       "answer": "What is your name?"
     },
     {
@@ -570,7 +571,8 @@
       "grammarName": "Have got: Features & Questions",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
-      "answer": "Have you got brown hair? - Yes, I have."
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Body/re_order_1.webp",
+      "answer": "Have you got brown hair?"
     },
     {
       "questionId": "grammar-05",
@@ -579,7 +581,8 @@
       "grammarName": "Be + Adjectives (singular/plural)",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
-      "answer": "Look! The cow is blue. It's next to the pink horse."
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/DescribingThings/re_order_part1_1.webp",
+      "answer": "The cow is blue."
     },
     {
       "questionId": "grammar-06",
@@ -618,6 +621,7 @@
       "grammarName": "Would you like...? / Can I have...?",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/FoodAndDrink/re_order_part2_1.webp",
       "answer": "Would you like some lemonade?"
     },
     {
@@ -642,6 +646,7 @@
       "grammarName": "Does/What does ... want?",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Toys/re_order_part2_2.webp",
       "answer": "What does Lucy want?"
     },
     {
@@ -666,6 +671,7 @@
       "grammarName": "There is/are + prepositions of place",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Animal/re_order_2.webp",
       "answer": "There is a monkey under the tree."
     },
     {
@@ -675,6 +681,7 @@
       "grammarName": "Let's + verb / Can I...? (permission)",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Room/re_order_5.webp",
       "answer": "Let's open the door!"
     },
     {
@@ -684,6 +691,7 @@
       "grammarName": "There is/are + two places",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/ThingsInTheHouse/re_order_2.webp",
       "answer": "There's a lamp between the bed and the armchair."
     },
     {
@@ -693,6 +701,7 @@
       "grammarName": "Present Continuous: wearing",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Clothes/re_order_3.webp",
       "answer": "He is wearing a red cap."
     },
     {
@@ -702,6 +711,7 @@
       "grammarName": "Imperatives + please",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Action/re_order_6.webp",
       "answer": "Close the door, please."
     },
     {
@@ -711,6 +721,7 @@
       "grammarName": "Present Continuous: sports actions",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/Sport/re_order_part1_3.webp",
       "answer": "She's playing basketball."
     },
     {
@@ -750,6 +761,7 @@
       "grammarName": "V-ing + place / What can...?",
       "type": "RE_ORDER_SENTENCE",
       "prompt": "Sắp xếp các từ thành câu đúng.",
+      "imageUrl": "https://minhchau-22662231-bucket.s3.ap-southeast-1.amazonaws.com/session-items/AtTheBeach/re_order_6.webp",
       "answer": "What can you do at the beach?"
     }
   ]

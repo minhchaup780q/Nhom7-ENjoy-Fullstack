@@ -156,12 +156,31 @@ public class VocabularyTrackingService {
     @Transactional(readOnly = true)
     public VocabStatsResponse getVocabStats(Long userId) {
         try {
-            boolean hasHistory = trackingRepository.existsByUserId(userId);
-            if (!hasHistory) {
+            boolean hasVocabTracking = trackingRepository.existsByUserId(userId);
+            boolean hasExamHistory = examHistoryRepository.existsByUserId(userId);
+            if (!hasVocabTracking && !hasExamHistory) {
                 return VocabStatsResponse.builder()
                         .noExamHistory(true)
                         .topics(List.of())
                         .examHistories(List.of())
+                        .build();
+            }
+
+            if (!hasVocabTracking) {
+                // Có exam history nhưng chưa có vocab tracking — chỉ trả dữ liệu biểu đồ
+                List<VocabStatsResponse.ExamHistoryStat> onlyHistory = examHistoryRepository
+                        .findByUserIdOrderByCompletedAtDesc(userId).stream()
+                        .sorted(Comparator.comparing(com.example.learningservice.entities.ExamHistory::getCompletedAt, Comparator.nullsLast(Comparator.naturalOrder())))
+                        .map(h -> VocabStatsResponse.ExamHistoryStat.builder()
+                                .date(h.getCompletedAt() != null ? String.format("%02d/%02d", h.getCompletedAt().getDayOfMonth(), h.getCompletedAt().getMonthValue()) : "")
+                                .listeningScore(h.getPartScoresPayload() != null ? extractScoreFromPayload(h.getPartScoresPayload(), "listening") : 0)
+                                .readingScore(h.getPartScoresPayload() != null ? extractScoreFromPayload(h.getPartScoresPayload(), "reading") : 0)
+                                .build())
+                        .collect(Collectors.toList());
+                return VocabStatsResponse.builder()
+                        .noExamHistory(false)
+                        .topics(List.of())
+                        .examHistories(onlyHistory)
                         .build();
             }
 

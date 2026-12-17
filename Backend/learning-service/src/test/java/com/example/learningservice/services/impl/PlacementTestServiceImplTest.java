@@ -110,6 +110,8 @@ class PlacementTestServiceImplTest {
                     assertThat(question.getImageUrl()).isNotBlank();
                     assertThat(question.getOptions()).hasSize(3);
                 });
+        assertThat(content.getGrammarQuestions())
+                .allSatisfy(question -> assertThat(question.getPartTitle()).isNotBlank());
     }
 
     /**
@@ -183,6 +185,25 @@ class PlacementTestServiceImplTest {
         assertThat(response.getRound1Result().getTotal()).isEqualTo(1);
         verify(placementTestHistoryRepository).save(any(PlacementTestHistory.class));
         verify(placementTestDetailRepository).saveAll(any());
+    }
+
+    @Test
+    @DisplayName("submitS3Test: Trả từ đúng trong lỗi chọn ảnh")
+    void submitS3Test_round1WrongAnswer_includesCorrectWord() {
+        ReflectionTestUtils.setField(placementTestService, "objectMapper", new ObjectMapper());
+        PlacementTestSubmitRequest request = PlacementTestSubmitRequest.builder()
+                .testId("placement-2026")
+                .round1Answers(List.of(round1Answer("vocab-043", "option-wrong", "At the Beach")))
+                .build();
+        when(placementTestHistoryRepository.save(any(PlacementTestHistory.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(topicRepository.findByIsDeleteFalseOrderByOrderIndexAsc()).thenReturn(List.of());
+
+        PlacementTestResultResponse response = placementTestService.submitTest(USER_ID, request);
+
+        assertThat(response.getRound1Result().getMistakes())
+                .extracting(PlacementTestResultResponse.Round1Mistake::getWord)
+                .containsExactly("at the beach");
     }
 
     /**

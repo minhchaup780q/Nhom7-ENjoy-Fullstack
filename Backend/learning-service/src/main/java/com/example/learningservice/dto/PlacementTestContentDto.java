@@ -65,6 +65,7 @@ public class PlacementTestContentDto {
     public static class GrammarQuestion {
         private String questionId;
         private String topic;
+        private String partTitle;
         private String grammarName;
         private String type;
         private String prompt;
