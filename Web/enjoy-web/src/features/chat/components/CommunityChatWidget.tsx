@@ -2,19 +2,46 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   ChatBubbleLeftRightIcon,
   XMarkIcon,
+  ExclamationCircleIcon,
   ExclamationTriangleIcon,
   PaperAirplaneIcon,
   ChatBubbleOvalLeftEllipsisIcon,
 } from '@heroicons/react/24/solid';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { getChatSocket } from '../services/chatSocket';
-import { apiClient } from '../../../services/apiClient';
+import { ApiError, apiClient } from '../../../services/apiClient';
 import type { ChatMessage, ChatPageResponse } from '../types';
 
 export const CommunityChatWidget: React.FC = () => {
   const { user, isAuthenticated } = useAuthStore();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [reportKey, setReportKey] = useState<string | null>(null);
+  const [sendingReport, setSendingReport] = useState(false);
+  const [reported, setReported] = useState<string[]>([]);
+  const [reportError, setReportError] = useState('');
+  const [reason, setReason] = useState('');
+  const reportTarget = messages.find(msg => (msg.publicId || String(msg.id)) === reportKey);
+
+  const submitReport = async (event: React.FormEvent<HTMLFormElement>, key: string) => {
+    event.preventDefault();
+    if (!reason.trim() || sendingReport) return;
+    setSendingReport(true);
+    setReportError('');
+    try {
+      await apiClient.post(`/api/community-chat/messages/${encodeURIComponent(key)}/reports`, { reason: reason.trim() });
+      setReported(prev => [...prev, key]);
+      setReportKey(null);
+    } catch (error) {
+      const status = error instanceof ApiError ? error.status : 0;
+      if (status === 410) setReportError('Tin nhắn không còn trong lịch sử trò chuyện.');
+      else if (status === 404) setReportError('Dịch vụ báo cáo chưa sẵn sàng. Vui lòng thử lại sau.');
+      else if (status === 401) setReportError('Bạn cần đăng nhập lại để báo cáo.');
+      else setReportError('Chưa gửi được báo cáo. Vui lòng thử lại.');
+    } finally {
+      setSendingReport(false);
+    }
+  };
   const [unreadCount, setUnreadCount] = useState(0);
   const [inputText, setInputText] = useState('');
   const [onlineCount, setOnlineCount] = useState(1);
@@ -27,7 +54,7 @@ export const CommunityChatWidget: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const typingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isScrolledToBottomRef = useRef(true);
 
   // Cuộn xuống cuối danh sách tin nhắn
@@ -48,25 +75,26 @@ export const CommunityChatWidget: React.FC = () => {
         params: { limit: 30 },
       });
 
-      if (res && res.messages) {
+      if (res?.messages?.length) {
         setMessages(res.messages);
         setHasMore(res.hasMore);
         setOldestId(res.oldestId);
         setTimeout(() => scrollToBottom(false), 50);
+        return;
       }
     } catch (err) {
       console.warn('[Chat] Lỗi khi tải tin nhắn từ REST API, thử lấy qua Socket...', err);
-      // Fallback: Yêu cầu qua socket
-      const socket = getChatSocket();
-      socket.emit('community:get_history', { limit: 30 }, (response: any) => {
-        if (response?.success && response.messages) {
-          setMessages(response.messages);
-          setTimeout(() => scrollToBottom(false), 50);
-        }
-      });
     } finally {
       setLoadingHistory(false);
     }
+    // Tin cũ có thể chỉ còn trong Redis khi DB chưa có lịch sử.
+    setHasMore(false);
+    getChatSocket().emit('community:get_history', { limit: 30 }, (response: { success: boolean; messages?: ChatMessage[] }) => {
+      const history = response?.messages;
+      if (!response?.success || !history?.length) return;
+      setMessages(current => [...history, ...current.filter(m => !history.some(h => h.id === m.id))]);
+      setTimeout(() => scrollToBottom(false), 50);
+    });
   }, [scrollToBottom]);
 
   // 2. Tải thêm 30 tin nhắn cũ hơn khi cuộn lên trên cùng
@@ -125,7 +153,7 @@ export const CommunityChatWidget: React.FC = () => {
     const handleNewMessage = (newMsg: ChatMessage) => {
       setMessages((prev) => {
         // Tránh trùng lặp tin nhắn nếu id giống nhau
-        if (prev.some((m) => m.id === newMsg.id)) return prev;
+        if (prev.some(m => newMsg.publicId ? m.publicId === newMsg.publicId : m.id === newMsg.id)) return prev;
         return [...prev, newMsg];
       });
 
@@ -214,7 +242,7 @@ export const CommunityChatWidget: React.FC = () => {
     const socket = getChatSocket();
     const payload = {
       userId: user.id,
-      username: user.username || user.name || `Người dùng #${user.id}`,
+      username: user.username || `Người dùng #${user.id}`,
       avatarUrl: (user as any).avatarUrl || null,
       content: inputText.trim(),
     };
@@ -235,7 +263,7 @@ export const CommunityChatWidget: React.FC = () => {
       const socket = getChatSocket();
       socket.emit('community:typing', {
         userId: user.id,
-        username: user.username || user.name,
+        username: user.username || `Người dùng #${user.id}`,
       });
 
       if (typingTimeoutRef.current) clearTimeout(typingTimeoutRef.current);
@@ -332,13 +360,14 @@ export const CommunityChatWidget: React.FC = () => {
 
             {/* DANH SÁCH TIN NHẮN */}
             {messages.map((msg, index) => {
+              const key = msg.publicId || String(msg.id);
               const isMe = user?.id && Number(msg.userId) === Number(user.id);
               const showAvatar =
                 !isMe && (index === 0 || messages[index - 1].userId !== msg.userId);
 
               return (
                 <div
-                  key={`${msg.id}-${index}`}
+                  key={key}
                   className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}
                 >
                   {/* Tên người gửi nếu là tin nhắn của người khác */}
@@ -367,7 +396,7 @@ export const CommunityChatWidget: React.FC = () => {
 
                     {/* Bong bóng tin nhắn tinh gọn */}
                     <div
-                      className={`px-3 py-1.5 text-[13px] leading-relaxed break-words shadow-2xs ${
+                      className={`min-w-0 px-3 py-1.5 text-[13px] leading-relaxed break-words shadow-2xs ${
                         isMe
                           ? 'bg-sky-600 text-white rounded-2xl rounded-tr-xs font-normal'
                           : 'bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-xs'
@@ -375,6 +404,18 @@ export const CommunityChatWidget: React.FC = () => {
                     >
                       {msg.content}
                     </div>
+                    {!isMe && user?.id && !reported.includes(key) && (
+                      <button type="button" title="Báo cáo tin nhắn" aria-label="Báo cáo tin nhắn"
+                        aria-expanded={reportKey === key} disabled={sendingReport}
+                        className={`shrink-0 cursor-pointer rounded-full p-1.5 transition-colors hover:bg-orange-50 hover:text-orange-600 focus-visible:ring-2 focus-visible:ring-orange-400 ${reportKey === key ? 'bg-orange-100 text-orange-700' : 'text-slate-400'}`}
+                        onClick={() => {
+                          setReportError('');
+                          setReason('');
+                          setReportKey(reportKey === key ? null : key);
+                        }}>
+                        <ExclamationCircleIcon className="h-4 w-4" />
+                      </button>
+                    )}
                   </div>
 
                   {/* Thời gian gửi */}
@@ -384,6 +425,7 @@ export const CommunityChatWidget: React.FC = () => {
                     }`}
                   >
                     {formatTime(msg.createdAt)}
+                    {reported.includes(key) && <span role="status" className="ml-2 text-emerald-700">Đã gửi báo cáo</span>}
                   </span>
                 </div>
               );
@@ -411,6 +453,41 @@ export const CommunityChatWidget: React.FC = () => {
           )}
 
           {/* FOOTER: THANH NHẬP TIN NHẮN TINH GỌN */}
+          {reportKey && reportTarget ? (
+            <form className="shrink-0 border-t border-slate-200 bg-white p-3 text-xs text-slate-700"
+              onKeyDown={event => { if (event.key === 'Escape' && !sendingReport) setReportKey(null); }}
+              onSubmit={event => submitReport(event, reportKey)}>
+              <div className="flex items-center gap-1.5 font-bold text-slate-800">
+                <ExclamationCircleIcon className="h-4 w-4 text-orange-500" />
+                Báo cáo tin nhắn
+              </div>
+              <p className="my-2 truncate rounded-md border-l-2 border-orange-300 bg-slate-50 px-2 py-1.5">
+                <strong>{reportTarget.username}</strong> · {reportTarget.content}
+              </p>
+              <div className="mb-2 flex flex-wrap gap-1.5">
+                {['Spam', 'Xúc phạm', 'Nội dung xấu'].map(label => (
+                  <button key={label} type="button" disabled={sendingReport} aria-pressed={reason === label}
+                    onClick={() => setReason(label)}
+                    className="cursor-pointer rounded-full bg-slate-100 px-2.5 py-1.5 hover:bg-orange-50 aria-pressed:bg-orange-100 aria-pressed:text-orange-800">
+                    {label}
+                  </button>
+                ))}
+              </div>
+              <input autoFocus maxLength={200} value={reason} disabled={sendingReport}
+                onChange={event => setReason(event.target.value)} aria-label="Lý do báo cáo"
+                placeholder="Chọn ở trên hoặc nhập lý do khác"
+                className="w-full rounded-lg border border-slate-200 px-2.5 py-2 outline-none focus:border-sky-500" />
+              {reportError && <p role="alert" className="mt-2 text-red-600">{reportError}</p>}
+              <div className="mt-2 flex justify-end gap-2 font-semibold">
+                <button type="button" className="cursor-pointer rounded-lg px-3 py-2 hover:bg-slate-100"
+                  disabled={sendingReport} onClick={() => setReportKey(null)}>Hủy</button>
+                <button type="submit" disabled={sendingReport || !reason.trim()}
+                  className="cursor-pointer rounded-lg bg-rose-600 px-3 py-2 text-white hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-50">
+                  {sendingReport ? 'Đang gửi…' : 'Gửi báo cáo'}
+                </button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={handleSendMessage} className="p-2 bg-white border-t border-slate-200 flex items-center gap-1.5">
             <input
               type="text"
@@ -435,6 +512,7 @@ export const CommunityChatWidget: React.FC = () => {
               )}
             </button>
           </form>
+          )}
         </div>
       )}
 

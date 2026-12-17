@@ -1,11 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckBadgeIcon, ArrowTrendingDownIcon, BookOpenIcon, ArrowPathIcon, ClipboardDocumentListIcon, CheckIcon, PlayIcon, Squares2X2Icon, MusicalNoteIcon, SparklesIcon } from '@heroicons/react/24/solid';
+import { CheckBadgeIcon, ArrowTrendingDownIcon, BookOpenIcon, ArrowPathIcon, ClipboardDocumentListIcon, CheckIcon, PlayIcon, Squares2X2Icon, MusicalNoteIcon } from '@heroicons/react/24/solid';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
 import type { VocabStatsResponse, TopicStat } from '../../exam/types';
 import { VocabPracticeModal } from '../../stats/components/VocabPracticeModal';
-import { analyzeChartDropOver15 } from '../utils/chartDropHelper';
+import { analyzeChartDropOver15, requiresFullPractice } from '../utils/chartDropHelper';
 
 // ──────────────────────────────────────────────
 // Cấu trúc ngữ pháp mẫu
@@ -111,7 +111,15 @@ export const PracticePage: React.FC = () => {
   }, [statsError, user?.id]);
 
   const chartDropInfo = analyzeChartDropOver15(vocabStats?.examHistories, simulateDrop);
+  const fullPractice = requiresFullPractice(vocabStats?.examHistories);
   const totalWeak = vocabStats?.topics.reduce((s, t) => s + t.weakCount, 0) ?? 0;
+  const practiceTopic = (topic: string) => {
+    if (fullPractice && totalWeak > 0) {
+      navigate(`/practice/personalization?topic=${encodeURIComponent(topic)}`);
+    } else {
+      setSelectedPracticeTopic(topic);
+    }
+  };
   const totalReadingWeak = vocabStats?.topics.reduce((s, t) => s + (t.readingWeakCount ?? t.weakCount), 0) ?? 0;
   const totalListeningWeak = vocabStats?.topics.reduce((s, t) => s + (t.listeningWeakCount ?? t.weakCount), 0) ?? 0;
   const totalCorrect = vocabStats?.topics.reduce((s, t) => s + t.correctCount, 0) ?? 0;
@@ -120,8 +128,7 @@ export const PracticePage: React.FC = () => {
 
   return (
     <div className="w-full flex-1 max-w-[1360px] mx-auto p-4 sm:p-8 flex flex-col gap-7 select-none">
-      {/* KHU VỰC LUYỆN TẬP CHUYÊN SÂU TOPIC & GRAMMAR (CHỈ TÍNH TOÁN & HIỂN THỊ KHI BIỂU ĐỒ GIẢM TRÊN 15%) */}
-      {chartDropInfo.hasDroppedOver15 && (
+      {(fullPractice || chartDropInfo.hasDroppedOver15) && (
         <div className="flex flex-col gap-7 animate-fadeIn">
           {/* 1. KNOWLEDGE MASTERY BANNER & LEGEND */}
           <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -160,7 +167,7 @@ export const PracticePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Cảnh báo suy giảm năng lực > 15% */}
+          {/* Lý do mở luyện tập chuyên sâu */}
           <div className="bg-gradient-to-r from-rose-50 to-amber-50 border border-rose-200 rounded-2xl p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5">
               <div className="w-11 h-11 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
@@ -169,14 +176,18 @@ export const PracticePage: React.FC = () => {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold text-[11px] uppercase tracking-wider">
-                    Biểu đồ giảm {Math.abs(chartDropInfo.maxDropPercent)}%
+                    {fullPractice ? 'Điểm dưới 20%' : `Biểu đồ giảm ${Math.abs(chartDropInfo.maxDropPercent)}%`}
                   </span>
                   <span className="text-xs text-rose-800 font-semibold">
                     Đã kích hoạt Luyện tập chuyên sâu Topic & Grammar
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 mt-1">
-                  {chartDropInfo.detailMessage} Hệ thống đã mở khu vực đi sâu vào từng từ vựng và cấu trúc ngữ pháp để giúp bạn cải thiện triệt để điểm yếu!
+                  {fullPractice
+                    ? totalWeak > 0
+                      ? 'Hãy ôn lại toàn bộ từ vựng của đề ở cả vòng Đọc và Nghe để mở khóa bài thi tiếp theo.'
+                      : 'Bạn đã hoàn thành phần ôn tập bắt buộc. Bạn có thể luyện thêm hoặc làm bài thi tiếp theo.'
+                    : chartDropInfo.detailMessage}
                 </p>
               </div>
             </div>
@@ -269,7 +280,7 @@ export const PracticePage: React.FC = () => {
                         {topic.status !== 'Mastered' ? (
                           <button
                             id={`practice-btn-${topic.topicName.replace(/\s+/g, '-').toLowerCase()}`}
-                            onClick={() => setSelectedPracticeTopic(topic.topicName)}
+                            onClick={() => practiceTopic(topic.topicName)}
                             className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-sky-600 text-white hover:bg-sky-700 transition shadow-xs active:scale-95 cursor-pointer"
                           >
                             Luyện tập
@@ -304,7 +315,7 @@ export const PracticePage: React.FC = () => {
             {totalWeak > 0 ? (
               <button
                 id="practice-all-topics-btn"
-                onClick={() => setSelectedPracticeTopic('Tất cả các chủ đề')}
+                onClick={() => practiceTopic('Tất cả các chủ đề')}
                 className="w-full sm:w-auto px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition shadow-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
               >
                 <PlayIcon className="w-[16px] h-[16px]" />

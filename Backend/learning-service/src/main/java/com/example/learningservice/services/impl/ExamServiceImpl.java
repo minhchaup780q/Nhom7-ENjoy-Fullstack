@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -60,6 +61,7 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
+    @Transactional
     public ExamResultResponse submitExam(Long userId, Long examId, ExamSubmitRequest request) {
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đề thi với id: " + examId));
@@ -113,6 +115,7 @@ public class ExamServiceImpl implements ExamService {
             history.setIsDelete(false);
 
             ExamHistory saved = examHistoryRepository.save(history);
+            boolean fullPractice = history.requiresFullPractice();
 
             // --- Trích xuất từ vựng đúng/sai và cập nhật tracking ---
             List<String> wrongWords = new ArrayList<>();
@@ -120,23 +123,30 @@ public class ExamServiceImpl implements ExamService {
             Map<String, String> wordImages = new HashMap<>();
             Map<String, java.util.List<String>> wrongVocabByTopic = new java.util.LinkedHashMap<>();
             try {
+                // Danh sách rỗng giúp lấy cả từ đã trả lời đúng và phần bị bỏ trống.
+                // Điểm và đáp án thật đã được lưu riêng ở trên.
+                Map<String, List<ExamSubmitRequest.PartAnswer>> listening = fullPractice ? Map.of() : request.getListening();
+                Map<String, List<ExamSubmitRequest.PartAnswer>> reading = fullPractice ? Map.of() : request.getReading();
+                List<ExamSubmitRequest.PartAnswer> missing = fullPractice ? List.of() : null;
                 vocabularyTrackingService.extractListeningPart2(
-                        listeningNode.path("part2"), request.getListening() != null ? request.getListening().get("part2") : null,
+                        listeningNode.path("part2"), listening != null ? listening.getOrDefault("part2", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractListeningPart4(
-                        listeningNode.path("part4"), request.getListening() != null ? request.getListening().get("part4") : null,
+                        listeningNode.path("part4"), listening != null ? listening.getOrDefault("part4", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractReadingPart1(
-                        readingNode.path("part1"), request.getReading() != null ? request.getReading().get("part1") : null,
+                        readingNode.path("part1"), reading != null ? reading.getOrDefault("part1", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractReadingPart3(
-                        readingNode.path("part3"), request.getReading() != null ? request.getReading().get("part3") : null,
+                        readingNode.path("part3"), reading != null ? reading.getOrDefault("part3", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractReadingPart4(
-                        readingNode.path("part4"), request.getReading() != null ? request.getReading().get("part4") : null,
+                        readingNode.path("part4"), reading != null ? reading.getOrDefault("part4", missing) : null,
                         wrongWords, correctWords, wordImages);
+                if (fullPractice) wrongWords = wrongWords.stream().distinct().toList();
                 wrongVocabByTopic = vocabularyTrackingService.processExamResult(userId, wrongWords, correctWords, wordImages);
             } catch (Exception vocabEx) {
+                if (fullPractice) throw vocabEx;
                 log.warn("Lỗi khi xử lý tracking từ vựng: {}", vocabEx.getMessage());
             }
 

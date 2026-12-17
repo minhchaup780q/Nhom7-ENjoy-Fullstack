@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import redis from '../config/redis.js';
 import { publishChatMessage } from '../config/rabbitmq.js';
 
@@ -107,7 +108,8 @@ export function initChatHandler(io) {
 
         // Đóng gói tin nhắn chuẩn
         const messagePayload = {
-          id: now, // Unique timestamp ID
+          id: now,
+          publicId: randomUUID(),
           userId: Number(userId),
           username: username || `Người dùng #${userId}`,
           avatarUrl: avatarUrl || null,

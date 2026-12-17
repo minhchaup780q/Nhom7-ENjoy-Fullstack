@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useLearningStore } from '../store/useLearningStore';
 import { SessionType } from '../types';
 import type { Session, Vocabulary } from '../types';
@@ -31,7 +31,9 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
     resetSessionState,
   } = useLearningStore();
 
-  const [sessionFinished, setSessionFinished] = useState(false);
+  const [completion, setCompletion] = useState<'playing' | 'saving' | 'failed' | 'finished'>('playing');
+  const submitting = useRef(false);
+  const elapsed = useRef<number | null>(null);
   const [showExitModal, setShowExitModal] = useState(false);
   const [progress, setProgress] = useState(0);
   const [partVocabs, setPartVocabs] = useState<Vocabulary[]>([]);
@@ -51,12 +53,15 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
   useEffect(() => {
     const partId = session.part?.id ?? session.partId ?? activePart?.id ?? 0;
     if (!partId) return;
+    let cancelled = false;
     setLoadingVocabs(true);
     fetchPartVocabularies(partId).then(vocabs => {
+      if (cancelled) return;
       setPartVocabs(vocabs);
       setLoadingVocabs(false);
     });
-  }, [session.id, session.part?.id, activePart?.id]);
+    return () => { cancelled = true; };
+  }, [session.id, session.part?.id, session.partId, activePart?.id, fetchPartVocabularies]);
 
   const handleMistake = (mistakeData?: MistakeCreatePayload) => {
     if (isPreview) return; // Không ghi nhận lỗi khi đang Preview
@@ -76,13 +81,25 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
   };
 
   const handleSessionComplete = async () => {
-    const durationSeconds = Math.round((Date.now() - sessionStartTime.current) / 1000);
-    setSessionFinished(true);
+    if (submitting.current) return;
+    submitting.current = true;
+    elapsed.current ??= Math.round((Date.now() - sessionStartTime.current) / 1000);
 
     if (isPreview) {
-      // Trong chế độ Admin Xem trước (Preview): không ghi log lỗi và không ghi đè tiến độ của học sinh
+      setCompletion('finished');
       return;
     }
+
+    setCompletion('saving');
+    try {
+      await completeSession(session.id, elapsed.current);
+    } catch (err) {
+      console.error('Không thể lưu tiến độ bài học:', err);
+      submitting.current = false;
+      setCompletion('failed');
+      return;
+    }
+    setCompletion('finished');
 
     // Gửi toàn bộ danh sách câu làm sai khi hoàn thành bài học (không trùng lặp)
     if (recordedMistakes.length > 0) {
@@ -92,8 +109,6 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
         console.error('Failed to log batch mistakes upon session completion:', err);
       }
     }
-
-    await completeSession(session.id, durationSeconds);
   };
 
   const handleClose = () => {
@@ -101,35 +116,32 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
     onClose();
   };
 
-  // ──────────────────────────────────────────────
-  // Màn hình hoàn thành
-  // ──────────────────────────────────────────────
-  if (sessionFinished) {
-    return <CongratulationScreen onNext={handleClose} />;
-  }
+  const handleProgress = useCallback((current: number, total: number) => {
+    setProgress(total > 0 ? (current / total) * 100 : 0);
+  }, []);
 
-  let payload = session.payload ?? {};
-  if (typeof payload === 'string') {
+  const payload = useMemo<NonNullable<Session['payload']>>(() => {
+    if (typeof session.payload !== 'string') return session.payload ?? {};
     try {
-      payload = JSON.parse(payload);
+      const parsed = JSON.parse(session.payload);
+      return parsed && typeof parsed === 'object' ? parsed : {};
     } catch (e) {
       console.error('Failed to parse payload', e);
-      payload = {};
+      return {};
     }
-  }
+  }, [session.payload]);
 
   // Ưu tiên danh sách từ đã lưu trong payload của session (cả khi học thật lẫn khi Admin xem trước).
   // Nếu session chưa có payload từ vựng (bài cũ) thì fallback về từ vựng gốc của Part.
-  const rawPayload = payload as any;
-  const payloadVocabs: any[] = rawPayload?.vocabularies || rawPayload?.items || [];
   const isVocabSession = [
     SessionType.FLASHCARD,
     SessionType.MATCH_WORD,
     SessionType.SPEAKING,
     SessionType.RE_ORDER,
   ].includes(session.sessionType);
-  const vocabs: Vocabulary[] =
-    isVocabSession && Array.isArray(payloadVocabs) && payloadVocabs.length > 0
+  const vocabs = useMemo<Vocabulary[]>(() => {
+    const payloadVocabs = ('vocabularies' in payload ? payload.vocabularies : null) || payload.items;
+    return isVocabSession && Array.isArray(payloadVocabs) && payloadVocabs.length > 0
       ? payloadVocabs
           .filter((v) => v?.word?.trim())
           .map((v, i) => ({
@@ -140,6 +152,23 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
             audioUrl: v.audioUrl || undefined,
           }))
       : partVocabs;
+  }, [payload, isVocabSession, partVocabs]);
+
+  if (completion === 'finished') {
+    return <CongratulationScreen onNext={handleClose} />;
+  }
+  if (completion === 'saving') {
+    return <div className="session-loading" role="status">Đang lưu tiến độ…</div>;
+  }
+  if (completion === 'failed') {
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+        <p role="alert">Chưa lưu được tiến độ. Bạn có thể thử lại mà không cần làm lại bài.</p>
+        <button className="rounded-xl bg-sky-600 px-5 py-3 font-bold text-white" onClick={handleSessionComplete}>Thử lưu lại</button>
+        <button className="text-slate-600" onClick={handleClose}>Thoát không lưu</button>
+      </div>
+    );
+  }
   // Header chung
   // ──────────────────────────────────────────────
   const Header = () => (
@@ -168,10 +197,6 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
     if (loadingVocabs) {
       return <div className="session-loading"><div className="spinner" />Đang tải bài học...</div>;
     }
-
-    const handleProgress = (current: number, total: number) => {
-      setProgress((current / total) * 100);
-    };
 
     switch (session.sessionType) {
       case SessionType.FLASHCARD:
@@ -284,11 +309,11 @@ export const SessionPlayer: React.FC<SessionPlayerProps> = ({ session, onClose, 
         if (!session.payload) return <div>Không có dữ liệu bài học Conversation.</div>;
         return (
           <ConversationExercise
-            payload={session.payload}
+            payload={payload}
             vocabularies={vocabs}
             onComplete={handleSessionComplete}
             onMistake={handleMistake}
-            onProgress={(cur, total) => setProgress((cur / total) * 100)}
+            onProgress={handleProgress}
           />
         );
 

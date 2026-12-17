@@ -645,6 +645,7 @@ export const LearningMap: React.FC = () => {
     return (
       <div className="fixed inset-0 z-50 overflow-y-auto bg-white">
         <SessionPlayer
+          key={routeSession.id}
           session={routeSession}
           onClose={() => navigate(`/learn/levels/${levelId}/topics/${topicId}`, { replace: true })}
         />
@@ -656,7 +657,7 @@ export const LearningMap: React.FC = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center p-12 space-y-4">
         <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-        <span class/*  */Name="text-sm font-bold text-text-muted">Đang tải danh sách trình độ...</span>
+        <span className="text-sm font-bold text-text-muted">Đang tải danh sách trình độ...</span>
       </div>
     );
   }

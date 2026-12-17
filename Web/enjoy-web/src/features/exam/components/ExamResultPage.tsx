@@ -108,7 +108,11 @@ export const ExamResultPage: React.FC = () => {
       {/* ── Từ vựng cần ôn ── */}
       {hasWrongVocab && (
         <div className="w-full bg-amber-50 border border-amber-200 rounded-2xl p-5 shadow-sm">
-          <p className="text-sm font-bold text-amber-800 mb-4">Từ vựng cần ôn lại</p>
+          <p className="text-sm font-bold text-amber-800 mb-4">
+            {result.totalCorrect * 5 < result.totalQuestions
+              ? 'Điểm dưới 20%. Hãy ôn lại toàn bộ từ vựng dưới đây ở cả vòng Đọc và Nghe.'
+              : 'Từ vựng cần ôn lại'}
+          </p>
           <div className="flex flex-col gap-3">
             {Object.entries(wrongVocabByTopic!).map(([topic, words]) => (
               <div key={topic}>

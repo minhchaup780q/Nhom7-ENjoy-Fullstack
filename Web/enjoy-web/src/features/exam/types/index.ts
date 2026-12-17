@@ -216,6 +216,7 @@ export interface TopicStat {
 }
 
 export interface ExamHistoryStat {
+  fullPractice?: boolean;
   date: string;
   listeningScore: number;
   readingScore: number;

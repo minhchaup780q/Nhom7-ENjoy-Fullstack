@@ -52,6 +52,7 @@ public class VocabStatsResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     public static class ExamHistoryStat {
+        private boolean fullPractice;
         private String date; // "dd/MM"
         private int listeningScore;
         private int readingScore;
