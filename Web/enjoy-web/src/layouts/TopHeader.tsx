@@ -1,3 +1,4 @@
+import { resolveAvatar } from '../utils/avatar';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { FireIcon, CheckCircleIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
@@ -14,13 +15,12 @@ import { StreakPopover } from '../components/ui/StreakPopover';
 import { ChangePasswordModal } from '../features/auth/components/ChangePasswordModal';
 import { LogoutConfirmModal } from '../features/auth/components/LogoutConfirmModal';
 import { FamilyManagementModal } from '../features/profile/components/FamilyManagementModal';
-import { apiClient } from '../services/apiClient';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { profileApi, type UserProfile } from '../features/profile/services/profileApi';
 import { familyApi } from '../features/profile/services/familyApi';
 import { parentApi } from '../features/parent/services/parentApi';
 import { useLearningStore } from '../features/learning/store/useLearningStore';
-import type { StreakInfo } from '../features/leaderboard/types';
+import { useStudyStreak } from '../features/leaderboard/useStudyStreak';
 
 interface HeaderNotification {
   id: string;
@@ -43,7 +43,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const { levels, activeLevel, fetchLevels } = useLearningStore();
   const navigate = useNavigate();
 
-  const [streakInfo, setStreakInfo] = useState<StreakInfo | null>(null);
+  const streakInfo = useStudyStreak();
   const [showStreakPopover, setShowStreakPopover] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
@@ -59,19 +59,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // 1. Lấy thông tin streak thực tế từ Backend
-    const fetchStreak = async () => {
-      try {
-        const res = await apiClient.get<StreakInfo>('/api/leaderboard/streak');
-        if (res) {
-          setStreakInfo(res);
-        }
-      } catch (e) {
-        console.warn('Chưa thể lấy thông tin streak:', e);
-      }
-    };
-
-    // 2. Lấy profile thực tế của người dùng
+    // Lấy profile thực tế của người dùng
     const fetchProfile = async () => {
       try {
         const prof = await profileApi.getProfile();
@@ -86,7 +74,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       }
     };
 
-    fetchStreak();
     fetchProfile();
     if (levels.length === 0) {
       fetchLevels();
@@ -177,8 +164,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   const currentLevelObj = activeLevel || levels[0];
   const displayCourseLevel = courseLevel || currentLevelObj?.name || 'Pre A1 - Beginner';
-  const displayStreak = streakInfo?.currentStreak ?? 0;
-  const avatarUrl = profile?.avatarUrl;
+  const displayStreak = streakInfo?.currentStreak;
+  const avatarUrl = resolveAvatar(profile?.avatarUrl, profile?.id ?? Number(user?.id));
   const displayName = profile?.username || user?.username || 'Học viên ENjoy';
   const displayEmail = profile?.email || user?.email || '';
   const initialLetter = displayName[0].toUpperCase();
@@ -229,7 +216,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             >
               <FireIcon className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                {displayStreak}
+                {displayStreak ?? '–'}
                 <span className="header-streak-unit"> ngày</span>
               </span>
             </button>

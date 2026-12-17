@@ -214,6 +214,7 @@ export const useLearningStore = create<LearningState>((set, get) => ({
   // Hoàn thành bài học hiện tại (FINISH) và mở khóa bài tiếp theo (UNLOCK) cho User
   completeSession: async (sessionId: number, durationSeconds?: number) => {
     const saved = await learningApi.completeUserSession(sessionId, durationSeconds);
+    window.dispatchEvent(new Event('enjoy_session_completed'));
     // selectTopic xóa danh sách bài và làm SessionPlayer bị gỡ khỏi màn hình.
     // Giữ kết quả POST ngay cả khi không tải được tiến độ của vòng kế tiếp.
     set(({ userProgress }) => ({
