@@ -13,6 +13,15 @@ public class CommunityChatController {
 
     private final CommunityChatService communityChatService;
 
+    public record ReportRequest(String reason) {}
+
+    @PostMapping("/messages/{messageKey}/reports")
+    public ResponseEntity<Void> reportMessage(@PathVariable String messageKey,
+            @RequestHeader("X-User-Id") Long reporterId, @RequestBody ReportRequest request) {
+        communityChatService.reportMessage(messageKey, reporterId, request.reason());
+        return ResponseEntity.noContent().build();
+    }
+
     /**
      * API phân trang tải 30 tin nhắn cộng đồng:
      * - Khi mở hộp chat: không truyền beforeId -> Lấy 30 tin mới nhất.

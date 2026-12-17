@@ -213,19 +213,13 @@ export const useLearningStore = create<LearningState>((set, get) => ({
 
   // Hoàn thành bài học hiện tại (FINISH) và mở khóa bài tiếp theo (UNLOCK) cho User
   completeSession: async (sessionId: number, durationSeconds?: number) => {
-    const { activeTopic, selectTopic } = get();
-    
-    try {
-      // Gọi API completeUserSession để cập nhật tiến độ riêng cho User
-      await learningApi.completeUserSession(sessionId, durationSeconds);
-
-      // Tải lại toàn bộ dữ liệu Topic để cập nhật UI bản đồ học theo User
-      if (activeTopic) {
-        await selectTopic(activeTopic);
-      }
-    } catch (err) {
-      console.error("Lỗi khi cập nhật tiến trình bài học cho User:", err);
-    }
+    const saved = await learningApi.completeUserSession(sessionId, durationSeconds);
+    // selectTopic xóa danh sách bài và làm SessionPlayer bị gỡ khỏi màn hình.
+    // Giữ kết quả POST ngay cả khi không tải được tiến độ của vòng kế tiếp.
+    set(({ userProgress }) => ({
+      userProgress: [...userProgress.filter(p => p.id !== saved.id && p.session?.id !== sessionId), saved],
+    }));
+    void get().fetchUserProgress();
   },
 
   // Reset trạng thái bài học hiện tại về ban đầu

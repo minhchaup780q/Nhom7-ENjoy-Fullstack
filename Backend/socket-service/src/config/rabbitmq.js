@@ -68,7 +68,7 @@ export function publishChatMessage(message) {
     initRabbitMQ().then((ch) => {
       if (ch) {
         ch.publish(CHAT_EXCHANGE, CHAT_ROUTING_KEY, Buffer.from(JSON.stringify(message)), {
-          persistent: true,
+          persistent: true, contentType: 'application/json',
         });
       }
     });
@@ -80,7 +80,7 @@ export function publishChatMessage(message) {
       CHAT_EXCHANGE,
       CHAT_ROUTING_KEY,
       Buffer.from(JSON.stringify(message)),
-      { persistent: true }
+      { persistent: true, contentType: 'application/json' }
     );
     return success;
   } catch (error) {

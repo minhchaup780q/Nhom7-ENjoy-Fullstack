@@ -1,5 +1,6 @@
 export interface ChatMessage {
   id: number | string;
+  publicId?: string | null;
   userId: number;
   username: string;
   avatarUrl?: string | null;

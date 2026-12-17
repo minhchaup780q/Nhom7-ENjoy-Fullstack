@@ -26,6 +26,8 @@ export const ExamPage: React.FC = () => {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [vocabStats, setVocabStats] = useState<VocabStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loadingExamId, setLoadingExamId] = useState<number | null>(null);
   const [filterType, setFilterType] = useState<string>('ALL');
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
@@ -41,27 +43,33 @@ export const ExamPage: React.FC = () => {
     return pendingWeakCount > 0;
   };
 
-  // Lấy danh sách đề thi và thống kê lỗi sai
+  // Quay lại danh sách sau khi nộp bài phải lấy lại số từ cần ôn.
   useEffect(() => {
+    if (phase !== 'LIST') return;
     if (!user?.id) {
       setLoading(false);
       return;
     }
+    let active = true;
+    setLoading(true);
+    setLoadFailed(false);
     Promise.all([
-      examApi.getAllExams(user.id),
-      vocabStatsApi.getVocabStats(user.id).catch(() => null),
+      examApi.getAllExams(Number(user.id)),
+      vocabStatsApi.getVocabStats(Number(user.id)),
     ])
       .then(([examsRes, statsRes]) => {
+        if (!active) return;
         setExams(examsRes);
-        if (statsRes) setVocabStats(statsRes);
+        setVocabStats(statsRes);
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [user?.id]);
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [user?.id, phase, retry]);
 
   // Đồng bộ URL và state
   useEffect(() => {
-    if (examId && exams.length > 0) {
+    if (examId && !loading && !loadFailed && exams.length > 0) {
       if (!currentExam && phase === 'LIST') {
         const id = parseInt(examId, 10);
         if (!isNaN(id)) {
@@ -80,7 +88,7 @@ export const ExamPage: React.FC = () => {
         reset();
       }
     }
-  }, [examId, currentExam, phase, reset, exams, pendingWeakCount]);
+  }, [examId, currentExam, phase, reset, exams, pendingWeakCount, loading, loadFailed]);
 
   // Routing nội bộ theo phase
   if (phase === 'LISTENING' || phase === 'TRANSITION' || phase === 'READING') {
@@ -193,7 +201,7 @@ export const ExamPage: React.FC = () => {
                   Yêu cầu mở khóa
                 </span>
                 <span className="text-sm font-bold text-slate-800">
-                  Còn {pendingWeakCount} từ vựng lỗi sai cần hoàn thành
+                  Còn {pendingWeakCount} từ vựng cần ôn
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -216,6 +224,11 @@ export const ExamPage: React.FC = () => {
         <div className="flex flex-col items-center justify-center py-20 gap-3 text-slate-400 text-xs">
           <ArrowPathIcon className="w-8 h-8 animate-spin text-[#0284c7]" />
           <span>Đang tải danh sách đề thi...</span>
+        </div>
+      ) : loadFailed ? (
+        <div role="alert" className="py-12 text-center text-sm text-slate-600">
+          Chưa tải được đề thi và tiến độ ôn tập.
+          <button type="button" className="ml-2 font-bold text-sky-700" onClick={() => setRetry(n => n + 1)}>Thử lại</button>
         </div>
       ) : exams.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
@@ -315,7 +328,7 @@ export const ExamPage: React.FC = () => {
                 Bài thi tạm thời bị khóa
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                Bạn còn <strong>{pendingWeakCount} từ vựng</strong> lỗi sai cần hoàn thiện từ bài thi trước. Để tránh làm loãng biểu đồ tăng trưởng, bạn cần hoàn thành bài luyện tập cá nhân hoá để mở khóa bài thi!
+                Bạn còn <strong>{pendingWeakCount} từ vựng</strong> cần ôn từ bài thi trước. Hãy hoàn thành phần luyện tập cá nhân hoá để mở khóa bài thi!
               </p>
             </div>
 

@@ -17,6 +17,7 @@ public class CommunityChatMessageDto implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private Long id;
+    private String publicId;
     private Long userId;
     private String username;
     private String avatarUrl;
