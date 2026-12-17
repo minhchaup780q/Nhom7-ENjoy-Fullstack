@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { 
   FireIcon, 
@@ -11,8 +11,7 @@ import {
 } from '@heroicons/react/24/solid';
 import { Button3D } from '../components/ui/Button3D';
 import { StreakPopover } from '../components/ui/StreakPopover';
-import { apiClient } from '../services/apiClient';
-import type { StreakInfo } from '../features/leaderboard/types';
+import { useStudyStreak } from '../features/leaderboard/useStudyStreak';
 
 interface SidebarRightProps {
   streak?: number;
@@ -22,7 +21,7 @@ interface SidebarRightProps {
 }
 
 export const SidebarRight: React.FC<SidebarRightProps> = ({
-  streak = 0,
+  streak,
   gems = 794,
   hearts = 3,
   courseLevel = 2,
@@ -31,21 +30,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
   const isProfilePage = location.pathname === '/profile';
   const [showStreakPopover, setShowStreakPopover] = useState(false);
   const [activeFriendTab, setActiveFriendTab] = useState<'following' | 'followers'>('following');
-  const [streakInfo, setStreakInfo] = useState<StreakInfo | null>(null);
-
-  useEffect(() => {
-    const fetchStreak = async () => {
-      try {
-        const res = await apiClient.get<StreakInfo>('/api/leaderboard/streak');
-        if (res) {
-          setStreakInfo(res);
-        }
-      } catch (e) {
-        console.warn('Chưa thể lấy thông tin streak cho SidebarRight:', e);
-      }
-    };
-    fetchStreak();
-  }, [location.pathname]);
+  const streakInfo = useStudyStreak();
 
   const displayStreak = streakInfo ? streakInfo.currentStreak : streak;
 
@@ -75,7 +60,7 @@ export const SidebarRight: React.FC<SidebarRightProps> = ({
             title="Chuỗi ngày streak"
           >
             <FireIcon className="w-5 h-5 text-[#ff9600] animate-bounce-subtle" />
-            <span className="font-extrabold">{displayStreak}</span>
+            <span className="font-extrabold">{displayStreak ?? '–'}</span>
           </button>
 
           {/* Interactive Streak Popover */}

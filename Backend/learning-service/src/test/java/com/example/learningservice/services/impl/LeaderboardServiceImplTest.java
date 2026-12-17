@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -56,6 +57,36 @@ class LeaderboardServiceImplTest {
 
     @InjectMocks
     private LeaderboardServiceImpl leaderboardService;
+
+    @Test
+    void streakUsesCompletedDaysEvenBeforeXpIsProcessed() {
+        var today = LocalDate.now(LeaderboardServiceImpl.ZONE_VN);
+        when(userRankProfileRepository.findByUserId(2L)).thenReturn(Optional.of(
+                UserRankProfile.builder().userId(2L).currentStreak(0).build()));
+        when(userProgressRepository.findStudyDates(2L)).thenReturn(List.of(
+                today, today.minusDays(2), today.minusDays(1), today, today.plusDays(1)));
+        var streak = leaderboardService.getUserStreak(2L);
+        assertThat(streak.getCurrentStreak()).isEqualTo(3);
+        assertThat(streak.getLongestStreak()).isEqualTo(3);
+        assertThat(streak.getWeeklyStatus().get(streak.getActiveDayIndex())).isTrue();
+    }
+
+    @Test
+    void streakKeepsYesterdayButBreaksAfterAMissedDay() {
+        var today = LocalDate.now(LeaderboardServiceImpl.ZONE_VN);
+        var profile = UserRankProfile.builder().userId(1L).currentStreak(1)
+                .lastStudyDate(today.minusDays(2)).longestStreak(6).build();
+        when(userRankProfileRepository.findByUserId(1L)).thenReturn(Optional.of(profile));
+        when(userProgressRepository.findStudyDates(1L))
+                .thenReturn(List.of(today.minusDays(1), today.minusDays(3)))
+                .thenReturn(List.of(today.minusDays(3)));
+        var yesterday = leaderboardService.getUserStreak(1L);
+        assertThat(yesterday.getCurrentStreak()).isEqualTo(3);
+        assertThat(yesterday.getWeeklyStatus().get(yesterday.getActiveDayIndex())).isFalse();
+        var expired = leaderboardService.getUserStreak(1L);
+        assertThat(expired.getCurrentStreak()).isZero();
+        assertThat(expired.getLongestStreak()).isEqualTo(6);
+    }
 
     /**
      * Verifies that requesting a leaderboard for a new user creates a Bronze rank profile.
@@ -92,10 +123,7 @@ class LeaderboardServiceImplTest {
         when(leaderboardEntryRepository.findByTournamentIdAndRankTierOrderByWeeklyXpDescLastXpUpdatedAtAsc(
                 eq(tournament.getId()), eq(RankTier.BRONZE), any()))
                 .thenAnswer(invocation -> List.of(leaderboardEntry(userId, tournament)));
-        when(userProgressRepository.findByUserIdAndStatusAndCompletedAtBetween(
-                eq(userId), eq(com.example.learningservice.entities.enums.SessionStatus.FINISH),
-                any(LocalDateTime.class), any(LocalDateTime.class)))
-                .thenReturn(List.of());
+        when(userProgressRepository.findStudyDates(userId)).thenReturn(List.of());
 
         ArgumentCaptor<UserRankProfile> profileCaptor = ArgumentCaptor.forClass(UserRankProfile.class);
 
