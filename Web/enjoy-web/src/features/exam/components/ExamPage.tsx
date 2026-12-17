@@ -5,6 +5,7 @@ import { vocabStatsApi } from '../services/vocabStatsApi';
 import { useExamStore } from '../store/useExamStore';
 import { ExamTakingPage } from './ExamTakingPage';
 import { ExamResultPage } from './ExamResultPage';
+import { ExamHistoryModal } from './ExamHistoryModal';
 import type { ExamSummary, VocabStatsResponse } from '../types';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import {
@@ -17,6 +18,7 @@ import {
   ArrowRightIcon,
   FunnelIcon,
   ExclamationTriangleIcon,
+  ClockIcon,
 } from '@heroicons/react/24/solid';
 
 export const ExamPage: React.FC = () => {
@@ -32,6 +34,7 @@ export const ExamPage: React.FC = () => {
   const [filterType, setFilterType] = useState<string>('ALL');
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const [selectedLockedExam, setSelectedLockedExam] = useState<ExamSummary | null>(null);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
 
   const { user } = useAuthStore();
 
@@ -151,19 +154,29 @@ export const ExamPage: React.FC = () => {
 
   return (
     <div className="flex-1 px-4 sm:px-8 py-8 max-w-6xl w-full mx-auto select-none">
-      {/* Page Title & Header (Matching IMAGE_23) */}
-      <div className="flex items-start gap-4 mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-[#fee2e2] flex items-center justify-center text-[#ef4444] shrink-0 shadow-sm border border-[#fecaca]/60">
-          <AcademicCapIcon className="w-7 h-7 text-[#f43f5e]" />
+      {/* Page Title & Header */}
+      <div className="flex items-start justify-between gap-4 mb-8">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#fee2e2] flex items-center justify-center text-[#ef4444] shrink-0 shadow-sm border border-[#fecaca]/60">
+            <AcademicCapIcon className="w-7 h-7 text-[#f43f5e]" />
+          </div>
+          <div className="flex flex-col gap-1 text-left">
+            <h1 className="text-2xl lg:text-3xl font-display font-extrabold text-[#0f172a] tracking-tight">
+              Khu vực Đề Thi
+            </h1>
+            <p className="text-[14px] text-[#64748b] leading-relaxed max-w-3xl">
+              Luyện thi chứng chỉ tiếng Anh Cambridge và Collins. Mỗi bài thi gồm 2 phần: Nghe và Đọc &amp; Viết.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-1 text-left">
-          <h1 className="text-2xl lg:text-3xl font-display font-extrabold text-[#0f172a] tracking-tight">
-            Khu vực Đề Thi
-          </h1>
-          <p className="text-[14px] text-[#64748b] leading-relaxed max-w-3xl">
-            Luyện thi chứng chỉ tiếng Anh Cambridge và Collins. Mỗi bài thi gồm 2 phần: Nghe và Đọc &amp; Viết.
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setHistoryModalOpen(true)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-sky-300 hover:shadow-sm text-sm font-bold text-slate-700 hover:text-sky-700 transition-all cursor-pointer shrink-0 active:scale-95"
+        >
+          <ClockIcon className="w-[18px] h-[18px] text-sky-500" />
+          <span className="hidden sm:inline">Xem lịch sử</span>
+        </button>
       </div>
 
       {/* Filter Tabs (Matching IMAGE_23) */}
@@ -246,17 +259,26 @@ export const ExamPage: React.FC = () => {
                 key={exam.id}
                 onClick={() => handleSelectExam(exam.id)}
                 className={`rounded-2xl border p-6 shadow-xs transition-all flex flex-col justify-between group cursor-pointer relative overflow-hidden ${
-                  locked
-                    ? 'bg-slate-50/70 border-dashed border-slate-300 hover:border-amber-400'
+                  locked && exam.isCompleted
+                    ? 'bg-emerald-100/60 border-emerald-400 border-dashed hover:border-emerald-500'
+                    : locked
+                    ? 'bg-slate-200/60 border-dashed border-slate-400 hover:border-amber-400'
                     : exam.isCompleted
-                    ? 'border-emerald-300 bg-emerald-50/20 hover:shadow-md'
+                    ? 'border-emerald-300 bg-emerald-50/40 hover:shadow-md'
                     : 'bg-white border-[#e2e8f0] hover:shadow-md hover:border-[#cbd5e1]'
                 }`}
               >
                 <div className="flex flex-col gap-3">
                   {/* Top Badges */}
                   <div className="flex items-center justify-between">
-                    {getExamTypeBadge(exam.examType)}
+                    <div className="flex items-center gap-1.5">
+                      {getExamTypeBadge(exam.examType)}
+                      {exam.isCompleted && (
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                          Đã làm
+                        </span>
+                      )}
+                    </div>
                     {locked ? (
                       <span className="px-2.5 py-0.5 rounded-md text-[12px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
                         <LockClosedIcon className="w-3.5 h-3.5" />
@@ -314,6 +336,15 @@ export const ExamPage: React.FC = () => {
             </div>
           )}
         </div>
+      )}
+
+      {/* Modal lịch sử làm bài */}
+      {user?.id && (
+        <ExamHistoryModal
+          userId={Number(user.id)}
+          isOpen={historyModalOpen}
+          onClose={() => setHistoryModalOpen(false)}
+        />
       )}
 
       {/* Modal thông báo bài thi bị khóa */}

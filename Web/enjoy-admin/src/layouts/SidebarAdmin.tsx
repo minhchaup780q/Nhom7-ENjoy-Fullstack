@@ -1,19 +1,16 @@
 import React, { useState } from 'react';
-import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import {
   ChartPieIcon,
   BookOpenIcon,
   UsersIcon,
   Cog6ToothIcon,
   UserIcon,
-  ArrowLeftOnRectangleIcon,
   AcademicCapIcon,
   ClipboardDocumentCheckIcon,
   ChevronDownIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
-import { useAuthStore } from '../features/auth/store/useAuthStore';
-import { LogoutConfirmModal } from '../features/auth/components/LogoutConfirmModal';
 
 interface MenuChild {
   id: string;
@@ -36,10 +33,7 @@ interface SidebarAdminProps {
 }
 
 export const SidebarAdmin: React.FC<SidebarAdminProps> = ({ isOpen = false, onClose }) => {
-  const navigate = useNavigate();
   const location = useLocation();
-  const logout = useAuthStore((state) => state.logout);
-  const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
 
   const menuItems: MenuItem[] = [
     { id: 'dashboard', label: 'OVERVIEW', icon: <ChartPieIcon className="w-6 h-6 stroke-[2.5]" />, path: '/admin/dashboard' },
@@ -76,12 +70,6 @@ export const SidebarAdmin: React.FC<SidebarAdminProps> = ({ isOpen = false, onCl
       else next.add(id);
       return next;
     });
-  };
-
-  const handleConfirmLogout = () => {
-    setIsLogoutModalOpen(false);
-    logout();
-    navigate('/login', { replace: true });
   };
 
   const parentBaseClass =
@@ -175,15 +163,6 @@ export const SidebarAdmin: React.FC<SidebarAdminProps> = ({ isOpen = false, onCl
           );
         })}
 
-        {/* Nút Đăng xuất */}
-        <button
-          type="button"
-          onClick={() => setIsLogoutModalOpen(true)}
-          className="w-full flex items-center gap-4 px-4 py-3 rounded-2xl font-display font-extrabold text-sm tracking-wider select-none transition-all duration-100 border-2 text-[#5c5c5c] border-transparent hover:bg-red-50 hover:text-red-500 cursor-pointer"
-        >
-          <ArrowLeftOnRectangleIcon className="w-6 h-6 stroke-[2.5]" />
-          ĐĂNG XUẤT
-        </button>
       </nav>
 
       {/* Footer copyright */}
@@ -191,12 +170,6 @@ export const SidebarAdmin: React.FC<SidebarAdminProps> = ({ isOpen = false, onCl
         <p className="mt-1">© 2026 ENJOY ADMIN</p>
       </div>
 
-      {/* Modal xác nhận Đăng xuất */}
-      <LogoutConfirmModal
-        isOpen={isLogoutModalOpen}
-        onClose={() => setIsLogoutModalOpen(false)}
-        onConfirm={handleConfirmLogout}
-      />
     </aside>
   );
 };

@@ -172,9 +172,48 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
-    public List<ExamResultResponse> getExamHistory(Long userId) {
-        // Chức năng xem lịch sử - để mở rộng sau
-        return new ArrayList<>();
+    @Transactional(readOnly = true)
+    public List<ExamHistoryItemResponse> getExamHistory(Long userId) {
+        return examHistoryRepository.findByUserIdOrderByCompletedAtDesc(userId).stream()
+                .map(h -> {
+                    Exam exam = h.getExam();
+                    return ExamHistoryItemResponse.builder()
+                            .id(h.getId())
+                            .examId(exam.getId())
+                            .examTitle(exam.getTitle())
+                            .examType(exam.getExamType().name())
+                            .totalCorrect(h.getTotalCorrect())
+                            .totalQuestions(h.getTotalQuestions())
+                            .listeningShields(h.getListeningShields())
+                            .readingShields(h.getReadingShields())
+                            .partScores(h.getPartScoresPayload())
+                            .completedAt(h.getCompletedAt())
+                            .build();
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExamHistoryDetailResponse getHistoryDetail(Long historyId) {
+        ExamHistory h = examHistoryRepository.findById(historyId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch sử với id: " + historyId));
+        Exam exam = h.getExam();
+        return ExamHistoryDetailResponse.builder()
+                .id(h.getId())
+                .examId(exam.getId())
+                .examTitle(exam.getTitle())
+                .examType(exam.getExamType().name())
+                .totalCorrect(h.getTotalCorrect())
+                .totalQuestions(h.getTotalQuestions())
+                .listeningShields(h.getListeningShields())
+                .readingShields(h.getReadingShields())
+                .partScores(h.getPartScoresPayload())
+                .completedAt(h.getCompletedAt())
+                .answersPayload(h.getAnswersPayload())
+                .listeningPayload(exam.getListeningPayload())
+                .readingPayload(exam.getReadingPayload())
+                .build();
     }
 
     // -------------------------------------------------------

@@ -1,6 +1,8 @@
 package com.example.learningservice.services;
 
 import com.example.learningservice.dto.ExamDetailResponse;
+import com.example.learningservice.dto.ExamHistoryDetailResponse;
+import com.example.learningservice.dto.ExamHistoryItemResponse;
 import com.example.learningservice.dto.ExamResultResponse;
 import com.example.learningservice.dto.ExamSubmitRequest;
 import com.example.learningservice.dto.ExamSummaryResponse;
@@ -18,6 +20,9 @@ public interface ExamService {
     /** Nộp bài, tính điểm, lưu lịch sử, trả về kết quả. */
     ExamResultResponse submitExam(Long userId, Long examId, ExamSubmitRequest request);
 
-    /** Lấy lịch sử làm bài của một user. */
-    List<ExamResultResponse> getExamHistory(Long userId);
+    /** Lấy lịch sử làm bài của một user (danh sách tóm tắt). */
+    List<ExamHistoryItemResponse> getExamHistory(Long userId);
+
+    /** Lấy chi tiết một lần làm bài (gồm đáp án user + đề thi để so sánh). */
+    ExamHistoryDetailResponse getHistoryDetail(Long historyId);
 }
