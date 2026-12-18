@@ -6,6 +6,7 @@ import './review.css';
 
 interface ReviewProps {
   words: NotebookWord[];
+  first?: NotebookWord;
   busy: boolean;
   error: string;
   speak: (text: string) => void;
@@ -28,9 +29,11 @@ const primary = action + ' bg-sky-600 hover:bg-sky-700 text-white';
 const secondary = action + ' bg-slate-100 hover:bg-slate-200 text-slate-700';
 const normalize = (s: string) => wordKey(s).replace(/[‘’]/g, "'");
 
-export function ReviewCards({ words, busy, error, speak, speechError, update, close }: ReviewProps) {
+export function ReviewCards({ words, first, busy, error, speak, speechError, update, close }: ReviewProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [deck, setDeck] = useState(() => shuffled(words));
+  const [deck, setDeck] = useState(() =>
+    first ? [first, ...shuffled(words.filter(item => item.id !== first.id))] : shuffled(words)
+  );
   const [index, setIndex] = useState(0);
   const [missed, setMissed] = useState<NotebookWord[]>([]);
   const [spelling, setSpelling] = useState(false);

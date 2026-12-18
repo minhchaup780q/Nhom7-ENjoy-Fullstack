@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpenIcon, MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, SpeakerWaveIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { BookmarkIcon, HeartIcon } from '@heroicons/react/24/solid';
+import { BookOpenIcon, EllipsisHorizontalIcon, MagnifyingGlassIcon, PlusIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { exampleFor, wordKey } from './examples';
 import { useNotebook, type NotebookWord } from './useNotebook';
 import { WordTags } from './WordTags';
@@ -22,7 +23,7 @@ export function NotebookPage() {
   const [params, setParams] = useSearchParams();
   const filter = filters.find(f => f.id === params.get('filter'))?.id ?? 'all';
   const [query, setQuery] = useState('');
-  const [review, setReview] = useState<NotebookWord[] | null>(null);
+  const [review, setReview] = useState<{ words: NotebookWord[]; first?: NotebookWord } | null>(null);
   const [draft, setDraft] = useState<NotebookWord>(blank);
   const [deleting, setDeleting] = useState(false);
   const [speechError, setSpeechError] = useState(false);
@@ -43,9 +44,14 @@ export function NotebookPage() {
     window.speechSynthesis.speak(utterance);
   }
 
-  function edit(item: NotebookWord, remove = false) {
+  function startReview(first?: NotebookWord) {
+    setSpeechError(false);
+    setReview({ words: results, first });
+  }
+
+  function edit(item: NotebookWord) {
     setDraft(item);
-    setDeleting(remove);
+    setDeleting(false);
     dialog.current?.showModal();
   }
 
@@ -61,7 +67,7 @@ export function NotebookPage() {
             <PlusIcon className="size-4" /> Thêm từ
           </button>
           {results.length > 0 && (
-            <button className={primary} disabled={busy} onClick={() => { setSpeechError(false); setReview(results); }}>
+            <button className={primary} disabled={busy} onClick={() => startReview()}>
               <BookOpenIcon className="size-4" /> Ôn tập ({results.length})
             </button>
           )}
@@ -93,30 +99,24 @@ export function NotebookPage() {
           </>}
         </section>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
           {results.map(item => (
-            <article key={item.id} className="flex flex-col gap-4 p-5 rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="flex gap-3 items-start">
-                <button onClick={() => speak(item.word)} aria-label={'Nghe ' + item.word} className="rounded-full bg-sky-50 p-2.5 text-sky-700 hover:bg-sky-100 cursor-pointer">
-                  <SpeakerWaveIcon className="size-5" />
-                </button>
-                <div className="break-words min-w-0">
-                  <h2 lang="en" className="font-display text-xl font-extrabold">{item.word}</h2>
-                  <p className="text-slate-600 text-sm">{item.translation}</p>
-                </div>
-              </div>
-              {item.example ? (
-                <button className="flex items-center justify-between gap-3 rounded-xl p-3 text-sm text-left bg-slate-50 hover:bg-sky-50 cursor-pointer" onClick={() => speak(item.example)} aria-label={'Nghe ví dụ ' + item.example}>
-                  <span className="break-words min-w-0" lang="en">{item.example}</span><SpeakerWaveIcon className="size-4 shrink-0 text-sky-600" />
-                </button>
-              ) : <button className="text-left text-sm text-sky-700 cursor-pointer" onClick={() => edit(item)}>+ Thêm câu ví dụ</button>}
-              <div className="flex flex-wrap gap-1 items-center justify-between mt-auto">
-                <WordTags item={item} busy={busy} onToggle={tag => void update({ ...item, [tag]: !item[tag] })} />
-                <div className="flex ml-auto">
-                  <button disabled={busy} className={icon} onClick={() => edit(item)} aria-label={'Sửa ' + item.word}><PencilSquareIcon className="size-4" /></button>
-                  <button disabled={busy} className={icon + ' hover:text-rose-600'} onClick={() => edit(item, true)} aria-label={'Xóa ' + item.word}><TrashIcon className="size-4" /></button>
-                </div>
-              </div>
+            <article key={item.id} className="group relative rounded-2xl border border-slate-200 bg-white shadow-xs transition hover:border-sky-300 hover:shadow-md motion-safe:hover:-translate-y-0.5">
+              <button type="button" disabled={busy} onClick={() => startReview(item)}
+                aria-label={'Ôn tập từ ' + item.word} aria-haspopup="dialog"
+                className="relative flex min-h-36 sm:min-h-44 h-full w-full items-center justify-center rounded-2xl bg-linear-to-b from-sky-50/60 to-white px-3 py-11 cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-500">
+                <span className="absolute top-3 left-3 flex items-center gap-1.5">
+                  {item.favorite && <HeartIcon className="size-4 text-rose-500" title="Yêu thích" />}
+                  {item.needsReview && <BookmarkIcon className="size-4 text-amber-500" title="Chưa nhớ" />}
+                </span>
+                <span lang="en" className="min-w-0 break-words font-display text-xl sm:text-2xl font-extrabold text-slate-800 group-hover:text-sky-700">{item.word}</span>
+                <span aria-hidden="true" className="absolute bottom-4 h-1 w-7 rounded-full bg-sky-200 transition-all group-hover:w-10 group-hover:bg-sky-400" />
+              </button>
+              <button type="button" disabled={busy} onClick={() => edit(item)} aria-haspopup="dialog"
+                aria-label={'Tùy chọn cho ' + item.word} title="Chỉnh sửa, đổi nhãn hoặc xóa"
+                className="absolute top-0.5 right-0.5 p-2.5 rounded-xl text-slate-500 hover:text-sky-700 hover:bg-sky-100 cursor-pointer">
+                <EllipsisHorizontalIcon className="size-5" />
+              </button>
             </article>
           ))}
         </div>
@@ -149,13 +149,18 @@ export function NotebookPage() {
           </>}
           {error && <p role="alert" className="text-rose-700">{error}</p>}
           <div className="flex justify-end gap-3">
-            <button type="button" className={icon} disabled={busy} onClick={() => dialog.current?.close()}>Hủy</button>
+            {draft.id && !deleting && (
+              <button type="button" disabled={busy} className="mr-auto flex items-center gap-1.5 text-rose-600 cursor-pointer" onClick={() => setDeleting(true)}>
+                <TrashIcon className="size-4" /> Xóa
+              </button>
+            )}
+            <button type="button" className={icon} disabled={busy} onClick={() => deleting ? setDeleting(false) : dialog.current?.close()}>Hủy</button>
             <button type="submit" disabled={busy || !!duplicate} className={deleting ? primary.replaceAll('sky-', 'rose-') : primary}>{busy ? 'Đang lưu…' : deleting ? 'Xóa từ' : 'Lưu từ'}</button>
           </div>
         </form>
       </dialog>
       {review && (
-        <ReviewCards words={review} busy={busy} error={error} speak={speak} speechError={speechError}
+        <ReviewCards words={review.words} first={review.first} busy={busy} error={error} speak={speak} speechError={speechError}
           update={item => update(item, false, false)} close={() => {
             setReview(null);
             setSpeechError(false);
