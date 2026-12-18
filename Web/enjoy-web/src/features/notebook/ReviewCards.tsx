@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowPathIcon, CheckIcon, SpeakerWaveIcon, TrophyIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { wordKey } from './examples';
 import type { NotebookWord } from './useNotebook';
+import { FlipCard } from './FlipCard';
 import './review.css';
 
 interface ReviewProps {
@@ -79,6 +80,39 @@ export function ReviewCards({ words, first, busy, error, speak, speechError, upd
     setIndex(i => i + 1);
   }
 
+  function cardContent(showAnswer: boolean) {
+    return (
+      <div className="text-center p-5 sm:p-7 flex flex-col justify-center items-center min-h-60 gap-4">
+        <button type="button" className="p-3 rounded-full text-sky-700 bg-white ring-1 ring-sky-100 shadow-sm cursor-pointer hover:bg-sky-100" aria-label="Nghe từ" onClick={() => speak(current.word)}>
+          <SpeakerWaveIcon className="size-6" />
+        </button>
+        {spelling && !showAnswer ? (
+          <form className="w-full space-y-4" onSubmit={e => { e.preventDefault(); if (answer.trim()) setRevealed(true); }}>
+            <label className="block text-sm font-semibold text-slate-600">Nghe và viết lại từ tiếng Anh
+              <input ref={input} className="block w-full rounded-xl bg-white border border-slate-200 mt-3 px-3 py-3 text-center text-lg focus:ring-2 focus:ring-sky-300 outline-none" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={100} value={answer} onChange={e => setAnswer(e.target.value)} />
+            </label>
+            <button disabled={!answer.trim()} className={primary}>Kiểm tra</button>
+          </form>
+        ) : (
+          <div className="w-full break-words space-y-3" aria-live="polite">
+            {spelling && <p className={`text-sm font-bold ${correct ? 'text-emerald-700' : 'text-amber-700'}`}>
+              {correct ? 'Chính xác!' : answer.trim() ? 'Bạn đã viết “' + answer.trim() + '”' : 'Cùng ôn lại từ này nhé!'}
+            </p>}
+            <p lang="en" className="text-3xl sm:text-4xl font-display font-extrabold text-sky-800">{current.word}</p>
+            {showAnswer ? <>
+              <p className="font-bold text-lg">{current.translation || 'Chưa có nghĩa tiếng Việt'}</p>
+              {current.example && (
+                <button type="button" onClick={() => speak(current.example)} lang="en" className="text-sm text-slate-600 hover:text-sky-700 cursor-pointer">
+                  {current.example} <SpeakerWaveIcon className="inline size-4 text-sky-600" />
+                </button>
+              )}
+            </> : <p className="text-slate-500 text-sm">Từ này có nghĩa là gì?</p>}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <dialog ref={dialog} aria-label="Ôn tập sổ tay" onCancel={e => { e.preventDefault(); if (!busy) close(); }}
       className="m-auto w-[min(34rem,94vw)] max-h-[92dvh] rounded-3xl p-5 sm:p-7 text-slate-800 shadow-xl backdrop:bg-slate-900/45">
@@ -101,39 +135,23 @@ export function ReviewCards({ words, first, busy, error, speak, speechError, upd
                 onClick={() => { resetCard(); setSpelling(!!i); }}>{label}</button>
             ))}
           </div>
-          <div key={index} data-flipped={revealed && !spelling} className="notebook-card rounded-2xl border border-sky-100 bg-linear-to-b from-sky-50 to-white text-center p-5 sm:p-7 flex flex-col justify-center items-center min-h-60 gap-4">
-            <button type="button" className="p-3 rounded-full text-sky-700 bg-white ring-1 ring-sky-100 shadow-sm cursor-pointer hover:bg-sky-100" aria-label="Nghe từ" onClick={() => speak(current.word)}>
-              <SpeakerWaveIcon className="size-6" />
-            </button>
-            {spelling && !revealed ? (
-              <form className="w-full space-y-4" onSubmit={e => { e.preventDefault(); if (answer.trim()) setRevealed(true); }}>
-                <label className="block text-sm font-semibold text-slate-600">Nghe và viết lại từ tiếng Anh
-                  <input ref={input} className="block w-full rounded-xl bg-white border border-slate-200 mt-3 px-3 py-3 text-center text-lg focus:ring-2 focus:ring-sky-300 outline-none" autoComplete="off" spellCheck={false} autoCapitalize="none" maxLength={100} value={answer} onChange={e => setAnswer(e.target.value)} />
-                </label>
-                <button disabled={!answer.trim()} className={primary}>Kiểm tra</button>
-              </form>
-            ) : (
-              <div className="w-full break-words space-y-3" aria-live="polite">
-                {spelling && <p className={`text-sm font-bold ${correct ? 'text-emerald-700' : 'text-amber-700'}`}>
-                  {correct ? 'Chính xác!' : answer.trim() ? 'Bạn đã viết “' + answer.trim() + '”' : 'Cùng ôn lại từ này nhé!'}
-                </p>}
-                <p lang="en" className="text-3xl sm:text-4xl font-display font-extrabold text-sky-800">{current.word}</p>
-                {revealed ? <>
-                  <p className="font-bold text-lg">{current.translation || 'Chưa có nghĩa tiếng Việt'}</p>
-                  {current.example && (
-                    <button type="button" onClick={() => speak(current.example)} lang="en" className="text-sm text-slate-600 hover:text-sky-700 cursor-pointer">
-                      {current.example} <SpeakerWaveIcon className="inline size-4 text-sky-600" />
-                    </button>
-                  )}
-                </> : <p className="text-slate-500 text-sm">Bạn còn nhớ nghĩa của từ này không?</p>}
-              </div>
-            )}
-          </div>
+          {spelling ? (
+            <div className="rounded-2xl border border-sky-100 bg-linear-to-b from-sky-50 to-white">
+              {cardContent(revealed)}
+            </div>
+          ) : (
+            <FlipCard key={index} front={cardContent(false)} back={cardContent(true)}
+              revealed={revealed} disabled={busy} onFlip={setRevealed} />
+          )}
           {speechError && <p role="alert" className="text-amber-700 text-sm">Không phát được âm thanh. Hãy dùng chế độ Lật thẻ.</p>}
           {error && <p role="alert" className="text-rose-700 text-sm">{error}</p>}
-          {!revealed ? (
-            <button className={(spelling ? secondary : primary) + ' w-full'} onClick={() => { setAnswer(''); setRevealed(true); }}>
-              {spelling ? 'Chưa nhớ, xem đáp án' : 'Lật thẻ xem nghĩa'}
+          {!revealed && !spelling ? (
+            <p className="flex h-11 items-center justify-center gap-2 text-sm font-medium text-slate-500">
+              <span aria-hidden="true">↔</span> Kéo ngang hoặc chạm để lật thẻ
+            </p>
+          ) : !revealed ? (
+            <button className={secondary + ' w-full'} onClick={() => { setAnswer(''); setRevealed(true); }}>
+              Chưa nhớ, xem đáp án
             </button>
           ) : spelling ? (
             <button className={primary + ' w-full'} disabled={busy} onClick={() => void grade(!correct)}>

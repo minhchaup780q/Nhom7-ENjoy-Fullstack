@@ -1,10 +1,32 @@
-@media (prefers-reduced-motion: no-preference) {
-  .notebook-card[data-flipped="true"] {
-    animation: notebook-reveal 240ms ease-out;
-  }
+.notebook-flip {
+  perspective: 1100px;
+}
 
-  @keyframes notebook-reveal {
-    from { transform: perspective(800px) rotateY(-80deg); opacity: 0.3; }
-    to { transform: perspective(800px) rotateY(0); opacity: 1; }
+.notebook-turn {
+  display: grid;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.notebook-side {
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--color-sky-100);
+  box-shadow: 0 3px 0 var(--color-sky-100), 0 8px 18px rgb(12 74 110 / 6%);
+}
+
+.notebook-back {
+  transform: rotateY(180deg);
+}
+
+.notebook-side:not([inert]) button {
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notebook-turn[data-dragging="false"] {
+    transition: transform 320ms cubic-bezier(.2,.75,.25,1);
   }
 }
