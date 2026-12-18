@@ -1,4 +1,5 @@
 import React from 'react';
+import { NotebookPage } from '../features/notebook/NotebookPage';
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { LearningMap } from '../features/learning/components/LearningMap';
 import { ExploreDashboard } from '../features/explore/components/ExploreDashboard';
@@ -51,6 +52,7 @@ export const AppRoutes: React.FC = () => {
           path="/learn/levels/:levelId/topics/:topicId/sessions/:sessionId"
           element={<LearningMap />}
         />
+        <Route path="/notebook" element={<NotebookPage />} />
         <Route path="/explore" element={<ExploreDashboard />} />
         <Route path="/practice" element={<PracticePage />} />
         <Route path="/practice/study" element={<PracticeDashboard />} />

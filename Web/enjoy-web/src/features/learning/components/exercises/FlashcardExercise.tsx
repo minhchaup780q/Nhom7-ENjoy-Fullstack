@@ -1,3 +1,4 @@
+import { SaveWord } from '../../../notebook/WordTags';
 import React, { useState, useEffect } from 'react';
 import type { Vocabulary } from '../../types';
 import { ExerciseFooter } from '../ui/ExerciseFooter';
@@ -72,7 +73,7 @@ export const FlashcardExercise: React.FC<FlashcardExerciseProps> = ({ vocabulari
 
   return (
     <div className="flex flex-col h-full w-full justify-start items-center relative animate-fade-in pb-24">
-      <div className="w-full max-w-4xl flex-grow flex flex-col items-center justify-start gap-6 md:gap-8 pt-4 px-4">
+      <div className="w-full max-w-4xl flex-grow flex flex-col items-center justify-start gap-3 md:gap-4 pt-4 px-4">
         
         <h2 className="text-xl md:text-2xl font-bold text-text-main text-center tracking-wide">
           Learn new words
@@ -133,7 +134,7 @@ export const FlashcardExercise: React.FC<FlashcardExerciseProps> = ({ vocabulari
             {currentVocab.word}
           </span>
         </div>
-
+        <SaveWord word={currentVocab.word} translation={currentVocab.translation} />
       </div>
 
       {/* Footer chung */}

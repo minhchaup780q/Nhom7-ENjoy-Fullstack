@@ -4,6 +4,7 @@ import { parentApi } from '../parent/services/parentApi';
 import { learningApi } from '../learning/services/learningApi';
 import { mistakeApi } from '../learning/services/mistakeApi';
 import { vocabStatsApi } from '../exam/services/vocabStatsApi';
+import { apiClient } from '../../services/apiClient';
 
 interface Notice {
   id: string;
@@ -49,6 +50,10 @@ async function loadNotices(userId: number, role: string) {
   const sources = [familyNotices(role === 'ROLE_PARENT')];
   if (role !== 'ROLE_PARENT' && role !== 'ROLE_ADMIN') {
     sources.push(
+      apiClient.get<number>('/api/vocab-stats/notebook/review-count').then((count): Notice[] => count ? [{
+        id: 'notebook', type: 'info', path: '/notebook?filter=needsReview',
+        title: `Ôn ${count} từ trong sổ tay`, desc: 'Nghe lại và bỏ nhãn Chưa nhớ khi bạn đã thuộc.',
+      }] : []),
       learningApi.getUserStats(userId).then((stats): Notice[] => {
         const today = stats.dailyStudyTime.find(d => d.date === day);
         if (!today || today.minutes >= today.targetMinutes) return [];
@@ -110,12 +115,14 @@ export function useStudyNotifications(userId: number, role: string) {
     const timer = window.setInterval(refresh, 5 * 60_000);
     document.addEventListener('visibilitychange', refresh);
     window.addEventListener('enjoy_session_completed', refresh);
+    window.addEventListener('enjoy_notebook_updated', refresh);
     return () => {
       refreshRef.current = () => {};
       version++;
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
       window.removeEventListener('enjoy_session_completed', refresh);
+      window.removeEventListener('enjoy_notebook_updated', refresh);
     };
   }, [userId, role, key]);
 

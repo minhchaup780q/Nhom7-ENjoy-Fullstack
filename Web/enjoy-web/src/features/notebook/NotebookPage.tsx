@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { BookOpenIcon, MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, SpeakerWaveIcon, TrashIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { exampleFor, wordKey } from './examples';
+import { useNotebook, type NotebookWord } from './useNotebook';
+import { WordTags } from './WordTags';
+
+const filters = [
+  { id: 'all', label: 'Tất cả' },
+  { id: 'favorite', label: 'Yêu thích' },
+  { id: 'needsReview', label: 'Chưa nhớ' },
+] as const;
+const blank: NotebookWord = { word: '', translation: '', example: '', favorite: false, needsReview: false };
+const primary = 'inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold bg-sky-600 text-white hover:bg-sky-700 disabled:opacity-50 cursor-pointer';
+const field = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-sky-300 font-normal';
+const icon = 'p-2 text-slate-500 rounded-xl hover:bg-slate-100 cursor-pointer';
+const searchable = (s: string) => wordKey(s).normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
+
+export function NotebookPage() {
+  const { entries, loading, busy, error, reload, update } = useNotebook();
+  const [params, setParams] = useSearchParams();
+  const filter = filters.find(f => f.id === params.get('filter'))?.id ?? 'all';
+  const [query, setQuery] = useState('');
+  const [draft, setDraft] = useState<NotebookWord>(blank);
+  const [deleting, setDeleting] = useState(false);
+  const [speechError, setSpeechError] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const inFilter = (item: NotebookWord, id: typeof filter) => id === 'all' || item[id];
+  const results = entries.filter(e => inFilter(e, filter) && searchable(e.word + ' ' + e.translation).includes(searchable(query)));
+  const duplicate = !draft.id && entries.some(e => wordKey(e.word) === wordKey(draft.word));
+
+  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  function speak(text: string) {
+    setSpeechError(false);
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return setSpeechError(true);
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.85;
+    utterance.onerror = e => { if (!['canceled', 'interrupted'].includes(e.error)) setSpeechError(true); };
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function edit(item: NotebookWord, remove = false) {
+    setDraft(item);
+    setDeleting(remove);
+    dialog.current?.showModal();
+  }
+
+  return (
+    <main className="w-full max-w-6xl mx-auto p-4 sm:p-8 space-y-5 text-slate-800">
+      <header className="flex flex-wrap gap-3 items-center justify-between">
+        <div className="flex gap-3 items-center">
+          <span className="p-3 rounded-2xl bg-sky-100 text-sky-700"><BookOpenIcon className="size-6" /></span>
+          <h1 className="font-display font-extrabold text-xl sm:text-2xl">Sổ tay từ vựng</h1>
+        </div>
+        <button className={primary} disabled={busy || loading} onClick={() => edit(blank)}><PlusIcon className="size-4" /> Thêm từ</button>
+      </header>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">
+          {filters.map(({ id, label }) => (
+            <button key={id} aria-pressed={id === filter} onClick={() => setParams(id === 'all' ? {} : { filter: id }, { replace: true })}
+              className="py-2 px-2 sm:px-3 text-xs sm:text-sm font-bold rounded-xl text-slate-600 aria-pressed:text-sky-700 aria-pressed:bg-white aria-pressed:shadow-sm cursor-pointer">
+              {label} <span className="text-xs opacity-75">{entries.filter(e => inFilter(e, id)).length}</span>
+            </button>
+          ))}
+        </div>
+        <label className="relative w-full sm:w-72">
+          <MagnifyingGlassIcon className="size-5 absolute left-3 top-2.5 text-slate-400" />
+          <input type="search" className={field + ' pl-10 text-sm'} value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm từ hoặc nghĩa tiếng Việt" aria-label="Tìm từ hoặc nghĩa tiếng Việt" />
+        </label>
+      </div>
+      {error && <p role="alert" className="text-rose-700 text-sm">{error} <button onClick={reload} className="underline">Tải lại</button></p>}
+      {speechError && <p role="alert" className="text-amber-700 text-sm">Trình duyệt chưa phát được âm thanh. Hãy kiểm tra giọng đọc tiếng Anh.</p>}
+      {loading ? <p role="status">Đang mở sổ tay…</p> : !results.length && !error ? (
+        <section className="rounded-3xl border border-dashed border-sky-200 bg-sky-50/60 p-10 text-center">
+          <BookOpenIcon className="size-10 text-sky-500 mx-auto mb-3" />
+          {entries.length ? <p>Không có từ phù hợp với bộ lọc.</p> : <>
+            <h2 className="font-display text-lg font-bold">Lưu từ đầu tiên của bạn</h2>
+            <p className="my-3 text-sm text-slate-600">Thêm từ ở đây hoặc chọn Yêu thích, Chưa nhớ khi học thẻ từ.</p>
+            <Link to="/learn" className="text-sky-700 font-bold text-sm hover:underline">Vào bài học →</Link>
+          </>}
+        </section>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {results.map(item => (
+            <article key={item.id} className="flex flex-col gap-4 p-5 rounded-2xl border border-slate-200 bg-white shadow-xs">
+              <div className="flex gap-3 items-start">
+                <button onClick={() => speak(item.word)} aria-label={'Nghe ' + item.word} className="rounded-full bg-sky-50 p-2.5 text-sky-700 hover:bg-sky-100 cursor-pointer">
+                  <SpeakerWaveIcon className="size-5" />
+                </button>
+                <div className="break-words min-w-0">
+                  <h2 lang="en" className="font-display text-xl font-extrabold">{item.word}</h2>
+                  <p className="text-slate-600 text-sm">{item.translation}</p>
+                </div>
+              </div>
+              {item.example ? (
+                <button className="flex items-center justify-between gap-3 rounded-xl p-3 text-sm text-left bg-slate-50 hover:bg-sky-50 cursor-pointer" onClick={() => speak(item.example)} aria-label={'Nghe ví dụ ' + item.example}>
+                  <span className="break-words min-w-0" lang="en">{item.example}</span><SpeakerWaveIcon className="size-4 shrink-0 text-sky-600" />
+                </button>
+              ) : <button className="text-left text-sm text-sky-700 cursor-pointer" onClick={() => edit(item)}>+ Thêm câu ví dụ</button>}
+              <div className="flex flex-wrap gap-1 items-center justify-between mt-auto">
+                <WordTags item={item} busy={busy} onToggle={tag => void update({ ...item, [tag]: !item[tag] })} />
+                <div className="flex ml-auto">
+                  <button disabled={busy} className={icon} onClick={() => edit(item)} aria-label={'Sửa ' + item.word}><PencilSquareIcon className="size-4" /></button>
+                  <button disabled={busy} className={icon + ' hover:text-rose-600'} onClick={() => edit(item, true)} aria-label={'Xóa ' + item.word}><TrashIcon className="size-4" /></button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+      <dialog ref={dialog} aria-labelledby="entry-title" className="m-auto w-[min(28rem,92vw)] max-h-[90dvh] rounded-3xl p-6 text-slate-800 shadow-xl backdrop:bg-slate-900/40" onCancel={e => { if (busy) e.preventDefault(); }}>
+        <form className="space-y-4 text-sm font-semibold" onSubmit={async e => {
+          e.preventDefault();
+          if (!deleting && (!draft.word.trim() || duplicate)) return;
+          if (await update({ ...draft, example: draft.example.trim() || exampleFor(draft.word) }, deleting)) {
+            if (!draft.id) { setQuery(''); setParams({}, { replace: true }); }
+            dialog.current?.close();
+          }
+        }}>
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="entry-title" className="text-lg font-display font-extrabold break-words min-w-0">{deleting ? `Xóa “${draft.word}” khỏi sổ tay?` : draft.id ? 'Chỉnh sửa từ' : 'Thêm từ mới'}</h2>
+            <button type="button" disabled={busy} className={icon} aria-label="Đóng" onClick={() => dialog.current?.close()}><XMarkIcon className="size-5" /></button>
+          </div>
+          {!deleting && <>
+            <label className="block">Từ tiếng Anh
+              <input className={field} required maxLength={100} readOnly={!!draft.id} value={draft.word} onChange={e => setDraft({ ...draft, word: e.target.value })} />
+            </label>
+            {duplicate && <p className="text-amber-700">Từ này đã có trong sổ tay.</p>}
+            <label className="block">Nghĩa tiếng Việt
+              <input className={field} required maxLength={255} value={draft.translation} onChange={e => setDraft({ ...draft, translation: e.target.value })} />
+            </label>
+            <label className="block">Câu ví dụ
+              <textarea className={field} rows={2} maxLength={500} placeholder={exampleFor(draft.word) || 'Viết một câu tiếng Anh có từ này'} value={draft.example} onChange={e => setDraft({ ...draft, example: e.target.value })} />
+            </label>
+            <WordTags item={draft} busy={busy} onToggle={tag => setDraft({ ...draft, [tag]: !draft[tag] })} />
+          </>}
+          {error && <p role="alert" className="text-rose-700">{error}</p>}
+          <div className="flex justify-end gap-3">
+            <button type="button" className={icon} disabled={busy} onClick={() => dialog.current?.close()}>Hủy</button>
+            <button type="submit" disabled={busy || !!duplicate} className={deleting ? primary.replaceAll('sky-', 'rose-') : primary}>{busy ? 'Đang lưu…' : deleting ? 'Xóa từ' : 'Lưu từ'}</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+  );
+}

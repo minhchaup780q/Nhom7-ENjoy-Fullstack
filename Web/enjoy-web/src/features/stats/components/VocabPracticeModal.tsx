@@ -1,3 +1,4 @@
+import { SaveWord } from '../../notebook/WordTags';
 import React, { useState, useEffect, useRef } from 'react';
 import type { TopicWeakWordDetail, VocabAiChallenge } from '../../exam/types';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
@@ -475,6 +476,9 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
                 >
                   <SpeakerWaveIcon className="w-4 h-4" /> Nghe phát âm
                 </button>
+                <div className="mt-3">
+                  <SaveWord word={currentWord.word} translation={currentWord.translation} />
+                </div>
               </div>
 
               <button
