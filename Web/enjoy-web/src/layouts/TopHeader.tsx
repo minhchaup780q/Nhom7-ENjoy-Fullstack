@@ -184,7 +184,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               onClick={() => {
                 if (!isNotifOpen) refresh();
                 setIsNotifOpen(!isNotifOpen);
-              }
+              }}
               className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors relative cursor-pointer"
               title="Thông báo"
               aria-expanded={isNotifOpen}
