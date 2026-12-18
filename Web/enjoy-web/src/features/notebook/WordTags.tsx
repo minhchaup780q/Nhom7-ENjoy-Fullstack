@@ -25,14 +25,14 @@ export function WordTags({ item, busy, onToggle }: {
 }
 
 export function SaveWord({ word, translation }: { word: string; translation?: string }) {
-  const { entries, loading, busy, error, update, reload } = useNotebook();
+  const { entries, loading, loadFailed, busy, error, update, reload } = useNotebook();
   const saved = entries.find(e => wordKey(e.word) === wordKey(word));
   const item = saved ?? {
     word, translation: translation || '', favorite: false, needsReview: false, example: exampleFor(word),
   };
   return (
     <div className="space-y-1 text-center">
-      <WordTags item={item} busy={busy || loading} onToggle={tag => void update({ ...item, [tag]: !item[tag] })} />
+      <WordTags item={item} busy={busy || loading || loadFailed} onToggle={tag => void update({ ...item, [tag]: !item[tag] })} />
       <div className="text-xs text-slate-500" role="status">
         {error ? <button type="button" className="text-rose-600 underline" onClick={reload}>{error} Thử lại</button>
           : saved ? 'Đã lưu vào sổ tay' : 'Chọn nhãn để lưu vào sổ tay'}

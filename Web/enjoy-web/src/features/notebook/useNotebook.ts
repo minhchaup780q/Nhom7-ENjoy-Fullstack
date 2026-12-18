@@ -17,6 +17,7 @@ export function useNotebook() {
   const userId = useAuthStore(s => s.user?.id);
   const [entries, setEntries] = useState<NotebookWord[]>([]);
   const [loadedKey, setLoadedKey] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
@@ -30,19 +31,21 @@ export function useNotebook() {
       .then(data => {
         if (!active) return;
         setEntries(data);
+        setLoadFailed(false);
         setError('');
       })
       .catch(() => {
         if (!active) return;
         setEntries([]);
+        setLoadFailed(true);
         setError('Chưa tải được sổ tay.');
       })
       .finally(() => { if (active) setLoadedKey(key); });
     return () => { active = false; };
   }, [key]);
 
-  async function update(item: NotebookWord, remove = false) {
-    if (busy || loading) return false;
+  async function update(item: NotebookWord, remove = false, notify = true) {
+    if (busy || loading || loadFailed) return false;
     setBusy(true);
     setError('');
     try {
@@ -54,7 +57,7 @@ export function useNotebook() {
         setEntries(prev => prev.some(e => e.id === saved.id)
           ? prev.map(e => e.id === saved.id ? saved : e) : [saved, ...prev]);
       }
-      window.dispatchEvent(new Event('enjoy_notebook_updated'));
+      if (notify) window.dispatchEvent(new Event('enjoy_notebook_updated'));
       return true;
     } catch {
       setError('Chưa lưu được thay đổi. Hãy thử lại.');
@@ -63,5 +66,5 @@ export function useNotebook() {
       setBusy(false);
     }
   }
-  return { entries: loading ? [] : entries, loading, busy, error: loading ? '' : error, reload, update };
+  return { entries: loading ? [] : entries, loading, loadFailed, busy, error: loading ? '' : error, reload, update };
 }

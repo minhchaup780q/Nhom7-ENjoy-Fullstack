@@ -4,6 +4,7 @@ import { BookOpenIcon, MagnifyingGlassIcon, PencilSquareIcon, PlusIcon, SpeakerW
 import { exampleFor, wordKey } from './examples';
 import { useNotebook, type NotebookWord } from './useNotebook';
 import { WordTags } from './WordTags';
+import { ReviewCards } from './ReviewCards';
 
 const filters = [
   { id: 'all', label: 'Tất cả' },
@@ -17,10 +18,11 @@ const icon = 'p-2 text-slate-500 rounded-xl hover:bg-slate-100 cursor-pointer';
 const searchable = (s: string) => wordKey(s).normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
 export function NotebookPage() {
-  const { entries, loading, busy, error, reload, update } = useNotebook();
+  const { entries, loading, busy, error, reload, update, loadFailed } = useNotebook();
   const [params, setParams] = useSearchParams();
   const filter = filters.find(f => f.id === params.get('filter'))?.id ?? 'all';
   const [query, setQuery] = useState('');
+  const [review, setReview] = useState<NotebookWord[] | null>(null);
   const [draft, setDraft] = useState<NotebookWord>(blank);
   const [deleting, setDeleting] = useState(false);
   const [speechError, setSpeechError] = useState(false);
@@ -48,13 +50,22 @@ export function NotebookPage() {
   }
 
   return (
-    <main className="w-full max-w-6xl mx-auto p-4 sm:p-8 space-y-5 text-slate-800">
+    <section className="w-full max-w-6xl mx-auto p-4 sm:p-8 space-y-5 text-slate-800">
       <header className="flex flex-wrap gap-3 items-center justify-between">
         <div className="flex gap-3 items-center">
           <span className="p-3 rounded-2xl bg-sky-100 text-sky-700"><BookOpenIcon className="size-6" /></span>
           <h1 className="font-display font-extrabold text-xl sm:text-2xl">Sổ tay từ vựng</h1>
         </div>
-        <button className={primary} disabled={busy || loading} onClick={() => edit(blank)}><PlusIcon className="size-4" /> Thêm từ</button>
+        <div className="flex gap-2">
+          <button className="inline-flex gap-1.5 items-center rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-bold text-sky-700 hover:bg-sky-50 cursor-pointer disabled:opacity-50" disabled={busy || loading || loadFailed} onClick={() => edit(blank)}>
+            <PlusIcon className="size-4" /> Thêm từ
+          </button>
+          {results.length > 0 && (
+            <button className={primary} disabled={busy} onClick={() => { setSpeechError(false); setReview(results); }}>
+              <BookOpenIcon className="size-4" /> Ôn tập ({results.length})
+            </button>
+          )}
+        </div>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-1 rounded-2xl bg-slate-100 p-1">
@@ -143,6 +154,14 @@ export function NotebookPage() {
           </div>
         </form>
       </dialog>
-    </main>
+      {review && (
+        <ReviewCards words={review} busy={busy} error={error} speak={speak} speechError={speechError}
+          update={item => update(item, false, false)} close={() => {
+            setReview(null);
+            setSpeechError(false);
+            window.dispatchEvent(new Event('enjoy_notebook_updated'));
+          }} />
+      )}
+    </section>
   );
 }

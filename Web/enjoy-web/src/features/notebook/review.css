@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  .notebook-card[data-flipped="true"] {
+    animation: notebook-reveal 240ms ease-out;
+  }
+
+  @keyframes notebook-reveal {
+    from { transform: perspective(800px) rotateY(-80deg); opacity: 0.3; }
+    to { transform: perspective(800px) rotateY(0); opacity: 1; }
+  }
+}
