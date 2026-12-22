@@ -411,7 +411,7 @@ export const PracticePage: React.FC = () => {
                   className="w-full lg:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-display font-extrabold text-sm tracking-wide shadow-sm active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <PlayIcon className="w-4 h-4 shrink-0" />
-                  <span>BẮT ĐẦU NGAY</span>
+                  <span>BẮT ĐẦU VÒNG NGHE</span>
                 </button>
               </div>
 
