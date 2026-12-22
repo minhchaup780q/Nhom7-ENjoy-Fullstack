@@ -1,3 +1,4 @@
+import os
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -6,7 +7,7 @@ from app.routers.assessment_router import router as assessment_router
 import py_eureka_client.eureka_client as eureka_client
 from contextlib import asynccontextmanager
 
-EUREKA_SERVER = "http://localhost:8761/eureka/"
+EUREKA_SERVER = os.getenv("EUREKA_DEFAULT_ZONE", "http://localhost:8761/eureka/")
 SERVICE_NAME = "speech-assessment-service"
 SERVICE_PORT = 8000
 
@@ -18,7 +19,7 @@ async def lifespan(app: FastAPI):
         eureka_server=EUREKA_SERVER,
         app_name=SERVICE_NAME,
         instance_port=SERVICE_PORT,
-        instance_host="localhost"
+        instance_host=os.getenv("EUREKA_INSTANCE_HOSTNAME", "localhost")
     )
     yield
     # Chạy khi tắt ứng dụng

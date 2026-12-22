@@ -1,0 +1,309 @@
+name: enjoy-aws
+
+x-runtime: &runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+x-java: &java
+  TZ: ${TZ}
+  JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS}
+  EUREKA_DEFAULT_ZONE: http://discovery:8761/eureka/
+  EUREKA_PREFER_IP: "false"
+
+x-db: &db
+  <<: *java
+  SPRING_DATASOURCE_USERNAME: enjoy_app
+  DB_PASSWORD: ${ENJOY_DB_PASSWORD:?Run node docker/init-env.mjs}
+  SPRING_JPA_SHOW_SQL: "false"
+
+x-cache: &cache
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?Missing Redis password}
+
+x-check: &check
+  interval: 10s
+  timeout: 5s
+  retries: 15
+  start_period: 30s
+
+x-db-deps: &db-deps
+  discovery: { condition: service_healthy }
+  mariadb: { condition: service_healthy }
+
+x-frontend: &frontend
+  <<: *runtime
+  depends_on:
+    api-gateway: { condition: service_healthy }
+    socket-service: { condition: service_started }
+  healthcheck:
+    <<: *check
+    test: ["CMD", "wget", "-qO-", "http://127.0.0.1/healthz"]
+
+services:
+  mariadb:
+    <<: *runtime
+    image: mariadb:11.8
+    environment:
+      TZ: ${TZ}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:?Missing DB root password}
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_DATABASE: enjoy_learning_db
+      MARIADB_USER: enjoy_app
+      MARIADB_PASSWORD: ${ENJOY_DB_PASSWORD:?Missing app DB password}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - database:/var/lib/mysql
+      - ./docker/mariadb/01-databases.sql:/docker-entrypoint-initdb.d/01-databases.sql:ro
+    healthcheck:
+      <<: *check
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+
+  redis:
+    <<: *runtime
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Missing Redis password}
+    command: ["sh", "-c", 'exec docker-entrypoint.sh redis-server --appendonly yes --requirepass "$$REDISCLI_AUTH"']
+    volumes: [cache:/data]
+    healthcheck:
+      <<: *check
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+
+  rabbitmq:
+    <<: *runtime
+    image: rabbitmq:4-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Missing broker password}
+    volumes: [broker:/var/lib/rabbitmq]
+    healthcheck:
+      <<: *check
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+
+  discovery:
+    <<: *runtime
+    build: { context: ./infrastructure/discovery, dockerfile: ../../docker/java.Dockerfile }
+    environment:
+      JAVA_TOOL_OPTIONS: ${JAVA_TOOL_OPTIONS}
+      EUREKA_INSTANCE_HOSTNAME: discovery
+    healthcheck:
+      <<: *check
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8761"]
+
+  api-gateway:
+    <<: *runtime
+    build: { context: ./infrastructure/api-gateway, dockerfile: ../../docker/java.Dockerfile }
+    depends_on:
+      discovery: { condition: service_healthy }
+      # Refresh the gateway's cached addresses when Compose replaces these services.
+      learning-service: { condition: service_healthy, restart: true }
+      auth-service: { condition: service_healthy, restart: true }
+    environment:
+      <<: *java
+      JWT_SIGNER_KEY: ${JWT_SIGNER_KEY:?Missing JWT key}
+      APP_USER_SERVICE_URL: http://user-service:8083
+      APP_CORS_ORIGINS: ${WEB_ORIGIN},${ADMIN_ORIGIN}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+    healthcheck:
+      <<: *check
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8888/api/placement-test/content"]
+
+  user-service:
+    <<: *runtime
+    build: { context: ./Backend/user-service, dockerfile: ../../docker/java.Dockerfile }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8083"]
+    depends_on: *db-deps
+    environment:
+      <<: *db
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/enjoy_user_db
+      AUTH_SERVICE_URL: http://auth-service:8084
+
+  admin-service:
+    <<: *runtime
+    build: { context: ./Backend/admin-service, dockerfile: ../../docker/java.Dockerfile }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8086"]
+    depends_on: *db-deps
+    environment:
+      <<: *db
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/enjoy_admin_db
+
+  auth-service:
+    <<: *runtime
+    build: { context: ./Backend/auth-service, dockerfile: ../../docker/java.Dockerfile }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8084"]
+    depends_on:
+      <<: *db-deps
+      redis: { condition: service_healthy }
+    environment:
+      <<: [*db, *cache]
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/enjoy_auth_db
+      SERVER_ERROR_INCLUDE_MESSAGE: never
+      JWT_SIGNER_KEY: ${JWT_SIGNER_KEY:?Missing JWT key}
+      SPRING_MAIL_HOST: ${MAIL_HOST}
+      SPRING_MAIL_PORT: ${MAIL_PORT}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+
+  learning-service:
+    <<: *runtime
+    build: { context: ./Backend/learning-service, dockerfile: ../../docker/java.Dockerfile }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8081"]
+    depends_on:
+      <<: *db-deps
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      <<: [*db, *cache]
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/enjoy_learning_db?serverTimezone=${TZ}
+      APP_USER_SERVICE_URL: http://user-service:8083
+      APP_FLYWAY_CLEAN_ON_START: "false"
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
+      SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
+      AWS_S3_BUCKET_NAME: ${S3_BUCKET}
+      AWS_S3_REGION: ${AWS_REGION}
+      # Let the AWS SDK handle instance roles and temporary session credentials.
+      AWS_S3_ACCESS_KEY_ID: ""
+      AWS_S3_SECRET_ACCESS_KEY: ""
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+
+  socket-service:
+    <<: *runtime
+    build: ./Backend/socket-service
+    depends_on:
+      redis: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    environment:
+      NODE_ENV: production
+      PORT: "5001"
+      CLIENT_ORIGIN: ${WEB_ORIGIN},${ADMIN_ORIGIN}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      LEADERBOARD_TOURNAMENT_ID: ${LEADERBOARD_TOURNAMENT_ID}
+      LEADERBOARD_INTERVAL_MS: ${LEADERBOARD_INTERVAL_MS}
+    healthcheck:
+      <<: *check
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5001/health').then(r=>r.json()).then(s=>process.exit(s.redis==='CONNECTED'?0:1))"]
+
+  detection-service:
+    <<: *runtime
+    build: ./Backend/object-detection-service
+    depends_on:
+      discovery: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8002/')"]
+    environment:
+      EUREKA_DEFAULT_ZONE: http://discovery:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: detection-service
+
+  speech-assessment-service:
+    <<: *runtime
+    build: ./Backend/speech-assessment-service
+    depends_on:
+      discovery: { condition: service_healthy }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+    environment:
+      EUREKA_DEFAULT_ZONE: http://discovery:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: speech-assessment-service
+      WHISPER_MODEL_SIZE: ${WHISPER_MODEL_SIZE}
+      WHISPER_DEVICE: ${WHISPER_DEVICE}
+      WHISPER_COMPUTE_TYPE: ${WHISPER_COMPUTE_TYPE}
+      KEYWORD_SIMILARITY_THRESHOLD: ${KEYWORD_SIMILARITY_THRESHOLD}
+      NORMAL_SIMILARITY_THRESHOLD: ${NORMAL_SIMILARITY_THRESHOLD}
+    volumes: [whisper:/home/speech/.cache/huggingface]
+
+  # Previous Ollama and Qdrant services (disabled)
+  # qdrant:
+    # <<: *runtime
+    # image: qdrant/qdrant:v1.15.5
+    # volumes: [vectors:/qdrant/storage]
+    # healthcheck:
+      # <<: *check
+      # test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/6334"]
+
+  # ollama:
+    # <<: *runtime
+    # image: ollama/ollama:latest
+    # environment:
+      # OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE}
+    # volumes: [models:/root/.ollama]
+    # healthcheck:
+      # <<: *check
+      # test: ["CMD", "ollama", "list"]
+
+  # ollama-init:
+    # image: ollama/ollama:latest
+    # depends_on:
+      # ollama: { condition: service_healthy }
+    # environment:
+      # OLLAMA_HOST: http://ollama:11434
+      # CHAT: ${OLLAMA_MODEL}
+      # EMBED: ${OLLAMA_EMBEDDING_MODEL}
+    # entrypoint: ["/bin/sh", "-ec"]
+    # command:
+      # - |
+        # ollama show "$$EMBED" >/dev/null 2>&1 || ollama pull "$$EMBED"
+        # ollama show "$$CHAT" >/dev/null 2>&1 || ollama pull "$$CHAT"
+
+  chatbot-service:
+    <<: *runtime
+    build: { context: ./Backend/chatbot-service, dockerfile: ../../docker/java.Dockerfile }
+    healthcheck:
+      <<: *check
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8085"]
+    depends_on:
+      discovery: { condition: service_healthy }
+      # ollama-init: { condition: service_completed_successfully }
+      # qdrant: { condition: service_healthy }
+    environment:
+      <<: *java
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      # OLLAMA_BASE_URL: http://ollama:11434
+      # OLLAMA_MODEL: ${OLLAMA_MODEL}
+      # OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL}
+      # QDRANT_HOST: qdrant
+      # QDRANT_GRPC_PORT: "6334"
+      # QDRANT_COLLECTION: ${QDRANT_COLLECTION}
+
+  web:
+    <<: *frontend
+    build:
+      context: ./Web
+      args:
+        APP: enjoy-web
+        VITE_GOOGLE_CLIENT_ID: ${VITE_GOOGLE_CLIENT_ID:-}
+    ports: ["${BIND_IP}:${WEB_PORT}:80"]
+
+  admin:
+    <<: *frontend
+    build:
+      context: ./Web
+      args:
+        APP: enjoy-admin
+    ports: ["${BIND_IP}:${ADMIN_PORT}:80"]
+
+volumes:
+  database:
+  cache:
+  broker:
+  # vectors:
+  # models:
+  whisper:

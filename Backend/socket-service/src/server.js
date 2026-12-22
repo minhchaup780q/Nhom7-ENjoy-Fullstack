@@ -11,7 +11,7 @@ import { initChatHandler } from './handlers/chatHandler.js';
 dotenv.config();
 
 const DEFAULT_PORT = parseInt(process.env.PORT || '5001', 10);
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || '*';
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN?.split(',').map(s => s.trim()) ?? '*';
 
 const app = express();
 const httpServer = createServer(app);
@@ -44,7 +44,7 @@ app.get('/health', async (req, res) => {
   res.json({
     service: 'enjoy-socket-service',
     status: 'UP',
-    port: PORT,
+    port: httpServer.address().port,
     connectedClients: io.engine.clientsCount,
     redis: redisStatus,
     timestamp: new Date().toISOString(),

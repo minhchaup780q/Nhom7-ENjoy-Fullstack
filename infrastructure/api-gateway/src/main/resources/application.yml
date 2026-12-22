@@ -2,6 +2,8 @@ server:
   port: 8888 # Cổng của Gateway giao tiếp với bên ngoài (Khớp với cấu hình FE)
 
 spring:
+  config:
+    import: "optional:file:../../.env.local.properties,optional:file:../.env.local.properties,optional:file:.env.local.properties"
   application:
     name: api-gateway
   cloud:
@@ -38,11 +40,12 @@ spring:
 
 eureka:
   instance:
-    prefer-ip-address: true
-    ip-address: 127.0.0.1
+    prefer-ip-address: ${EUREKA_PREFER_IP:true}
+    hostname: ${spring.application.name}
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/ # Trỏ về Discovery Server
+      defaultZone: ${EUREKA_DEFAULT_ZONE:http://localhost:8761/eureka/} # Trỏ về Discovery Server
 
 jwt:
-  signerKey: "qkqwyKZxDFIyakJVrxojGYa66ShVokq8gofJ1v2zCLeM3o38gDb0E7z9vLVNeW47EYSQVoZI5dds4TLsHIDGW0"
+  signerKey: ${JWT_SIGNER_KEY}

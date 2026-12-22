@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
  *
  * Flow RAG hoàn chỉnh:
  * 1. Frontend gửi {word, topic, avoidGrammarName}
- * 2. GrammarRAGService query Qdrant → trả về top-K cấu trúc ngữ pháp phù hợp nhất
- * 3. Inject context vào system prompt → Ollama tự chọn + sinh câu
+ * 2. GrammarRAGService tra grammar.text → trả về top-K cấu trúc ngữ pháp phù hợp nhất
+ * 3. Inject context vào system prompt → AI tự chọn + sinh câu
  * 4. Trả về JSON cho frontend tự hole-punch
  */
 @Slf4j
@@ -31,11 +31,11 @@ public class GrammarChallengeService {
      * @return JSON string chứa fullSentence, grammarPart, options, translation...
      */
     public String generateGrammarChallenge(String word, String topic, String avoidGrammarName) {
-        // 1. RAG: Truy vấn Qdrant lấy cấu trúc ngữ pháp phù hợp nhất
+        // 1. RAG: Tra grammar.text lấy cấu trúc ngữ pháp phù hợp nhất
         String grammarContext = grammarRAGService.getGrammarContext(word, topic, avoidGrammarName);
 
         if (grammarContext.isBlank()) {
-            log.warn("⚠️ Qdrant trả về rỗng, dùng prompt không RAG");
+            log.warn("⚠️ Không có dữ liệu ngữ pháp, dùng prompt không RAG");
             grammarContext = "Hãy tự chọn 1 cấu trúc ngữ pháp Pre-A1 Starters phù hợp.";
         }
 
@@ -47,7 +47,7 @@ public class GrammarChallengeService {
             """
             Bạn là chuyên gia sư phạm tiếng Anh Cambridge Pre-A1 Starters cho trẻ em 5-8 tuổi.
             
-            Dưới đây là các cấu trúc ngữ pháp được hệ thống RAG (Qdrant Vector DB) chọn ra là PHÙ HỢP NHẤT với từ vựng và chủ đề:
+            Dưới đây là các cấu trúc ngữ pháp được hệ thống chọn ra là PHÙ HỢP NHẤT với từ vựng và chủ đề:
             
             %s
             
@@ -89,21 +89,11 @@ public class GrammarChallengeService {
             """, randomSeed, word, topic, avoidInstruction, word, topic
         );
 
-        try {
-            log.info("🧠 GrammarChallenge: word=\"{}\", topic=\"{}\", seed={}", word, topic, randomSeed);
-
-            String response = chatClient.prompt()
+        String response = chatClient.prompt()
                 .system(systemPrompt)
                 .user(userPrompt)
                 .call()
                 .content();
-
-            log.info("📥 GrammarChallenge AI response: {}", response);
-
-            return (response != null && !response.isBlank()) ? response.strip() : "{}";
-        } catch (Exception e) {
-            log.error("❌ Lỗi GrammarChallenge:", e);
-            return "{}";
-        }
+        return (response != null && !response.isBlank()) ? response.strip() : "{}";
     }
 }

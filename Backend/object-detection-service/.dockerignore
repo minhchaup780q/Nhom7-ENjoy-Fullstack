@@ -1,0 +1,9 @@
+*
+!app/
+!main.py
+!requirements.txt
+!object/
+object/*
+!object/best.pt
+**/__pycache__/
+**/.env*

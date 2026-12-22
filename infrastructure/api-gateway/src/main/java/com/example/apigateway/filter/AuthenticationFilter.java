@@ -24,6 +24,9 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class AuthenticationFilter implements GlobalFilter {
 
+    @org.springframework.beans.factory.annotation.Value("${app.user-service.url:http://localhost:8083}")
+    private String userServiceUrl;
+
     private final JwtUtil jwtUtil;
     private final RouteValidator validator;
     private final org.springframework.web.reactive.function.client.WebClient.Builder webClientBuilder;
@@ -64,7 +67,7 @@ public class AuthenticationFilter implements GlobalFilter {
                             // Send async request to update DB
                             webClientBuilder.build()
                                     .put()
-                                    .uri("http://localhost:8888/api/user/internal/activity/" + userId)
+                                    .uri(userServiceUrl + "/api/user/internal/activity/" + userId)
                                     .header(HttpHeaders.AUTHORIZATION, authHeader)
                                     .retrieve()
                                     .bodyToMono(Void.class)

@@ -1,0 +1,12 @@
+**
+!nginx.conf
+!enjoy-*/
+!enjoy-*/package*.json
+!enjoy-*/tsconfig*.json
+!enjoy-*/vite.config.ts
+!enjoy-*/index.html
+!enjoy-*/src/
+!enjoy-*/src/**
+!enjoy-*/public/
+!enjoy-*/public/**
+**/.env*

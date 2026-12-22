@@ -13,6 +13,7 @@ import com.example.learningservice.repositories.VocabularyRepository;
 import com.example.learningservice.entities.enums.ExamType;
 import com.example.learningservice.repositories.ExamHistoryRepository;
 import com.example.learningservice.repositories.ExamRepository;
+import com.example.learningservice.repositories.UserRankProfileRepository;
 import com.example.learningservice.services.VocabularyTrackingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -76,7 +77,8 @@ class ExamServiceImplTest {
         var records = mock(UserVocabularyTrackingRepository.class);
         var tracking = new VocabularyTrackingService(records, new MockVocabularyRepository(),
                 mock(VocabularyRepository.class), examHistoryRepository, null, null);
-        var service = new ExamServiceImpl(examRepository, examHistoryRepository, new ObjectMapper(), tracking);
+        var service = new ExamServiceImpl(examRepository, examHistoryRepository,
+                userRankProfileRepository, new ObjectMapper(), tracking);
         var exam = exam(7L, "Repeat");
         exam.setListeningPayload("{}");
         exam.setReadingPayload("""
@@ -111,6 +113,9 @@ class ExamServiceImplTest {
 
     @Mock
     private ExamHistoryRepository examHistoryRepository;
+
+    @Mock
+    private UserRankProfileRepository userRankProfileRepository;
 
     @Mock
     private ObjectMapper objectMapper;

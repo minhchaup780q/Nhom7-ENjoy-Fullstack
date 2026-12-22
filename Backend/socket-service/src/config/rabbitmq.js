@@ -20,7 +20,7 @@ export async function initRabbitMQ() {
   isConnecting = true;
 
   try {
-    console.log(`[RabbitMQ] Đang kết nối tới ${RABBITMQ_URL}...`);
+    console.log('[RabbitMQ] Connecting to broker...');
     connection = await amqp.connect(RABBITMQ_URL);
     channel = await connection.createChannel();
 

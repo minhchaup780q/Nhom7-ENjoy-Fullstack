@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { apiClient } from '../../../services/apiClient';
+import { apiClient, BASE_URL } from '../../../services/apiClient';
 import type { Level, Topic, Part, Session, UserProgress, Vocabulary } from '../types';
 import type {
   PlacementTestData,
@@ -159,9 +159,10 @@ export const learningApi = {
 
     try {
       // 1. Gọi qua API Gateway
-      const response = await axios.post('http://localhost:8888/api/v1/speech/assess', formData, { headers });
+      const response = await axios.post(`${BASE_URL}/api/v1/speech/assess`, formData, { headers });
       return response.data;
     } catch (gatewayError) {
+      if (!import.meta.env.DEV) throw gatewayError;
       console.warn("Gọi speech service qua Gateway thất bại, đang thử gọi trực tiếp port 8000...", gatewayError);
       // 2. Fallback gọi trực tiếp speech-assessment-service port 8000
       const directResponse = await axios.post('http://localhost:8000/api/v1/speech/assess', formData, {

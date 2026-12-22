@@ -10,6 +10,7 @@ import edu.iuh.fit.chatbot_service.service.GrammarChallengeService;
 import edu.iuh.fit.chatbot_service.service.GrammarRAGService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Arrays;
@@ -20,6 +21,12 @@ import java.util.List;
 @RequestMapping("/api/v1/chatbot")
 @RequiredArgsConstructor
 public class ChatController {
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<ApiResponse<Void>> aiError(ResponseStatusException error) {
+        return ResponseEntity.status(error.getStatusCode())
+                .body(ApiResponse.error(error.getStatusCode().value(), error.getReason()));
+    }
 
     private final ChatService chatService;
     private final GrammarChallengeService grammarChallengeService;
@@ -53,7 +60,7 @@ public class ChatController {
     }
 
     /**
-     * [RAG] Endpoint sinh câu thử thách ngữ pháp từ Qdrant + AI.
+     * [RAG] Endpoint sinh câu thử thách ngữ pháp từ grammar.text + AI.
      * Frontend chỉ cần gửi {word, topic} — backend tự RAG + generate.
      *
      * Response: JSON string chứa fullSentence, grammarPart, options, translation...
@@ -75,7 +82,7 @@ public class ChatController {
     }
 
     /**
-     * [RAG] Lấy ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text (đã nạp trong Qdrant)
+     * [RAG] Lấy ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text
      * để áp dụng vào bài hội thoại Vòng Nghe.
      */
     @GetMapping("/grammar-random")

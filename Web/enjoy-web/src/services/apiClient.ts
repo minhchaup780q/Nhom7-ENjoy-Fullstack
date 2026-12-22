@@ -1,7 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 
-export const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8888';
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || (import.meta.env.DEV ? 'http://localhost:8888' : window.location.origin);
 
 export class ApiError extends Error {
   status: number;
