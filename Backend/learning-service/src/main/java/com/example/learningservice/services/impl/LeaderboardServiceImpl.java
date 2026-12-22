@@ -8,8 +8,6 @@ import com.example.learningservice.entities.XpTransaction;
 import com.example.learningservice.entities.enums.RankTier;
 import com.example.learningservice.entities.enums.TournamentStatus;
 import com.example.learningservice.entities.enums.XpSourceType;
-import com.example.learningservice.entities.UserProgress;
-import com.example.learningservice.entities.enums.SessionStatus;
 import com.example.learningservice.repositories.LeaderboardEntryRepository;
 import com.example.learningservice.repositories.TournamentRepository;
 import com.example.learningservice.repositories.UserProgressRepository;
@@ -33,7 +31,7 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import com.example.learningservice.config.RabbitMQConfig;
@@ -440,35 +438,28 @@ public class LeaderboardServiceImpl implements LeaderboardService {
                 });
 
         LocalDate today = todayVn();
+        // Lịch tuần và số ngày liên tiếp phải cùng dựa trên hoạt động đã ghi nhận,
+        // kể cả khi worker XP chưa chạy hoặc bài học được nhập từ dữ liệu cũ.
+        var studiedDates = new TreeSet<>(userProgressRepository.findStudyDates(targetUserId));
         LocalDate lastDate = profile.getLastStudyDate();
-        int currentStreak = (profile.getCurrentStreak() != null) ? profile.getCurrentStreak() : 0;
-        int longestStreak = (profile.getLongestStreak() != null) ? profile.getLongestStreak() : 0;
+        if (lastDate != null) studiedDates.add(lastDate);
+        studiedDates.tailSet(today, false).clear();
 
-        // Nếu ngày học cuối cùng trước hôm qua (bỏ lỡ >= 1 ngày) thì streak trở về 0
-        if (lastDate != null && lastDate.isBefore(today.minusDays(1))) {
-            currentStreak = 0;
-            profile.setCurrentStreak(0);
-            profile.setUpdateAt(nowVn());
-            userRankProfileRepository.save(profile);
+        int currentStreak = 0;
+        int longestStreak = Optional.ofNullable(profile.getLongestStreak()).orElse(0);
+        LocalDate previous = null;
+        for (LocalDate day : studiedDates) {
+            currentStreak = day.minusDays(1).equals(previous) ? currentStreak + 1 : 1;
+            // Giữ chuỗi đã xác nhận nếu lịch sử chi tiết trước đây không đầy đủ.
+            if (day.equals(lastDate) && profile.getCurrentStreak() != null) {
+                currentStreak = Math.max(currentStreak, profile.getCurrentStreak());
+            }
+            longestStreak = Math.max(longestStreak, currentStreak);
+            previous = day;
         }
+        if (previous != null && previous.isBefore(today.minusDays(1))) currentStreak = 0;
 
-        // Lấy ngày đầu tuần (Thứ Hai 00:00:00) và cuối tuần (Chủ Nhật 23:59:59)
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-        LocalDate sunday = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
-        LocalDateTime startOfWeek = monday.atStartOfDay();
-        LocalDateTime endOfWeek = sunday.atTime(LocalTime.MAX);
-
-        List<UserProgress> progresses = userProgressRepository
-                .findByUserIdAndStatusAndCompletedAtBetween(targetUserId, SessionStatus.FINISH, startOfWeek, endOfWeek);
-
-        Set<LocalDate> studiedDates = progresses.stream()
-                .filter(p -> p.getCompletedAt() != null)
-                .map(p -> p.getCompletedAt().toLocalDate())
-                .collect(Collectors.toSet());
-
-        if (lastDate != null && lastDate.equals(today)) {
-            studiedDates.add(today);
-        }
 
         // Xây dựng mảng 7 ngày: [T2, T3, T4, T5, T6, T7, CN]
         List<Boolean> weeklyStatus = new ArrayList<>(7);

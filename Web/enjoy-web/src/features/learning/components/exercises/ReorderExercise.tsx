@@ -34,10 +34,15 @@ export const ReorderExercise: React.FC<ReorderExerciseProps> = ({ vocabularies, 
   useEffect(() => {
     if (!word) return;
     
-    // Đảm bảo chữ cái bị xáo trộn không giống hệt từ gốc (nếu từ dài hơn 1 chữ)
-    let shuffled = word.split('').sort(() => Math.random() - 0.5);
-    while (word.length > 1 && shuffled.join('') === word) {
-      shuffled = word.split('').sort(() => Math.random() - 0.5);
+    const shuffled = word.split('');
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    // Không thử xáo trộn vô hạn khi mọi ký tự đều giống nhau.
+    if (shuffled.join('') === word) {
+      const other = shuffled.findIndex(letter => letter !== shuffled[0]);
+      if (other > 0) [shuffled[0], shuffled[other]] = [shuffled[other], shuffled[0]];
     }
     setShuffledLetters(shuffled);
     

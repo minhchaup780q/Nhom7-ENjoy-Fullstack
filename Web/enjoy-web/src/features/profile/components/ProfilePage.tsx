@@ -5,16 +5,7 @@ import { profileApi, type UserProfile } from '../services/profileApi';
 import { FamilyManagementModal } from './FamilyManagementModal';
 import { apiClient } from '../../../services/apiClient';
 
-const AVATAR_PRESETS = [
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyPenguin',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyTiger',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyBear',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyRabbit',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyLion',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyFox',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyPanda',
-  'https://api.dicebear.com/7.x/bottts/svg?seed=EnjoyCat',
-];
+import { AVATAR_PRESETS, resolveAvatar } from '../../../utils/avatar';
 
 const formatJoinDate = (dateStr?: string) => {
   if (!dateStr) return 'Đã tham gia Tháng Bảy 2026';
@@ -64,7 +55,7 @@ export const ProfilePage: React.FC = () => {
       setProfile(data);
       setUsername(data.username || '');
       setBirthday(data.birthday || '');
-      setAvatarUrl(data.avatarUrl || AVATAR_PRESETS[0]);
+      setAvatarUrl(resolveAvatar(data.avatarUrl, data.id));
       setBackgroundUrl(data.backgroundUrl || '');
 
       // Tải dữ liệu rank thật từ API
@@ -766,11 +757,15 @@ export const ProfilePage: React.FC = () => {
                   <img
                     src={preset}
                     alt={`Avatar ${idx + 1}`}
-                    className="w-full h-full object-contain"
+                    className="w-full aspect-square rounded-full object-cover"
                   />
                 </button>
               ))}
             </div>
+            <p className="text-center text-xs text-slate-500">
+              <a href="https://www.dicebear.com/styles/adventurer/" target="_blank" rel="noreferrer" className="underline">Adventurer</a>
+              {' '}· Lisa Wischofsky · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer" className="underline">CC BY 4.0</a>
+            </p>
 
             <button
               type="button"

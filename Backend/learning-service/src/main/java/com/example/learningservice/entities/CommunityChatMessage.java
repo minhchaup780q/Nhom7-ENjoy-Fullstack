@@ -22,6 +22,9 @@ public class CommunityChatMessage extends BaseEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "public_id", unique = true, length = 36)
+    private String publicId;
+
     @Column(name = "user_id", nullable = false)
     private Long userId;
 

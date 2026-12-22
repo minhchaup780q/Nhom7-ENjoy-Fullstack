@@ -1,0 +1,139 @@
+name: ENjoy Docker CI and release
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [main, dev, 'feature/**']
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || startsWith(github.ref, 'refs/heads/feature/') }}
+
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PUBLISH: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev' || startsWith(github.ref, 'refs/tags/v')) }}
+      COMPOSE_PARALLEL_LIMIT: '2'
+      COMPOSE_PROJECT_NAME: enjoy-ci
+      VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Check startup configuration and prepare image tags
+        env:
+          HUB_USER: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          HUB_REPO: ${{ vars.DOCKERHUB_REPOSITORY }}
+        run: |
+          set -euo pipefail
+          node docker/init-env.mjs
+          node docker/check-env.mjs
+          docker compose -f compose.aws.yaml config --quiet
+          repo=localtest/enjoy
+          channel=''
+          tag="sha-$GITHUB_SHA"
+          if [[ "$PUBLISH" == true ]]; then
+            if [[ -n "$HUB_USER" ]]; then
+              repo="${HUB_REPO:-$HUB_USER/enjoy}"
+            else
+              echo "::warning::Set DOCKERHUB_USERNAME before publishing. Running tests first."
+            fi
+            [[ "$repo" =~ ^[a-z0-9][a-z0-9_-]*/[a-z0-9][a-z0-9._-]*$ ]] || { echo 'Invalid Docker Hub repository'; exit 1; }
+            if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+              tag="$GITHUB_REF_NAME"
+            else
+              channel="$GITHUB_REF_NAME"
+              tag="$channel-sha-$GITHUB_SHA"
+            fi
+          fi
+          node docker/package-vps.mjs "$repo" "$tag" "$channel"
+          ENJOY_VERSION="$tag" docker compose --env-file .env -f dist/vps/compose.yaml config --quiet
+          echo "ENJOY_VERSION=$tag" >> "$GITHUB_ENV"
+          echo "CHANNEL=$channel" >> "$GITHUB_ENV"
+
+      - name: Run Java unit tests without external services
+        run: |
+          set -euo pipefail
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          for service in auth user learning chatbot; do
+            mvn -B -ntp -f "Backend/$service-service/pom.xml" -Deureka.client.enabled=false '-Dtest=*Test' test
+          done
+
+      - name: Build all application images for Linux AMD64
+        run: docker compose -f compose.aws.yaml -f dist/images.yaml build
+
+      - name: Start the VPS package without build contexts
+        run: |
+          docker compose --env-file .env -f dist/vps/compose.yaml pull mariadb redis rabbitmq
+          docker compose --env-file .env -f dist/vps/compose.yaml up -d --no-build --pull never --wait --wait-timeout 300
+
+      - name: Check web, admin, gateway, Socket.IO, grammar and Python services
+        env:
+          CHECK_CHATBOT: '1'
+        run: node --env-file=.env dist/vps/docker/smoke.mjs
+
+      - name: Show service status on failure
+        if: failure() && hashFiles('dist/vps/compose.yaml') != ''
+        run: docker compose --env-file .env -f dist/vps/compose.yaml ps -a
+
+      - name: Stop the CI stack
+        if: always() && hashFiles('dist/vps/compose.yaml') != ''
+        run: docker compose --env-file .env -f dist/vps/compose.yaml down --timeout 10
+
+      - name: Package only the files needed on the VPS
+        if: env.PUBLISH == 'true'
+        run: |
+          tar -C dist/vps -czf enjoy-vps.tar.gz compose.yaml .env.example \
+            docker/init-env.mjs docker/check-env.mjs docker/smoke.mjs \
+            docker/mariadb/01-databases.sql docs/DOCKER_HUB.md
+
+      - name: Check Docker Hub settings and guard against publishing a stale branch
+        if: env.PUBLISH == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HUB_USER: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          HUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          : "${HUB_USER:?Set the DOCKERHUB_USERNAME repository variable}"
+          : "${HUB_TOKEN:?Set the DOCKERHUB_TOKEN repository secret}"
+          if [[ -n "$CHANNEL" ]]; then
+            head_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$CHANNEL" --jq .object.sha)
+            [[ "$GITHUB_SHA" == "$head_sha" ]] || { echo 'Branch has a newer commit. Publish the current head instead.'; exit 1; }
+          fi
+
+      - name: Sign in to Docker Hub
+        if: env.PUBLISH == 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          username: ${{ vars.DOCKERHUB_USERNAME || secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publish only the tested application images
+        if: env.PUBLISH == 'true'
+        run: |
+          node docker/push-images.mjs "$CHANNEL"
+          printf 'Version %s\n' "$ENJOY_VERSION" >> "$GITHUB_STEP_SUMMARY"
+          env -u ENJOY_VERSION docker compose --env-file .env -f dist/vps/compose.yaml config --images >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the matching VPS package
+        if: env.PUBLISH == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: enjoy-vps-${{ env.ENJOY_VERSION }}
+          path: enjoy-vps.tar.gz
+          if-no-files-found: error
+          retention-days: 30

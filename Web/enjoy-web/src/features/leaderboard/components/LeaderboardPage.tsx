@@ -1,3 +1,4 @@
+import { resolveAvatar } from '../../../utils/avatar';
 import React, { useState, useEffect } from 'react';
 import { TrophyIcon, ArrowPathIcon, ClockIcon, UserIcon, CheckBadgeIcon, ChevronDoubleUpIcon } from '@heroicons/react/24/solid';
 import { RankShieldBar } from './RankShieldBar';
@@ -121,8 +122,7 @@ export const LeaderboardPage: React.FC = () => {
 
   const getAvatar = (u?: LeaderboardUser) => {
     if (!u) return '';
-    if (u.avatarUrl && u.avatarUrl.trim() !== '') return u.avatarUrl;
-    return `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(u.username || `User_${u.userId}`)}`;
+    return resolveAvatar(u.avatarUrl, u.userId);
   };
 
   return (

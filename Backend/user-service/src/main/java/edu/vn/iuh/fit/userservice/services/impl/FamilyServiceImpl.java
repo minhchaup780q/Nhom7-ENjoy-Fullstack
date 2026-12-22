@@ -32,6 +32,9 @@ public class FamilyServiceImpl implements FamilyService {
     private final FamilyRepository familyRepository;
     private final UserRepository userRepository;
     private final AuthClient authClient;
+    @org.springframework.beans.factory.annotation.Value("${auth-service.url:http://localhost:8084}")
+    private String authServiceUrl;
+
     private final org.springframework.web.client.RestTemplate restTemplate;
     private final SecureRandom secureRandom = new SecureRandom();
 
@@ -101,7 +104,7 @@ public class FamilyServiceImpl implements FamilyService {
 
         if (!sent) {
             try {
-                restTemplate.postForEntity("http://localhost:8084/api/auth/internal/send-family-invite", emailReq, Void.class);
+                restTemplate.postForEntity(authServiceUrl + "/api/auth/internal/send-family-invite", emailReq, Void.class);
                 System.out.println("✅ [user-service] Đã gọi auth-service qua RestTemplate thành công gửi email đến " + student.getEmail());
             } catch (Exception ex) {
                 System.err.println("❌ [user-service] Không thể gửi yêu cầu email sang auth-service: " + ex.getMessage());

@@ -2,6 +2,8 @@ server:
   port: 8888 # Cổng của Gateway giao tiếp với bên ngoài (Khớp với cấu hình FE)
 
 spring:
+  config:
+    import: "optional:file:../../.env.local.properties,optional:file:../.env.local.properties,optional:file:.env.local.properties"
   application:
     name: api-gateway
   cloud:
@@ -26,7 +28,7 @@ spring:
         - id: learning-service
           uri: lb://learning-service
           predicates:
-            - Path=/api/admin/topics/**, /api/admin/topics, /api/admin/parts/**, /api/admin/parts, /api/admin/sessions/**, /api/admin/sessions, /api/admin/uploads/**, /api/uploads/**, /api/topics/**, /api/sessions/**, /api/session-items/**, /api/parts/**, /api/levels/**, /api/progress/**, /api/progress, /api/parent/**, /api/parent, /api/mistakes/**, /api/mistakes, /api/placement-test/**, /api/exams/**, /api/exams, /api/vocab-stats/**, /api/vocab-stats, /api/leaderboard/**, /api/leaderboard
+            - Path=/api/community-chat/**, /api/admin/topics/**, /api/admin/topics, /api/admin/parts/**, /api/admin/parts, /api/admin/sessions/**, /api/admin/sessions, /api/admin/uploads/**, /api/uploads/**, /api/topics/**, /api/sessions/**, /api/session-items/**, /api/parts/**, /api/levels/**, /api/progress/**, /api/progress, /api/parent/**, /api/parent, /api/mistakes/**, /api/mistakes, /api/placement-test/**, /api/exams/**, /api/exams, /api/vocab-stats/**, /api/vocab-stats, /api/leaderboard/**, /api/leaderboard
         - id: chatbot-service
           uri: lb://chatbot-service
           predicates:
@@ -38,11 +40,12 @@ spring:
 
 eureka:
   instance:
-    prefer-ip-address: true
-    ip-address: 127.0.0.1
+    prefer-ip-address: ${EUREKA_PREFER_IP:true}
+    hostname: ${spring.application.name}
+    ip-address: ${EUREKA_INSTANCE_IP:127.0.0.1}
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/ # Trỏ về Discovery Server
+      defaultZone: ${EUREKA_DEFAULT_ZONE:http://localhost:8761/eureka/} # Trỏ về Discovery Server
 
 jwt:
-  signerKey: "qkqwyKZxDFIyakJVrxojGYa66ShVokq8gofJ1v2zCLeM3o38gDb0E7z9vLVNeW47EYSQVoZI5dds4TLsHIDGW0"
+  signerKey: ${JWT_SIGNER_KEY}

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { apiClient, BASE_URL } from '../../../services/apiClient';
+import { ApiError, apiClient, BASE_URL } from '../../../services/apiClient';
 import { mistakeApi, type MistakeItem } from './mistakeApi';
 import { logAiTokenUsage } from '../../../utils/aiTokenLogger';
 
@@ -39,6 +39,7 @@ export const chatbotApi = {
       });
       return reply;
     } catch (gatewayErr: unknown) {
+      if (!import.meta.env.DEV || (gatewayErr instanceof ApiError && [429, 502, 503].includes(gatewayErr.status))) throw gatewayErr;
       console.warn('[ChatbotAPI] ⚠️ Gọi qua Gateway thất bại, đang thử gọi trực tiếp port 8085...', gatewayErr);
 
       // Bước 2: Fallback gọi trực tiếp chatbot-service (port 8085)
@@ -65,7 +66,7 @@ export const chatbotApi = {
 
   /**
    * [RAG] Gọi endpoint grammar-challenge trên backend.
-   * Backend tự truy vấn Qdrant Vector DB lấy ngữ pháp phù hợp → inject vào AI → sinh câu.
+   * Backend tự truy vấn grammar.text lấy ngữ pháp phù hợp → inject vào AI → sinh câu.
    * Frontend CHỈ gửi {word, topic} — KHÔNG gửi grammar docs nữa.
    */
   grammarChallenge: async (word: string, topic: string, avoidGrammarName?: string): Promise<string> => {
@@ -87,6 +88,7 @@ export const chatbotApi = {
       });
       return reply;
     } catch (gatewayErr: unknown) {
+      if (!import.meta.env.DEV || (gatewayErr instanceof ApiError && [429, 502, 503].includes(gatewayErr.status))) throw gatewayErr;
       console.warn('[ChatbotAPI] ⚠️ Gateway thất bại, thử direct port 8085...');
 
       // Bước 2: Fallback direct
@@ -112,7 +114,7 @@ export const chatbotApi = {
   },
 
   /**
-   * [RAG] Lấy ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text (Qdrant) cho Vòng Nghe.
+   * [RAG] Lấy ngẫu nhiên các cấu trúc ngữ pháp từ grammar.text cho Vòng Nghe.
    */
   getRandomGrammar: async (topic: string, words: string[], count = 4): Promise<string> => {
     const params = { topic, words: words.join(','), count };
@@ -121,7 +123,8 @@ export const chatbotApi = {
         params,
       });
       return res.data?.reply || '';
-    } catch {
+    } catch (gatewayErr) {
+      if (!import.meta.env.DEV || (gatewayErr instanceof ApiError && [429, 502, 503].includes(gatewayErr.status))) throw gatewayErr;
       try {
         const directRes = await axios.get<ApiResponseWrapper<ChatbotResponse>>(
           `${DIRECT_CHATBOT_URL}/api/v1/chatbot/grammar-random`,
@@ -129,7 +132,7 @@ export const chatbotApi = {
         );
         return directRes.data?.data?.reply || '';
       } catch {
-        console.warn('[ChatbotAPI] ⚠️ Không lấy được grammar ngẫu nhiên từ Qdrant, tiếp tục với prompt mặc định.');
+        console.warn('[ChatbotAPI] ⚠️ Không lấy được grammar ngẫu nhiên từ grammar.text, tiếp tục với prompt mặc định.');
         return '';
       }
     }

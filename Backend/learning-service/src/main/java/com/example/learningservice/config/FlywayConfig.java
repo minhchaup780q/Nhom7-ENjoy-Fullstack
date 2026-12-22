@@ -30,6 +30,7 @@ public class FlywayConfig {
                 .baselineOnMigrate(true)
                 .baselineVersion("0")
                 .load();
+        flyway.repair();
         flyway.migrate();
     }
 }

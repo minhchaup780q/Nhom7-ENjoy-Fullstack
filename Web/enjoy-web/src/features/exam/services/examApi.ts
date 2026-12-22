@@ -1,5 +1,5 @@
 import { apiClient } from '../../../services/apiClient';
-import type { ExamSummary, ExamDetail, ExamResult, UserAnswers } from '../types';
+import type { ExamSummary, ExamDetail, ExamResult, UserAnswers, ExamHistoryItem, ExamHistoryDetail } from '../types';
 
 const EXAM_BASE = '/api/exams';
 
@@ -19,4 +19,12 @@ export const examApi = {
       answers,
       { params: { userId } }
     ),
+
+  /** Lấy lịch sử làm bài của user */
+  getExamHistory: (userId: number): Promise<ExamHistoryItem[]> =>
+    apiClient.get<ExamHistoryItem[]>(`${EXAM_BASE}/history`, { params: { userId } }),
+
+  /** Lấy chi tiết một lần làm bài (đáp án user + đề thi) */
+  getHistoryDetail: (historyId: number): Promise<ExamHistoryDetail> =>
+    apiClient.get<ExamHistoryDetail>(`${EXAM_BASE}/history/${historyId}`),
 };

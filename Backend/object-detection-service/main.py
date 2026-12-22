@@ -1,3 +1,4 @@
+import os
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +9,7 @@ import py_eureka_client.eureka_client as eureka_client
 from contextlib import asynccontextmanager
 
 # --- 2. Cấu hình Eureka ---
-EUREKA_SERVER = "http://localhost:8761/eureka/"
+EUREKA_SERVER = os.getenv("EUREKA_DEFAULT_ZONE", "http://localhost:8761/eureka/")
 SERVICE_NAME = "detection-service" # Đặt tên này để Gateway nhận diện (ví dụ: /detection-service/...)
 SERVICE_PORT = 8002                # Cùng port với cấu hình uvicorn ở dưới cùng
 
@@ -21,7 +22,7 @@ async def lifespan(app: FastAPI):
         eureka_server=EUREKA_SERVER,
         app_name=SERVICE_NAME,
         instance_port=SERVICE_PORT,
-        instance_host="localhost"
+        instance_host=os.getenv("EUREKA_INSTANCE_HOSTNAME", "localhost")
     )
     yield
     # Chạy khi tắt ứng dụng

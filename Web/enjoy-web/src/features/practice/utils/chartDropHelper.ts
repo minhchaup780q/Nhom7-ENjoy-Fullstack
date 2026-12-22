@@ -9,11 +9,14 @@ export interface ChartDropAnalysis {
   readingDropPercent: number;
 }
 
-/**
- * Tính toán xu hướng biểu đồ bài thi:
- * Chỉ khi nào biểu đồ bài thi giảm quá 15% (<= -15%) ở kỹ năng Nghe hoặc Đọc & Viết,
- * hệ thống mới kích hoạt tính toán và hiển thị luyện tập chuyên sâu Topic & Grammar.
- */
+// Xét riêng điểm tuyệt đối, kể cả bài đầu tiên và hai bài liên tiếp cùng 0%.
+export const requiresFullPractice = (histories?: ExamHistoryStat[]): boolean => {
+  const last = histories?.at(-1);
+  if (!last) return false;
+  // API cũ chỉ trả điểm từng kỹ năng của đề chuẩn 20 + 25 câu.
+  return last.fullPractice ?? (last.listeningScore + last.readingScore) * 5 < 45;
+};
+
 export const analyzeChartDropOver15 = (
   histories?: ExamHistoryStat[],
   simulateDrop: boolean = false

@@ -2,6 +2,7 @@ import React from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import {
+  BookOpenIcon as BookOutline,
   AcademicCapIcon as AcademicCapOutline,
   GlobeAltIcon as GlobeAltOutline,
   MicrophoneIcon as MicrophoneOutline,
@@ -14,6 +15,7 @@ import {
   XMarkIcon,
 } from '@heroicons/react/24/outline';
 import {
+  BookOpenIcon as BookSolid,
   AcademicCapIcon as AcademicCapSolid,
   GlobeAltIcon as GlobeAltSolid,
   MicrophoneIcon as MicrophoneSolid,
@@ -46,6 +48,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ isOpen = false, onClos
   const studentMenuItems: MenuItem[] = [
     { id: 'learn', label: 'Học', path: '/learn', OutlineIcon: AcademicCapOutline, SolidIcon: AcademicCapSolid },
     { id: 'explore', label: 'Khám phá', path: '/explore', OutlineIcon: GlobeAltOutline, SolidIcon: GlobeAltSolid },
+    { id: 'notebook', label: 'Sổ tay từ vựng', path: '/notebook', OutlineIcon: BookOutline, SolidIcon: BookSolid },
     { id: 'pronunciation', label: 'Phát âm', path: '/pronunciation', OutlineIcon: MicrophoneOutline, SolidIcon: MicrophoneSolid },
     { id: 'leaderboard', label: 'Bảng xếp hạng', path: '/leaderboard', OutlineIcon: TrophyOutline, SolidIcon: TrophySolid },
     { id: 'practice-exam', label: 'Luyện tập thi', path: '/practice', OutlineIcon: BoltOutline, SolidIcon: BoltSolid },

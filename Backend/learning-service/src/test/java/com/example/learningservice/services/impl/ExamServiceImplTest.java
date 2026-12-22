@@ -5,9 +5,15 @@ import com.example.learningservice.dto.ExamSubmitRequest;
 import com.example.learningservice.dto.ExamSummaryResponse;
 import com.example.learningservice.entities.Exam;
 import com.example.learningservice.entities.ExamHistory;
+import com.example.learningservice.entities.UserVocabularyTracking;
+import com.example.learningservice.entities.enums.VocabTrackingStatus;
+import com.example.learningservice.repositories.MockVocabularyRepository;
+import com.example.learningservice.repositories.UserVocabularyTrackingRepository;
+import com.example.learningservice.repositories.VocabularyRepository;
 import com.example.learningservice.entities.enums.ExamType;
 import com.example.learningservice.repositories.ExamHistoryRepository;
 import com.example.learningservice.repositories.ExamRepository;
+import com.example.learningservice.repositories.UserRankProfileRepository;
 import com.example.learningservice.services.VocabularyTrackingService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.DisplayName;
@@ -27,17 +33,89 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("Exam Service Unit Tests")
 class ExamServiceImplTest {
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"0,true", "8,true", "9,false", "10,false"})
+    void fullPracticeUsesRawScoreAndIncludesSkippedParts(int correct, boolean full) throws Exception {
+        Exam exam = exam(7L, "Practice");
+        String listening = """
+                {"part4":{"coordinates":[{"word":"cat"},{"word":"dog","is_example":true}]},
+                 "part1":{"coordinates":[{"word":"a"},{"word":"a"},{"word":"a"},{"word":"a"},
+                 {"word":"a"},{"word":"a"},{"word":"a"},{"word":"a"},{"word":"a"}]}}
+                """;
+        String reading = """
+                {"part3":[{"word":"fish"}]}
+                """;
+        exam.setListeningPayload(listening);
+        exam.setReadingPayload(reading);
+        when(examRepository.findById(7L)).thenReturn(Optional.of(exam));
+        when(objectMapper.readTree(listening)).thenReturn(new ObjectMapper().readTree(listening));
+        when(objectMapper.readTree(reading)).thenReturn(new ObjectMapper().readTree(reading));
+        when(examHistoryRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        org.mockito.Mockito.doCallRealMethod().when(vocabularyTrackingService)
+                .extractListeningPart4(any(), any(), any(), any(), any());
+        org.mockito.Mockito.doCallRealMethod().when(vocabularyTrackingService)
+                .extractReadingPart3(any(), any(), any(), any(), any());
+        var request = ExamSubmitRequest.builder().listening(java.util.Map.of(
+                "part1", IntStream.range(0, correct - 1).mapToObj(i -> answer(i, "a")).toList(),
+                "part4", List.of(answer(0, correct == 0 ? "" : "cat")))).build();
+
+        var result = examService.submitExam(100L, 7L, request);
+        assertThat(result.getTotalCorrect()).isEqualTo(correct);
+        verify(vocabularyTrackingService).processExamResult(100L,
+                full ? List.of("cat", "fish") : List.of(), full ? List.of() : List.of("cat"), java.util.Map.of());
+    }
+
+    @Test
+    void twoZeroSubmissionsResetBothPracticeRoundsEachTime() {
+        var records = mock(UserVocabularyTrackingRepository.class);
+        var tracking = new VocabularyTrackingService(records, new MockVocabularyRepository(),
+                mock(VocabularyRepository.class), examHistoryRepository, null, null);
+        var service = new ExamServiceImpl(examRepository, examHistoryRepository,
+                userRankProfileRepository, new ObjectMapper(), tracking);
+        var exam = exam(7L, "Repeat");
+        exam.setListeningPayload("{}");
+        exam.setReadingPayload("""
+                {"part3":[{"word":"cat"}]}
+                """);
+        when(examRepository.findById(7L)).thenReturn(Optional.of(exam));
+        when(examHistoryRepository.save(any())).thenAnswer(i -> i.getArgument(0));
+        var cat = UserVocabularyTracking.builder().userId(100L).word("cat").topic("Animals")
+                .status(VocabTrackingStatus.CORRECT).readingCompleted(true).listeningCompleted(true).build();
+        when(records.findByUserIdAndWord(100L, "cat")).thenReturn(Optional.of(cat));
+        for (int attempt = 0; attempt < 2; attempt++) {
+            var result = service.submitExam(100L, 7L, ExamSubmitRequest.builder().build());
+            assertThat(result.getTotalCorrect()).isZero();
+            assertThat(cat.getReadingCompleted()).isFalse();
+            assertThat(cat.getListeningCompleted()).isFalse();
+            assertThat(cat.getStatus()).isEqualTo(VocabTrackingStatus.WEAK);
+            tracking.completePracticeWord(100L, "cat", "Animals", "READING");
+            assertThat(cat.getStatus()).isEqualTo(VocabTrackingStatus.WEAK);
+            tracking.completePracticeWord(100L, "cat", "Animals", "LISTENING");
+            assertThat(cat.getStatus()).isEqualTo(VocabTrackingStatus.CORRECT);
+        }
+    }
+
+    @Test
+    void nonStandardTotalsUseUnroundedPercentage() {
+        assertThat(ExamHistory.builder().totalCorrect(10).totalQuestions(51).build().requiresFullPractice()).isTrue();
+        assertThat(ExamHistory.builder().totalCorrect(0).totalQuestions(0).build().requiresFullPractice()).isFalse();
+    }
+
     @Mock
     private ExamRepository examRepository;
 
     @Mock
     private ExamHistoryRepository examHistoryRepository;
+
+    @Mock
+    private UserRankProfileRepository userRankProfileRepository;
 
     @Mock
     private ObjectMapper objectMapper;

@@ -3,8 +3,10 @@ package com.example.learningservice.services.impl;
 import com.example.learningservice.dto.*;
 import com.example.learningservice.entities.Exam;
 import com.example.learningservice.entities.ExamHistory;
+import com.example.learningservice.entities.UserRankProfile;
 import com.example.learningservice.repositories.ExamHistoryRepository;
 import com.example.learningservice.repositories.ExamRepository;
+import com.example.learningservice.repositories.UserRankProfileRepository;
 import com.example.learningservice.services.ExamService;
 import com.example.learningservice.services.VocabularyTrackingService;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -12,6 +14,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -26,6 +29,7 @@ public class ExamServiceImpl implements ExamService {
 
     private final ExamRepository examRepository;
     private final ExamHistoryRepository examHistoryRepository;
+    private final UserRankProfileRepository userRankProfileRepository;
     private final ObjectMapper objectMapper;
     private final VocabularyTrackingService vocabularyTrackingService;
 
@@ -60,6 +64,7 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
+    @Transactional
     public ExamResultResponse submitExam(Long userId, Long examId, ExamSubmitRequest request) {
         Exam exam = examRepository.findById(examId)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy đề thi với id: " + examId));
@@ -113,6 +118,7 @@ public class ExamServiceImpl implements ExamService {
             history.setIsDelete(false);
 
             ExamHistory saved = examHistoryRepository.save(history);
+            boolean fullPractice = history.requiresFullPractice();
 
             // --- Trích xuất từ vựng đúng/sai và cập nhật tracking ---
             List<String> wrongWords = new ArrayList<>();
@@ -120,23 +126,30 @@ public class ExamServiceImpl implements ExamService {
             Map<String, String> wordImages = new HashMap<>();
             Map<String, java.util.List<String>> wrongVocabByTopic = new java.util.LinkedHashMap<>();
             try {
+                // Danh sách rỗng giúp lấy cả từ đã trả lời đúng và phần bị bỏ trống.
+                // Điểm và đáp án thật đã được lưu riêng ở trên.
+                Map<String, List<ExamSubmitRequest.PartAnswer>> listening = fullPractice ? Map.of() : request.getListening();
+                Map<String, List<ExamSubmitRequest.PartAnswer>> reading = fullPractice ? Map.of() : request.getReading();
+                List<ExamSubmitRequest.PartAnswer> missing = fullPractice ? List.of() : null;
                 vocabularyTrackingService.extractListeningPart2(
-                        listeningNode.path("part2"), request.getListening() != null ? request.getListening().get("part2") : null,
+                        listeningNode.path("part2"), listening != null ? listening.getOrDefault("part2", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractListeningPart4(
-                        listeningNode.path("part4"), request.getListening() != null ? request.getListening().get("part4") : null,
+                        listeningNode.path("part4"), listening != null ? listening.getOrDefault("part4", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractReadingPart1(
-                        readingNode.path("part1"), request.getReading() != null ? request.getReading().get("part1") : null,
+                        readingNode.path("part1"), reading != null ? reading.getOrDefault("part1", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractReadingPart3(
-                        readingNode.path("part3"), request.getReading() != null ? request.getReading().get("part3") : null,
+                        readingNode.path("part3"), reading != null ? reading.getOrDefault("part3", missing) : null,
                         wrongWords, correctWords, wordImages);
                 vocabularyTrackingService.extractReadingPart4(
-                        readingNode.path("part4"), request.getReading() != null ? request.getReading().get("part4") : null,
+                        readingNode.path("part4"), reading != null ? reading.getOrDefault("part4", missing) : null,
                         wrongWords, correctWords, wordImages);
+                if (fullPractice) wrongWords = wrongWords.stream().distinct().toList();
                 wrongVocabByTopic = vocabularyTrackingService.processExamResult(userId, wrongWords, correctWords, wordImages);
             } catch (Exception vocabEx) {
+                if (fullPractice) throw vocabEx;
                 log.warn("Lỗi khi xử lý tracking từ vựng: {}", vocabEx.getMessage());
             }
 
@@ -162,9 +175,106 @@ public class ExamServiceImpl implements ExamService {
     }
 
     @Override
-    public List<ExamResultResponse> getExamHistory(Long userId) {
-        // Chức năng xem lịch sử - để mở rộng sau
-        return new ArrayList<>();
+    @Transactional(readOnly = true)
+    public List<ExamHistoryItemResponse> getExamHistory(Long userId) {
+        return examHistoryRepository.findByUserIdOrderByCompletedAtDesc(userId).stream()
+                .map(h -> {
+                    Exam exam = h.getExam();
+                    return ExamHistoryItemResponse.builder()
+                            .id(h.getId())
+                            .examId(exam.getId())
+                            .examTitle(exam.getTitle())
+                            .examType(exam.getExamType().name())
+                            .totalCorrect(h.getTotalCorrect())
+                            .totalQuestions(h.getTotalQuestions())
+                            .listeningShields(h.getListeningShields())
+                            .readingShields(h.getReadingShields())
+                            .partScores(h.getPartScoresPayload())
+                            .completedAt(h.getCompletedAt())
+                            .build();
+                })
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ExamHistoryDetailResponse getHistoryDetail(Long historyId) {
+        ExamHistory h = examHistoryRepository.findById(historyId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch sử với id: " + historyId));
+        Exam exam = h.getExam();
+        return ExamHistoryDetailResponse.builder()
+                .id(h.getId())
+                .examId(exam.getId())
+                .examTitle(exam.getTitle())
+                .examType(exam.getExamType().name())
+                .totalCorrect(h.getTotalCorrect())
+                .totalQuestions(h.getTotalQuestions())
+                .listeningShields(h.getListeningShields())
+                .readingShields(h.getReadingShields())
+                .partScores(h.getPartScoresPayload())
+                .completedAt(h.getCompletedAt())
+                .answersPayload(h.getAnswersPayload())
+                .listeningPayload(exam.getListeningPayload())
+                .readingPayload(exam.getReadingPayload())
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DecliningStudentResponse> getDecliningStudents() {
+        List<ExamHistory> allHistories = examHistoryRepository.findAllOrderByUserAndDate();
+
+        // Group by userId, maintaining order (ASC by completedAt)
+        Map<Long, List<ExamHistory>> byUser = new java.util.LinkedHashMap<>();
+        for (ExamHistory h : allHistories) {
+            byUser.computeIfAbsent(h.getUserId(), k -> new ArrayList<>()).add(h);
+        }
+
+        List<DecliningStudentResponse> result = new ArrayList<>();
+
+        for (Map.Entry<Long, List<ExamHistory>> entry : byUser.entrySet()) {
+            List<ExamHistory> histories = entry.getValue();
+            if (histories.size() < 3) continue;
+
+            // Check consecutive drops from the end (most recent)
+            int drops = 0;
+            for (int i = histories.size() - 1; i > 0; i--) {
+                if (histories.get(i).getTotalCorrect() < histories.get(i - 1).getTotalCorrect()) {
+                    drops++;
+                } else {
+                    break;
+                }
+            }
+
+            if (drops >= 3) {
+                Long userId = entry.getKey();
+                UserRankProfile profile = userRankProfileRepository.findByUserId(userId).orElse(null);
+
+                // Take last (drops+1) scores to show the decline
+                int start = Math.max(0, histories.size() - drops - 1);
+                List<DecliningStudentResponse.ScoreSnapshot> snapshots = new ArrayList<>();
+                for (int i = start; i < histories.size(); i++) {
+                    ExamHistory h = histories.get(i);
+                    snapshots.add(DecliningStudentResponse.ScoreSnapshot.builder()
+                            .totalCorrect(h.getTotalCorrect())
+                            .totalQuestions(h.getTotalQuestions())
+                            .examTitle(h.getExam().getTitle())
+                            .completedAt(h.getCompletedAt())
+                            .build());
+                }
+
+                result.add(DecliningStudentResponse.builder()
+                        .userId(userId)
+                        .username(profile != null ? profile.getUsername() : "User #" + userId)
+                        .avatarUrl(profile != null ? profile.getAvatarUrl() : null)
+                        .recentScores(snapshots)
+                        .consecutiveDrops(drops)
+                        .build());
+            }
+        }
+
+        result.sort((a, b) -> Integer.compare(b.getConsecutiveDrops(), a.getConsecutiveDrops()));
+        return result;
     }
 
     // -------------------------------------------------------

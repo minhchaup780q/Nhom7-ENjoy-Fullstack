@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  * Khi khởi động:
  * 1. Đọc file grammar.text từ classpath
  * 2. Tách thành 22 chunk (mỗi cấu trúc ngữ pháp = 1 document)
- * 3. Embed bằng Ollama nomic-embed-text → lưu vào Qdrant
+ * 3. Tìm cục bộ khi chạy Gemini. Chỉ tạo embedding khi bật lại VectorStore.
  *
  * Khi query:
  * - Nhận từ vựng + chủ đề → tìm top-K cấu trúc ngữ pháp phù hợp nhất
@@ -32,7 +32,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class GrammarRAGService {
 
-    private final VectorStore vectorStore;
+    private final Optional<VectorStore> vectorStore;
     private final List<Document> cachedGrammarDocs = new ArrayList<>();
 
     private boolean initialized = false;
@@ -42,9 +42,9 @@ public class GrammarRAGService {
         try {
             loadGrammarDocs();
             initialized = true;
-            log.info("✅ GrammarRAGService: Đã nạp grammar docs vào Qdrant Vector Store thành công!");
+            log.info("✅ GrammarRAGService: Đã nạp {} mục ngữ pháp từ grammar.text", cachedGrammarDocs.size());
         } catch (Exception e) {
-            log.error("❌ GrammarRAGService: Lỗi khi nạp grammar docs vào Qdrant", e);
+            log.error("❌ GrammarRAGService: Lỗi khi nạp grammar.text", e);
         }
     }
 
@@ -61,12 +61,12 @@ public class GrammarRAGService {
         }
 
         // Tách theo pattern "số/" (1/, 2/, ..., 22/)
-        String[] chunks = fullText.split("(?=\\d+/)");
+        String[] chunks = fullText.split("(?m)(?=^\\d+/)");
 
         List<Document> documents = new ArrayList<>();
         for (String chunk : chunks) {
             String trimmed = chunk.trim();
-            if (trimmed.isEmpty() || !trimmed.matches("^\\d+/.*")) {
+            if (!trimmed.matches("(?s)^\\d+/.*")) {
                 continue;
             }
 
@@ -83,18 +83,19 @@ public class GrammarRAGService {
             metadata.put("grammarName", grammarName);
             metadata.put("source", "grammar.text");
 
-            Document doc = new Document(trimmed, metadata);
+            // Reuse the same Qdrant point when a container restarts with a persistent volume.
+            String pointId = UUID.nameUUIDFromBytes(("grammar.text/" + idStr)
+                    .getBytes(StandardCharsets.UTF_8)).toString();
+            Document doc = new Document(pointId, trimmed, metadata);
             documents.add(doc);
         }
 
         if (!documents.isEmpty()) {
             cachedGrammarDocs.clear();
             cachedGrammarDocs.addAll(documents);
-            log.info("📚 GrammarRAGService: Đang embed {} cấu trúc ngữ pháp vào Qdrant...", documents.size());
-            vectorStore.add(documents);
-            log.info("📚 GrammarRAGService: Embed thành công {} documents", documents.size());
+            vectorStore.ifPresent(store -> store.add(documents));
         } else {
-            log.warn("⚠️ GrammarRAGService: Không tìm thấy cấu trúc ngữ pháp nào trong grammar.text");
+            throw new IllegalStateException("Không tìm thấy cấu trúc ngữ pháp nào trong grammar.text");
         }
     }
 
@@ -121,7 +122,9 @@ public class GrammarRAGService {
         );
 
         try {
-            List<Document> results = vectorStore.similaritySearch(
+            List<Document> results = vectorStore.isEmpty()
+                    ? localMatches(word, topic)
+                    : vectorStore.get().similaritySearch(
                 SearchRequest.builder()
                     .query(queryText)
                     .topK(topK + 2) // Lấy thêm để có buffer nếu cần filter
@@ -155,7 +158,7 @@ public class GrammarRAGService {
 
             // Build context string
             StringBuilder sb = new StringBuilder();
-            sb.append("CÁC CẤU TRÚC NGỮ PHÁP PHÙ HỢP NHẤT (từ Qdrant Vector DB):\n\n");
+            sb.append("CÁC CẤU TRÚC NGỮ PHÁP PHÙ HỢP NHẤT:\n\n");
             for (Document doc : filtered) {
                 sb.append(doc.getText()).append("\n\n");
             }
@@ -171,6 +174,20 @@ public class GrammarRAGService {
     /**
      * Lấy toàn bộ context (top 3-5 cấu trúc phù hợp nhất).
      */
+    // For this small corpus, rank examples locally without spending embedding requests.
+    private List<Document> localMatches(String word, String topic) {
+        Set<String> terms = Arrays.stream((word + " " + topic).toLowerCase(Locale.ROOT).split("[^a-z]+"))
+                .filter(term -> term.length() > 1)
+                .collect(Collectors.toSet());
+        List<Document> docs = new ArrayList<>(cachedGrammarDocs);
+        Collections.shuffle(docs);
+        docs.sort(Comparator.comparingInt((Document doc) -> {
+            String example = formatCompactEnglishGrammar(doc).toLowerCase(Locale.ROOT);
+            return (int) terms.stream().filter(example::contains).count();
+        }).reversed());
+        return docs;
+    }
+
     public String getGrammarContext(String word, String topic, String avoidGrammarName) {
         return queryRelevantGrammar(word, topic, avoidGrammarName, 5);
     }
@@ -188,7 +205,7 @@ public class GrammarRAGService {
         int safeCount = Math.max(1, Math.min(count, 6));
         List<Document> candidates = new ArrayList<>();
 
-        if (initialized) {
+        if (initialized && vectorStore.isPresent()) {
             String wordsJoined = (words != null && !words.isEmpty()) ? String.join(", ", words) : "everyday objects";
             String safeTopic = (topic != null && !topic.isBlank()) ? topic : "Daily Life";
             String queryText = String.format(
@@ -197,7 +214,7 @@ public class GrammarRAGService {
             );
 
             try {
-                List<Document> qdrantResults = vectorStore.similaritySearch(
+                List<Document> qdrantResults = vectorStore.get().similaritySearch(
                     SearchRequest.builder()
                         .query(queryText)
                         .topK(15)
@@ -238,7 +255,7 @@ public class GrammarRAGService {
             }
         }
 
-        log.info("🎲 GrammarRAG: Chọn ngẫu nhiên {} cấu trúc rút gọn từ grammar.text (Qdrant) cho Listening", selected.size());
+        log.info("🎲 GrammarRAG: Chọn ngẫu nhiên {} cấu trúc rút gọn từ grammar.text cho Listening", selected.size());
         return sb.toString().trim();
     }
 

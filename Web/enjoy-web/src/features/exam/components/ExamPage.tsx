@@ -5,6 +5,7 @@ import { vocabStatsApi } from '../services/vocabStatsApi';
 import { useExamStore } from '../store/useExamStore';
 import { ExamTakingPage } from './ExamTakingPage';
 import { ExamResultPage } from './ExamResultPage';
+import { ExamHistoryModal } from './ExamHistoryModal';
 import type { ExamSummary, VocabStatsResponse } from '../types';
 import { useAuthStore } from '../../auth/store/useAuthStore';
 import {
@@ -17,6 +18,7 @@ import {
   ArrowRightIcon,
   FunnelIcon,
   ExclamationTriangleIcon,
+  ClockIcon,
 } from '@heroicons/react/24/solid';
 
 export const ExamPage: React.FC = () => {
@@ -26,10 +28,13 @@ export const ExamPage: React.FC = () => {
   const [exams, setExams] = useState<ExamSummary[]>([]);
   const [vocabStats, setVocabStats] = useState<VocabStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [loadingExamId, setLoadingExamId] = useState<number | null>(null);
   const [filterType, setFilterType] = useState<string>('ALL');
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const [selectedLockedExam, setSelectedLockedExam] = useState<ExamSummary | null>(null);
+  const [historyModalOpen, setHistoryModalOpen] = useState(false);
 
   const { user } = useAuthStore();
 
@@ -41,27 +46,33 @@ export const ExamPage: React.FC = () => {
     return pendingWeakCount > 0;
   };
 
-  // Lấy danh sách đề thi và thống kê lỗi sai
+  // Quay lại danh sách sau khi nộp bài phải lấy lại số từ cần ôn.
   useEffect(() => {
+    if (phase !== 'LIST') return;
     if (!user?.id) {
       setLoading(false);
       return;
     }
+    let active = true;
+    setLoading(true);
+    setLoadFailed(false);
     Promise.all([
-      examApi.getAllExams(user.id),
-      vocabStatsApi.getVocabStats(user.id).catch(() => null),
+      examApi.getAllExams(Number(user.id)),
+      vocabStatsApi.getVocabStats(Number(user.id)),
     ])
       .then(([examsRes, statsRes]) => {
+        if (!active) return;
         setExams(examsRes);
-        if (statsRes) setVocabStats(statsRes);
+        setVocabStats(statsRes);
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, [user?.id]);
+      .catch(() => { if (active) setLoadFailed(true); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [user?.id, phase, retry]);
 
   // Đồng bộ URL và state
   useEffect(() => {
-    if (examId && exams.length > 0) {
+    if (examId && !loading && !loadFailed && exams.length > 0) {
       if (!currentExam && phase === 'LIST') {
         const id = parseInt(examId, 10);
         if (!isNaN(id)) {
@@ -80,7 +91,7 @@ export const ExamPage: React.FC = () => {
         reset();
       }
     }
-  }, [examId, currentExam, phase, reset, exams, pendingWeakCount]);
+  }, [examId, currentExam, phase, reset, exams, pendingWeakCount, loading, loadFailed]);
 
   // Routing nội bộ theo phase
   if (phase === 'LISTENING' || phase === 'TRANSITION' || phase === 'READING') {
@@ -143,19 +154,29 @@ export const ExamPage: React.FC = () => {
 
   return (
     <div className="flex-1 px-4 sm:px-8 py-8 max-w-6xl w-full mx-auto select-none">
-      {/* Page Title & Header (Matching IMAGE_23) */}
-      <div className="flex items-start gap-4 mb-8">
-        <div className="w-12 h-12 rounded-2xl bg-[#fee2e2] flex items-center justify-center text-[#ef4444] shrink-0 shadow-sm border border-[#fecaca]/60">
-          <AcademicCapIcon className="w-7 h-7 text-[#f43f5e]" />
+      {/* Page Title & Header */}
+      <div className="flex items-start justify-between gap-4 mb-8">
+        <div className="flex items-start gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-[#fee2e2] flex items-center justify-center text-[#ef4444] shrink-0 shadow-sm border border-[#fecaca]/60">
+            <AcademicCapIcon className="w-7 h-7 text-[#f43f5e]" />
+          </div>
+          <div className="flex flex-col gap-1 text-left">
+            <h1 className="text-2xl lg:text-3xl font-display font-extrabold text-[#0f172a] tracking-tight">
+              Khu vực Đề Thi
+            </h1>
+            <p className="text-[14px] text-[#64748b] leading-relaxed max-w-3xl">
+              Luyện thi chứng chỉ tiếng Anh Cambridge và Collins. Mỗi bài thi gồm 2 phần: Nghe và Đọc &amp; Viết.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-col gap-1 text-left">
-          <h1 className="text-2xl lg:text-3xl font-display font-extrabold text-[#0f172a] tracking-tight">
-            Khu vực Đề Thi
-          </h1>
-          <p className="text-[14px] text-[#64748b] leading-relaxed max-w-3xl">
-            Luyện thi chứng chỉ tiếng Anh Cambridge và Collins. Mỗi bài thi gồm 2 phần: Nghe và Đọc &amp; Viết.
-          </p>
-        </div>
+        <button
+          type="button"
+          onClick={() => setHistoryModalOpen(true)}
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:border-sky-300 hover:shadow-sm text-sm font-bold text-slate-700 hover:text-sky-700 transition-all cursor-pointer shrink-0 active:scale-95"
+        >
+          <ClockIcon className="w-[18px] h-[18px] text-sky-500" />
+          <span className="hidden sm:inline">Xem lịch sử</span>
+        </button>
       </div>
 
       {/* Filter Tabs (Matching IMAGE_23) */}
@@ -193,7 +214,7 @@ export const ExamPage: React.FC = () => {
                   Yêu cầu mở khóa
                 </span>
                 <span className="text-sm font-bold text-slate-800">
-                  Còn {pendingWeakCount} từ vựng lỗi sai cần hoàn thành
+                  Còn {pendingWeakCount} từ vựng cần ôn
                 </span>
               </div>
               <p className="text-xs text-slate-600 mt-1 leading-relaxed">
@@ -217,6 +238,11 @@ export const ExamPage: React.FC = () => {
           <ArrowPathIcon className="w-8 h-8 animate-spin text-[#0284c7]" />
           <span>Đang tải danh sách đề thi...</span>
         </div>
+      ) : loadFailed ? (
+        <div role="alert" className="py-12 text-center text-sm text-slate-600">
+          Chưa tải được đề thi và tiến độ ôn tập.
+          <button type="button" className="ml-2 font-bold text-sky-700" onClick={() => setRetry(n => n + 1)}>Thử lại</button>
+        </div>
       ) : exams.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 gap-3 text-center">
           <BookOpenIcon className="w-12 h-12 text-slate-300" />
@@ -233,17 +259,26 @@ export const ExamPage: React.FC = () => {
                 key={exam.id}
                 onClick={() => handleSelectExam(exam.id)}
                 className={`rounded-2xl border p-6 shadow-xs transition-all flex flex-col justify-between group cursor-pointer relative overflow-hidden ${
-                  locked
-                    ? 'bg-slate-50/70 border-dashed border-slate-300 hover:border-amber-400'
+                  locked && exam.isCompleted
+                    ? 'bg-emerald-100/60 border-emerald-400 border-dashed hover:border-emerald-500'
+                    : locked
+                    ? 'bg-slate-200/60 border-dashed border-slate-400 hover:border-amber-400'
                     : exam.isCompleted
-                    ? 'border-emerald-300 bg-emerald-50/20 hover:shadow-md'
+                    ? 'border-emerald-300 bg-emerald-50/40 hover:shadow-md'
                     : 'bg-white border-[#e2e8f0] hover:shadow-md hover:border-[#cbd5e1]'
                 }`}
               >
                 <div className="flex flex-col gap-3">
                   {/* Top Badges */}
                   <div className="flex items-center justify-between">
-                    {getExamTypeBadge(exam.examType)}
+                    <div className="flex items-center gap-1.5">
+                      {getExamTypeBadge(exam.examType)}
+                      {exam.isCompleted && (
+                        <span className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-100 text-emerald-700 border border-emerald-200">
+                          Đã làm
+                        </span>
+                      )}
+                    </div>
                     {locked ? (
                       <span className="px-2.5 py-0.5 rounded-md text-[12px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 flex items-center gap-1">
                         <LockClosedIcon className="w-3.5 h-3.5" />
@@ -303,6 +338,15 @@ export const ExamPage: React.FC = () => {
         </div>
       )}
 
+      {/* Modal lịch sử làm bài */}
+      {user?.id && (
+        <ExamHistoryModal
+          userId={Number(user.id)}
+          isOpen={historyModalOpen}
+          onClose={() => setHistoryModalOpen(false)}
+        />
+      )}
+
       {/* Modal thông báo bài thi bị khóa */}
       {lockedModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
@@ -315,7 +359,7 @@ export const ExamPage: React.FC = () => {
                 Bài thi tạm thời bị khóa
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 mt-2 leading-relaxed">
-                Bạn còn <strong>{pendingWeakCount} từ vựng</strong> lỗi sai cần hoàn thiện từ bài thi trước. Để tránh làm loãng biểu đồ tăng trưởng, bạn cần hoàn thành bài luyện tập cá nhân hoá để mở khóa bài thi!
+                Bạn còn <strong>{pendingWeakCount} từ vựng</strong> cần ôn từ bài thi trước. Hãy hoàn thành phần luyện tập cá nhân hoá để mở khóa bài thi!
               </p>
             </div>
 

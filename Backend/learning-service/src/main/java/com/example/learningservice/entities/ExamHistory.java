@@ -29,6 +29,11 @@ public class ExamHistory extends BaseEntity {
     @Column(name = "total_questions")
     private Integer totalQuestions;
 
+    public boolean requiresFullPractice() {
+        return totalCorrect != null && totalQuestions != null && totalQuestions > 0
+                && totalCorrect * 100L < totalQuestions * 20L;
+    }
+
     @Column(name = "listening_shields")
     private Integer listeningShields;
 
