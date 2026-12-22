@@ -1,3 +1,4 @@
+import { resolveAvatar } from '../utils/avatar';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, NavLink } from 'react-router-dom';
 import { FireIcon, CheckCircleIcon, ExclamationTriangleIcon } from '@heroicons/react/24/solid';
@@ -14,21 +15,11 @@ import { StreakPopover } from '../components/ui/StreakPopover';
 import { ChangePasswordModal } from '../features/auth/components/ChangePasswordModal';
 import { LogoutConfirmModal } from '../features/auth/components/LogoutConfirmModal';
 import { FamilyManagementModal } from '../features/profile/components/FamilyManagementModal';
-import { apiClient } from '../services/apiClient';
 import { useAuthStore } from '../features/auth/store/useAuthStore';
 import { profileApi, type UserProfile } from '../features/profile/services/profileApi';
-import { familyApi } from '../features/profile/services/familyApi';
-import { parentApi } from '../features/parent/services/parentApi';
+import { useStudyNotifications } from '../features/notifications/useStudyNotifications';
 import { useLearningStore } from '../features/learning/store/useLearningStore';
-import type { StreakInfo } from '../features/leaderboard/types';
-
-interface HeaderNotification {
-  id: string;
-  title: string;
-  desc: string;
-  type: 'info' | 'warning' | 'success';
-  path?: string;
-}
+import { useStudyStreak } from '../features/leaderboard/useStudyStreak';
 
 interface TopHeaderProps {
   courseLevel?: string;
@@ -43,14 +34,17 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const { levels, activeLevel, fetchLevels } = useLearningStore();
   const navigate = useNavigate();
 
-  const [streakInfo, setStreakInfo] = useState<StreakInfo | null>(null);
+  const streakInfo = useStudyStreak();
   const [showStreakPopover, setShowStreakPopover] = useState(false);
   const [profile, setProfile] = useState<UserProfile | null>(null);
 
   // User & Notification Dropdown Menu states
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
-  const [notifications, setNotifications] = useState<HeaderNotification[]>([]);
+  const { notifications, markRead, loading, failed, refresh } = useStudyNotifications(
+    Number(user?.id), user?.role ?? profile?.role ?? ''
+  );
+  const unread = notifications.filter(n => n.unread).length;
   const [isFamilyModalOpen, setIsFamilyModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
@@ -59,19 +53,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   const notifRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // 1. Lấy thông tin streak thực tế từ Backend
-    const fetchStreak = async () => {
-      try {
-        const res = await apiClient.get<StreakInfo>('/api/leaderboard/streak');
-        if (res) {
-          setStreakInfo(res);
-        }
-      } catch (e) {
-        console.warn('Chưa thể lấy thông tin streak:', e);
-      }
-    };
-
-    // 2. Lấy profile thực tế của người dùng
+    // Lấy profile thực tế của người dùng
     const fetchProfile = async () => {
       try {
         const prof = await profileApi.getProfile();
@@ -86,7 +68,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
       }
     };
 
-    fetchStreak();
     fetchProfile();
     if (levels.length === 0) {
       fetchLevels();
@@ -99,54 +80,6 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     return () => {
       window.removeEventListener('enjoy_profile_updated', handleProfileUpdated);
     };
-
-    // Nạp thông báo thực tế cho Phụ huynh / Học sinh
-    const loadNotifications = async () => {
-      const list: HeaderNotification[] = [];
-      try {
-        const fam = await familyApi.getOverview();
-        if (fam.pendingInvites && fam.pendingInvites.length > 0) {
-          list.push({
-            id: 'pending-family',
-            title: `Có ${fam.pendingInvites.length} lời mời liên kết gia đình`,
-            desc: 'Nhấn để xem và xác nhận liên kết.',
-            type: 'info',
-            path: '/profile',
-          });
-        }
-        const roleNow = user?.role;
-        if (roleNow === 'ROLE_PARENT' && fam.linkedMembers && fam.linkedMembers.length > 0) {
-          const child = fam.linkedMembers[0];
-          try {
-            const sum = await parentApi.getChildSummary(child.studentId);
-            if (sum.weakWords && sum.weakWords.length > 0) {
-              list.push({
-                id: 'child-weak',
-                title: `${child.studentName} có ${sum.weakWords.length} từ cần ôn`,
-                desc: 'Xem chi tiết điểm yếu trong Góc Phụ Huynh.',
-                type: 'warning',
-                path: '/parent/dashboard',
-              });
-            }
-            if (sum.currentStreak === 0) {
-              list.push({
-                id: 'child-streak',
-                title: `Nhắc ${child.studentName} giữ chuỗi Streak`,
-                desc: 'Bé chưa hoàn thành bài học nào hôm nay.',
-                type: 'info',
-                path: '/parent/dashboard',
-              });
-            }
-          } catch {
-            // ignore
-          }
-        }
-      } catch {
-        // ignore
-      }
-      setNotifications(list);
-    };
-    loadNotifications();
   }, []);
 
   // Đóng dropdown khi click ra ngoài
@@ -177,8 +110,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
   const currentLevelObj = activeLevel || levels[0];
   const displayCourseLevel = courseLevel || currentLevelObj?.name || 'Pre A1 - Beginner';
-  const displayStreak = streakInfo?.currentStreak ?? 0;
-  const avatarUrl = profile?.avatarUrl;
+  const displayStreak = streakInfo?.currentStreak;
+  const avatarUrl = resolveAvatar(profile?.avatarUrl, profile?.id ?? Number(user?.id));
   const displayName = profile?.username || user?.username || 'Học viên ENjoy';
   const displayEmail = profile?.email || user?.email || '';
   const initialLetter = displayName[0].toUpperCase();
@@ -229,7 +162,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             >
               <FireIcon className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                {displayStreak}
+                {displayStreak ?? '–'}
                 <span className="header-streak-unit"> ngày</span>
               </span>
             </button>
@@ -248,30 +181,37 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
           <div className="relative" ref={notifRef}>
             <button
               type="button"
-              onClick={() => setIsNotifOpen((prev) => !prev)}
+              onClick={() => {
+                if (!isNotifOpen) refresh();
+                setIsNotifOpen(!isNotifOpen);
+              }}
               className="w-9 h-9 rounded-full flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors relative cursor-pointer"
               title="Thông báo"
+              aria-expanded={isNotifOpen}
+              aria-label={`Thông báo, ${unread} chưa đọc`}
             >
               <BellIcon className="w-5 h-5" />
-              {notifications.length > 0 && (
+              {unread > 0 && (
                 <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white" />
               )}
             </button>
 
             {isNotifOpen && (
-              <div className="user-dropdown-panel absolute right-0 top-full mt-2 w-80 bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-3 z-50 space-y-2 text-left">
+              <div className="absolute -right-12 sm:right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-3xl border border-slate-200/90 shadow-2xl p-3 z-50 space-y-2 text-left">
                 <div className="flex items-center justify-between px-2 py-1">
                   <span className="font-display font-extrabold text-sm text-slate-900">
                     Thông báo
                   </span>
-                  <span className="text-[11px] font-bold text-slate-400">
-                    {notifications.length} mới
-                  </span>
+                  {unread > 0 && (
+                    <button type="button" className="text-xs font-bold text-sky-700 hover:underline cursor-pointer" onClick={() => markRead()}>
+                      Đọc tất cả ({unread})
+                    </button>
+                  )}
                 </div>
 
                 {notifications.length === 0 ? (
                   <div className="px-3 py-6 text-center text-xs text-slate-400 font-medium">
-                    Chưa có thông báo mới nào.
+                    {loading ? 'Đang tải thông báo…' : failed ? 'Chưa tải được thông báo. Hãy mở lại sau.' : 'Bạn đã xem hết thông báo hôm nay.'}
                   </div>
                 ) : (
                   <div className="space-y-1.5 max-h-72 overflow-y-auto">
@@ -281,9 +221,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                         type="button"
                         onClick={() => {
                           setIsNotifOpen(false);
-                          if (n.path) navigate(n.path);
+                          markRead(n.id);
+                          navigate(n.path);
                         }}
-                        className="w-full flex items-start gap-2.5 p-2.5 rounded-2xl hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                        className={`w-full flex items-start gap-2.5 p-3 rounded-2xl transition-colors text-left cursor-pointer ${n.unread ? 'bg-sky-50 hover:bg-sky-100/80' : 'hover:bg-slate-50'}`}
                       >
                         <div className="mt-0.5 shrink-0">
                           {n.type === 'warning' ? (
@@ -296,7 +237,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-bold text-slate-800 leading-snug">{n.title}</p>
-                          <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{n.desc}</p>
+                          <p className="text-xs text-slate-600 mt-1 leading-snug">{n.desc}</p>
                         </div>
                       </button>
                     ))}

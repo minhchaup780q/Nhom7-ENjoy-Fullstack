@@ -1,3 +1,4 @@
+import { resolveAvatar } from '../../../utils/avatar';
 import React from 'react';
 import type { LeaderboardUser } from '../types';
 
@@ -13,8 +14,6 @@ export const LeaderboardItem: React.FC<LeaderboardItemProps> = ({
   const { rank, username, avatarUrl, weeklyXp } = user;
   const isPromoting = rank <= 12;
   const isRank12 = rank === 12;
-
-  const defaultAvatar = `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(username || `User_${user.userId}`)}`;
 
   // Tạo phụ đề hiển thị tự nhiên dựa trên vị trí và trạng thái
   const getSubtext = () => {
@@ -70,7 +69,7 @@ export const LeaderboardItem: React.FC<LeaderboardItemProps> = ({
             }`}
           >
             <img
-              src={avatarUrl && avatarUrl.trim() !== '' ? avatarUrl : defaultAvatar}
+              src={resolveAvatar(avatarUrl, user.userId)}
               alt={username}
               className="w-full h-full object-contain rounded-full"
             />

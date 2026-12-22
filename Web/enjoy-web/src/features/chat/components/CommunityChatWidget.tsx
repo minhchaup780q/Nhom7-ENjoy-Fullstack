@@ -1,3 +1,4 @@
+import { resolveAvatar } from '../../../utils/avatar';
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   ChatBubbleLeftRightIcon,
@@ -383,7 +384,7 @@ export const CommunityChatWidget: React.FC = () => {
                       <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-500 text-white font-bold text-[10px] flex items-center justify-center shrink-0 overflow-hidden shadow-2xs">
                         {msg.avatarUrl ? (
                           <img
-                            src={msg.avatarUrl}
+                            src={resolveAvatar(msg.avatarUrl, Number(msg.userId))}
                             alt={msg.username}
                             className="w-full h-full object-cover"
                             referrerPolicy="no-referrer"

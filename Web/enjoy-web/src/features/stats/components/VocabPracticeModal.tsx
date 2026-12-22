@@ -1,3 +1,4 @@
+import { SaveWord } from '../../notebook/WordTags';
 import React, { useState, useEffect, useRef } from 'react';
 import type { TopicWeakWordDetail, VocabAiChallenge } from '../../exam/types';
 import { vocabStatsApi } from '../../exam/services/vocabStatsApi';
@@ -16,6 +17,7 @@ import {
 interface VocabPracticeModalProps {
   userId: number;
   topicName: string;
+  reviewOnly?: boolean;
   onClose: () => void;
   onTopicUpdated: () => void;
 }
@@ -25,6 +27,7 @@ type PracticeStep = 1 | 2 | 3 | 4;
 export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
   userId,
   topicName,
+  reviewOnly = false,
   onClose,
   onTopicUpdated,
 }) => {
@@ -32,7 +35,6 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
   const [words, setWords] = useState<TopicWeakWordDetail[]>([]);
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [currentStep, setCurrentStep] = useState<PracticeStep>(1);
-  const [completedWordIds, setCompletedWordIds] = useState<Set<number>>(new Set());
   const [allFinished, setAllFinished] = useState(false);
 
   // ──────────────────────────────────────────────
@@ -312,10 +314,11 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
     if (!currentWord) return;
 
     try {
-      // Đánh dấu hoàn thành từ vựng này trong CSDL
-      await vocabStatsApi.completeWord(userId, currentWord.word, topicName);
-      setCompletedWordIds((prev) => new Set(prev).add(currentWord.id));
-      onTopicUpdated();
+      // completeWord không truyền round sẽ đánh dấu xong cả Đọc và Nghe.
+      if (!reviewOnly) {
+        await vocabStatsApi.completeWord(userId, currentWord.word, topicName);
+        onTopicUpdated();
+      }
     } catch (err) {
       console.error('Không thể cập nhật hoàn thành từ:', err);
     }
@@ -356,17 +359,19 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
           <div>
             <h3 className="text-2xl font-display font-extrabold text-slate-800">Tuyệt vời quá!</h3>
             <p className="text-sm text-slate-500 mt-2">
-              Bé đã hoàn thành xuất sắc tất cả các từ cần cải thiện trong chủ đề <strong>{topicName}</strong>!
+              {reviewOnly
+                ? 'Bé đã ôn xong từ vựng. Hãy hoàn thành cả vòng Đọc và Nghe để mở khóa bài thi tiếp theo nhé!'
+                : <>Bé đã hoàn thành xuất sắc tất cả các từ cần cải thiện trong chủ đề <strong>{topicName}</strong>!</>}
             </p>
           </div>
           <button
             onClick={() => {
-              onTopicUpdated();
+              if (!reviewOnly) onTopicUpdated();
               onClose();
             }}
             className="w-full py-3.5 bg-sky-600 text-white font-bold rounded-2xl shadow-lg shadow-sky-600/25 hover:bg-sky-700 transition-all cursor-pointer"
           >
-            Quay lại bảng Thống kê
+            {reviewOnly ? 'Quay lại trang Luyện tập' : 'Quay lại bảng Thống kê'}
           </button>
         </div>
       </div>
@@ -471,6 +476,9 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
                 >
                   <SpeakerWaveIcon className="w-4 h-4" /> Nghe phát âm
                 </button>
+                <div className="mt-3">
+                  <SaveWord word={currentWord.word} translation={currentWord.translation} />
+                </div>
               </div>
 
               <button
@@ -506,7 +514,7 @@ export const VocabPracticeModal: React.FC<VocabPracticeModalProps> = ({
                 {spellingInput.map((char, idx) => (
                   <input
                     key={idx}
-                    ref={(el) => (inputRefs.current[idx] = el)}
+                    ref={(el) => { inputRefs.current[idx] = el; }}
                     type="text"
                     maxLength={1}
                     value={char}
